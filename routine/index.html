@@ -1001,7 +1001,11 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129h';
+var APP_VER = '20261129i';
+// 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
+(function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
+  '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
+  st.__crt = st.textContent; (document.head || document.documentElement).appendChild(st); try { st.sheet.__crd = 1; } catch (e) {} })();
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
