@@ -404,6 +404,11 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
   .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
   .emb .fab::after { display:none; }
 }
+
+.dnw2 { display:flex; align-items:center; gap:20px; } .dnw2 .donut { position:relative; flex:none; width:168px; height:168px; } .dnw2 .donut .c { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; } .dnw2 .donut .c small { font-size:12px; color:var(--mute); } .dnw2 .donut .c b { font-size:22px; }
+.dnw2 .leg { flex:1; min-width:0; margin:0; }
+@media (max-width:520px) { .dnw2 { flex-direction:column; align-items:stretch; } .dnw2 .donut { margin:0 auto 8px; } }
+@media (min-width:700px) { .emb .fab { position:fixed; top:auto; right:28px; bottom:28px; width:auto; height:48px; padding:0 22px; border-radius:24px; display:flex; align-items:center; gap:6px; z-index:40; } .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; } .emb .fab::after { display:none; } }
 </style>
 </head>
 <body>
@@ -551,7 +556,7 @@ function call1(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129n';
+var APP_VER = '20261129o';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -699,12 +704,17 @@ function bindMonthNav(id) {
 }
 
 /* ───── 차트 조각 ───── */
-function donutCard(title, list, total, id, sc, field) {   // 2026-11-29 실장님 규칙(이름 앞 색 점 금지 · 기본 단색): 도넛 대신 비율 막대
+function donutCard(title, list, total, id, sc, field) {   // 2026-11-29 실장님: 도넛 다시 + 이름 앞 색 점 없이 — 각 줄 비율 막대가 도넛 조각 색
   if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';
+  var col = function (i) { return i < 7 ? PAL[i % PAL.length] : OTHER; };
+  var top = list.slice(0, 7), rest = list.slice(7).reduce(function (a, x) { return a + x.v; }, 0);
+  var segs = top.map(function (x, i) { return { k: x.k, v: x.v, c: col(i) }; }); if (rest > 0) segs.push({ k: '그 외', v: rest, c: OTHER });
+  var R = 70, C = 2 * Math.PI * R, off = 0, svg = '';
+  segs.forEach(function (g) { var len = g.v / total * C; svg += '<circle r="' + R + '" cx="100" cy="100" fill="none" stroke="' + g.c + '" stroke-width="30" stroke-dasharray="' + Math.max(len - 1.5, 0.1) + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 100 100)"/>'; off += len; });
   var mx0 = list[0].v;
-  return '<div class="card"' + scAttr(sc) + '><div class="ct">' + title + '<small>' + list.length + '개</small></div><ul class="leg bars">' + list.map(function (x) {
-    return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">' + Math.round(x.v / total * 100) + '%</span></span><b>' + won(x.v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.v / mx0 * 100, 1) + '%"></div></div></li>';
-  }).join('') + '</ul></div>';
+  return '<div class="card dnc2"' + scAttr(sc) + '><div class="ct">' + title + '<small>' + list.length + '개</small></div><div class="dnw2"><div class="donut"><svg width="168" height="168" viewBox="0 0 200 200">' + svg + '</svg><div class="c"><small>' + esc(segs[0].k) + '</small><b>' + Math.round(segs[0].v / total * 100) + '%</b></div></div><ul class="leg bars">' + list.map(function (x, i) {
+    return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">' + Math.round(x.v / total * 100) + '%</span></span><b>' + won(x.v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.v / mx0 * 100, 1) + '%;background:' + col(i) + '"></div></div></li>';
+  }).join('') + '</ul></div></div>';
 }
 function donutCardOld(title, list, total, id, sc, field) {
   if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';
@@ -879,7 +889,6 @@ function renderDash(d) {
     + incomeCard(mr, mt.i, prev)
     + avgCard(mt.e, av)
     + donutCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), mt.e, 'mc', msc, 'cat')
-    + barCard('결제수단별 지출', sumBy(mr, function (r) { return r.pay; }), 'mp', msc, 'pay')
     + barCard('카드·현금별 지출', sumBy(mr, kindOf), 'mk', msc, 'kind');
   var bym = []; for (var i = 1; i <= 12; i++) bym.push(totals(d.rows.filter(function (r) { return r.m === i; })).e);
   var mx = Math.max.apply(null, bym.concat([1]));
@@ -897,9 +906,7 @@ function renderDash(d) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><p><i class="in" style="height:calc((100% - 20px) * ' + (biy[i] / bx).toFixed(4) + ')"></i><i class="ex" style="height:calc((100% - 20px) * ' + (v / bx).toFixed(4) + ')"></i></p><span>' + (i + 1) + '</span></div>';
   }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
   h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb + mbi + mbc + subYearCard(d.rows)
-    + donutCard('카테고리별 지출', sumBy(d.rows, function (r) { return r.cat; }), yt.e, 'yc', ysc, 'cat')
-    + barCard('결제수단별 지출', sumBy(d.rows, function (r) { return r.pay; }), 'yp', ysc, 'pay')
-    + barCard('카드·현금별 지출', sumBy(d.rows, kindOf), 'yk', ysc, 'kind');
+;   // 2026-11-29 실장님: 위 달 요약과 겹치던 연간 카테고리·결제수단·카드 표는 뺌 (연별 · 분석 탭에 있음)
   $('#main').innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
 }
