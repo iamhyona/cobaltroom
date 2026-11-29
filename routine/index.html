@@ -698,6 +698,16 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
 .emb .hd, .emb .mode, .emb nav, .emb main, .emb header .mtabs { max-width:none; }
 .emb header { padding-left:0; padding-right:0; }
 .emb main { padding-left:0; padding-right:0; }
+
+/* 2026-11-29 PC 넓은 화면(코발트룸 안, 1000px 이상): 카드 2단 · 머리글·기간·사진 묶음은 한 줄 전체 · 식단 사진 6칸. 모바일은 그대로 */
+@media (min-width:1000px) {
+  .emb main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:16px; align-items:start; padding-left:28px; padding-right:28px; }
+  .emb main > * { grid-column:1 / -1; min-width:0; }
+  .emb main > .card:not(.empty):not(.mmin) { grid-column:auto; }
+  .emb main > .card:has(.cal), .emb main > .card:has(.ycal), .emb main > .card:has(table) { grid-column:1 / -1; }
+  .emb .pgn { margin-left:0; margin-right:0; border-radius:16px; }
+  .emb .pgn.c3, .emb .pg { grid-template-columns:repeat(6, 1fr); }
+}
 </style>
 </head>
 <body>
