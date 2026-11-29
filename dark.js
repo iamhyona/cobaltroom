@@ -93,6 +93,10 @@
     f.addEventListener('load', go); go();
   }
   function runFrame(d) {
+    // 2026-11-29 날씨 화면(study/weather)은 자체 다크 테마(html.dk)를 늘 켜고 변환은 하지 않음 (밤에만 켜지는 테마와 변환이 겹쳐 글자가 사라지던 문제)
+    try { if (/\/weather\//.test(d.location.pathname)) { var keep = function () { if (d.documentElement && !d.documentElement.classList.contains('dk')) d.documentElement.classList.add('dk'); };
+      keep(); if (!d.__crWx) { d.__crWx = 1; new MutationObserver(keep).observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); d.addEventListener('DOMContentLoaded', keep); }
+      try { d.documentElement.style.background = '#101318'; } catch (e) {} return; } } catch (e) {}
     // 날씨 화면(study/weather)은 자기 다크모드(html.dk)가 있어서, 이미 어두우면 다시 바꾸지 않음 (2026-11-29)
     var own = function () { try { return /\/weather\//.test(d.location.pathname) && d.documentElement.classList.contains('dk'); } catch (e) { return false; } };
     try { d.__crOnce = 1; } catch (e) {}
