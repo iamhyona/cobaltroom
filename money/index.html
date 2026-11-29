@@ -328,6 +328,14 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .emb header nav { order:1; flex:1; min-width:0; margin:0; border-bottom:0; gap:16px; }
 .emb header .hd { order:2; height:auto !important; flex:none; padding:0; }
 .emb header .hd .hr { gap:6px; }
+/* 2026-11-29 실장님: PC에서 카드가 너무 넓게 한 줄 → 860px부터 2단, 카테고리 도넛은 왼쪽 그림 + 오른쪽 목록 */
+@media (min-width:860px) {
+  .emb main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:12px; align-items:start; }
+  .emb main > .sec, .emb main > .nav2, .emb main > .ml, .emb main > .anag, .emb main > .ld, .emb main > .empty { grid-column:1 / -1; }
+  .emb main .card { margin-bottom:12px; }
+}
+@container dn (min-width:520px) { .dnw { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:center; } .dnw .donut { margin:0; } }
+.card.dnc { container:dn / inline-size; }
 </style>
 </head>
 <body>
@@ -453,7 +461,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129b';
+var APP_VER = '20261129c';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -617,9 +625,9 @@ function donutCard(title, list, total, id, sc, field) {
     var c = i < 7 ? PAL[i % PAL.length] : OTHER;
     return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><span class="dot" style="background:' + c + '"></span><span class="n">' + esc(x.k) + '<span class="p">' + Math.round(x.v / total * 100) + '%</span></span><span class="v">' + won(x.v) + '</span></li>';
   }).join('');
-  return '<div class="card"' + scAttr(sc) + '><div class="ct">' + title + '</div><div class="donut"><svg width="200" height="200" viewBox="0 0 200 200">' + svg + '</svg>'
+  return '<div class="card dnc"' + scAttr(sc) + '><div class="ct">' + title + '</div><div class="dnw"><div class="donut"><svg width="200" height="200" viewBox="0 0 200 200">' + svg + '</svg>'
     + '<div class="c"><small>' + esc(segs[0].k) + '</small><b>' + Math.round(segs[0].v / total * 100) + '%</b></div></div>'
-    + '<ul class="leg">' + rows + '</ul>' + (list.length > 5 ? '<button class="more" data-more="' + id + '">' + (showAll ? '접기' : '전체 보기') + '</button>' : '') + '</div>';
+    + '<ul class="leg">' + rows + '</ul></div>' + (list.length > 5 ? '<button class="more" data-more="' + id + '">' + (showAll ? '접기' : '전체 보기') + '</button>' : '') + '</div>';
 }
 function barCard(title, list, id, sc, field) {
   if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';

@@ -972,7 +972,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129b';
+var APP_VER = '20261129c';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -1225,8 +1225,9 @@ function renderCore() {
   if (!S.D) return;
   hdDate(); clampDay();
   var nl = NAVL[S.mode] || NAVL._;
-  if (S.mode !== 'medical' && (S.view === 'week' || S.view === 'year')) S.view = 'home';   // 2026-11-29 실장님: 요약의 기간 단추(일·주·월·반년·한해·전체)와 겹쳐서 주·년 탭 없앰
-  $$('#nav button').forEach(function (b, i) { b.classList.toggle('on', b.dataset.v === S.view); b.classList.toggle('hide', S.mode !== 'medical' && (b.dataset.v === 'week' || b.dataset.v === 'year')); if (b.textContent !== nl[i]) b.textContent = nl[i]; });
+  if (S.mode !== 'medical' && (S.view === 'week' || S.view === 'year')) S.view = 'home';
+  if (S.mode === 'medical' && S.view === 'year' && document.documentElement.classList.contains('emb')) S.view = 'home';   // 2026-11-29 실장님: 요약의 기간 단추(일·주·월·반년·한해·전체)와 겹쳐서 주·년 탭 없앰
+  $$('#nav button').forEach(function (b, i) { b.classList.toggle('on', b.dataset.v === S.view); b.classList.toggle('hide', (S.mode !== 'medical' && (b.dataset.v === 'week' || b.dataset.v === 'year')) || (S.mode === 'medical' && b.dataset.v === 'year' && document.documentElement.classList.contains('emb')));   /* 2026-11-29 건강 '요약' 탭 = 홈 요약 카드와 중복 → 코발트룸에서 숨김 */ if (b.textContent !== nl[i]) b.textContent = nl[i]; });
   $$('#mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === S.mode); });
   $('#mode').classList.toggle('off', S.view === 'all');
   $('#nav').classList.toggle('hide', S.mode === 'memo' && S.view !== 'all');   // MEMO는 기간 단추 없이 한 화면 (2026.10.27)
@@ -5018,6 +5019,7 @@ function bindMd() {
   $$('[data-bd]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); goDaily(b.dataset.bd); }; });
   $$('[data-ve]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openVisit(b.dataset.ve); }; });
   $$('[data-lt]').forEach(function (b) { b.onclick = function () { var y0 = window.scrollY; S.lt = b.dataset.lt; render(); window.scrollTo(0, y0); }; });
+  var lts = $('#ltSel'); if (lts) lts.onchange = function () { var y0 = window.scrollY; S.lt = this.value; render(); window.scrollTo(0, y0); };
   $$('[data-lid]').forEach(function (b) { b.onclick = function () { openLab(b.dataset.lid); }; });
   if ($('#vAdd')) $('#vAdd').onclick = function () { openVisit(null, S.day); };
 }
@@ -5027,7 +5029,7 @@ function labTrend() {
   var it = its.indexOf(S.lt) >= 0 ? S.lt : its[0], s = labSeries(it), last = s[s.length - 1];
   var info = labInfo(it, last.val, last.ref), dp = s.reduce(function (a, l) { var p = String(labNum(l.val)).split('.')[1]; return Math.max(a, p ? p.length : 0); }, 0);
   var x = { n: it, u: last.unit || (info ? info[2] : ''), dp: Math.min(dp, 3), c: '#e5484d' };
-  return '<div class="card" id="ltrend"><div class="ct">검사 항목 추이<small>' + s.length + '회</small></div><div class="chips bkc">' + its.map(function (n) { return '<button data-lt="' + esc(n) + '" class="' + (n === it ? 'on' : '') + '">' + esc(labKo(n) || n) + '</button>'; }).join('') + '</div>' +
+  return '<div class="card" id="ltrend"><div class="ct">검사 항목 추이<small>' + s.length + '회</small></div>' + (its.length > 6 ? '<label class="dsel"><select id="ltSel">' + its.map(function (n) { return '<option value="' + esc(n) + '"' + (n === it ? ' selected' : '') + '>' + esc(labKo(n) || n) + '</option>'; }).join('') + '</select>' + ICD + '</label>' : '<div class="chips bkc">' + its.map(function (n) { return '<button data-lt="' + esc(n) + '" class="' + (n === it ? 'on' : '') + '">' + esc(labKo(n) || n) + '</button>'; }).join('') + '</div>') +   /* 2026-11-29 실장님: 항목 칩 줄 → 6개 넘으면 드롭다운 */
     '<div class="bsel"><span>' + esc(info ? info[1] : it) + '</span><b>' + esc(last.val) + ' ' + esc(x.u) + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' +
     bChart(s.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), x) + '<button class="bmore" data-lid="' + esc(last.id) + '">' + esc(info ? info[1] : it) + ' 설명 보기 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
 }
