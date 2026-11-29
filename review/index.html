@@ -23,7 +23,7 @@
   window.STUDY = 1; window.CR = 1;
   var me = new URL('../', location.href).href; window.CR_BASE = me; var dk = new URL('./dark.js', location.href).href;   // 검수판: 다크 톤만 review/dark.js
   var base = new URL('../../plysh/', location.href).href;
-  fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+  fetch(new URL('./plysh-cr.html', location.href).href + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
     h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_BASE=' + JSON.stringify(me) + '<\/script><script src="' + dk + '?v=' + Date.now() + '"><\/script>')
       .replace('<title>PLYSH</title>', '<title>코발트룸</title>')
       .replace('name="apple-mobile-web-app-title" content="PLYSH"', 'name="apple-mobile-web-app-title" content="코발트룸"')
