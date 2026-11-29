@@ -794,6 +794,12 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 html.hubm #nav, html.hubm #fab, html.hubm header { display:none !important; }
 html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @media (max-width:560px) { html.hubm .mini { grid-template-columns:repeat(2, minmax(0,1fr)) !important; } }
 .hubc .brow .n { display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; } .hubc .brow .n b { white-space:nowrap; } .hubc .brow .n small { white-space:normal; }
+
+.brow li.vrow { display:grid !important; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:12px; }
+.vrow .vdt { display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--chip); border-radius:12px; padding:6px 0; } .vrow .vdt b { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; } .vrow .vdt small { font-size:11px; color:var(--mute); }
+.vrow .vm { display:flex; flex-direction:column; gap:3px; min-width:0; } .vrow .vm b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .vrow .vm small { font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vrow .vr { display:flex; flex-direction:column; align-items:flex-end; gap:4px; white-space:nowrap; } .vrow .vdd { font-size:12px; font-weight:800; background:var(--chip); border-radius:999px; padding:3px 9px; } .vrow .vdd.soon { color:#f59e0b; }
+.vrow .vlb { font-size:12px; color:var(--mute); font-weight:600; } .vrow .vlb i { font-style:normal; color:#e5484d; font-weight:800; margin-left:6px; }
 </style>
 </head>
 <body>
@@ -1022,7 +1028,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129m';
+var APP_VER = '20261129n';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -4934,10 +4940,13 @@ function labFlag(l) {
 }
 function flagHtml(f) { return f === 'H' ? '<i class="mf h">높음</i>' : f === 'L' ? '<i class="mf l">낮음</i>' : f === 'A' ? '<i class="mf h">이상</i>' : ''; }
 function vTitle(v) { return esc(v.hosp || '병원') + (v.dept ? ' <small>' + esc(v.dept) + '</small>' : ''); }
-function vRow(v) {
-  var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length;
-  return '<li class="tap" data-bd="' + v.d + '"><span class="n"><span class="mk2">' + esc(v.kind || '진료') + '</span>' + vTitle(v) + '<small class="dt">' + bShort(v.d) + '</small></span>' +
-    '<span class="d">' + (ls.length ? '<span class="mute">검사 ' + ls.length + '</span>' + (bad ? '<i class="mf h">' + bad + '</i>' : '') : '') + '</span></li>';
+function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구분 · 의사는 아랫줄, 왼쪽 날짜 칸, 오른쪽 검사 수 · 이상 · 예약 D-day
+  var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
+  var sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약 · /, ''), v.note].filter(Boolean).join(' · ');
+  var dn = Math.round((P(d) - P(TODAY)) / 864e5);
+  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt"><b>' + (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)) + '</b><small>' + W[P(d).getDay()] + (d.slice(0, 4) !== TODAY.slice(0, 4) ? ' · ' + d.slice(2, 4) : '') + '</small></span>' +
+    '<span class="vm"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc(sub) + '</small></span>' +
+    '<span class="vr">' + (fut || rv ? '<span class="vdd' + (dn <= 7 && dn >= 0 ? ' soon' : '') + '">' + (dn === 0 ? '오늘' : dn > 0 ? 'D-' + dn : '지남') + '</span>' : '') + (ls.length ? '<span class="vlb">검사 ' + ls.length + (bad ? '<i>이상 ' + bad + '</i>' : '') + '</span>' : '') + '</span></li>';
 }
 function labName(l) { var x = labInfo(l.item, l.val, l.ref); return x ? '<b class="lk">' + esc(x[1]) + '</b><small class="le">' + esc(l.item) + '</small>' : '<b class="lk">' + esc(l.item) + '</b>'; }
 // 검사 항목 분류 (단추 + 좌우 스와이프) — 2026.10.05
