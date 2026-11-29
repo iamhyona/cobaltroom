@@ -708,6 +708,20 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
   .emb .pgn { margin-left:0; margin-right:0; border-radius:16px; }
   .emb .pgn.c3, .emb .pg { grid-template-columns:repeat(6, 1fr); }
 }
+
+/* 2026-11-29 메모 개편: 찾기 · 탭(모바일) · 세 단(PC) */
+.mmtool { display:flex; gap:8px; align-items:center; margin:14px 0 2px; }
+.mmtool input { flex:1; min-width:0; height:40px; border:0; border-radius:12px; background:var(--chip); padding:0 14px; font-size:15px; outline:0; -webkit-appearance:none; appearance:none; }
+.mmtab { display:flex; gap:2px; background:var(--chip); border-radius:12px; padding:4px; height:40px; box-sizing:border-box; }
+.mmtab button { border:0; background:none; height:32px; padding:0 12px; border-radius:9px; font-size:13px; font-weight:700; color:var(--mute); white-space:nowrap; }
+.mmtab button.on { background:var(--card); color:var(--txt); }
+.mmcols > .mmcol { display:none; }
+.mmcols[data-tab="todo"] > [data-c="todo"], .mmcols[data-tab="cl"] > [data-c="cl"], .mmcols[data-tab="note"] > [data-c="note"], .mmcols.srch > .mmcol { display:block; }
+@media (min-width:1000px) {
+  .emb .mmtab { display:none; }
+  .emb .mmcols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; align-items:start; }
+  .emb .mmcols > .mmcol { display:block; min-width:0; }
+}
 </style>
 </head>
 <body>
@@ -2425,6 +2439,11 @@ function mmView() {
   var h = '<div class="mmh"><b>' + TODAY.slice(2).replace(/-/g, '.') + '</b><em>' + W[P(TODAY).getDay()] + '</em></div>';
   h += '<div class="card mmin"><textarea id="mmX" rows="4" placeholder="할 일 · 요청 · 먹은 것 · 몸무게 · 병원&#10;적거나, 카톡을 붙여넣거나, 말하기"></textarea>' +
     '<div class="mmb"><button class="mmic" id="mmMic">' + MIC + '<span>말하기</span></button><button class="mmgo" id="mmGo">정리하기</button></div><p class="mmst" id="mmSt"></p></div>';
+  // 2026-11-29 메모 개편: 찾기 + 할 일 · 클라이언트 · 메모 세 단 (PC는 나란히, 모바일은 탭). 기록·저장 방식은 그대로
+  if (!MM.tab) { try { MM.tab = localStorage.getItem('cr:mmtab') || 'todo'; } catch (e) { MM.tab = 'todo'; } }
+  h += '<div class="mmtool"><input id="mmQ" type="search" placeholder="할 일 · 메모 · 클라이언트 찾기" autocomplete="off" value="' + esc(MM.q || '') + '"><div class="mmtab">' +
+    [['todo', '할 일'], ['cl', '클라이언트'], ['note', '메모']].map(function (x) { return '<button data-tab="' + x[0] + '"' + (MM.tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
+    '</div></div><div class="mmcols" data-tab="' + MM.tab + '"><div class="mmcol" data-c="todo">';
   var pd = mmPending();
   if (pd.length) h += '<div class="mmsec">정리 대기<small>' + pd.length + '건 · 자동으로 보내요</small></div><ul class="mml">' + pd.map(function (o) { return '<li class="mr"><p>' + esc(o.args[0].text) + '</p></li>'; }).join('') + '</ul>';
   h += '<div class="mmsec">오늘<small>' + today.length + '</small></div>' + mmList(today, '오늘 할 일이 없어요');
@@ -2432,11 +2451,11 @@ function mmView() {
   // 클라이언트 요청: 기한이 이번 주 밖이거나 없는 것, 클라이언트별로
   var g = {}, go = [];
   cl.forEach(function (t) { var k = t.client || '기타'; if (!g[k]) { g[k] = []; go.push(k); } g[k].push(t); });
-  h += '<div class="mmsec">클라이언트 요청<small>' + cl.length + '</small></div><ul class="mml">' + (go.length ? go.map(function (k) {
+  var clH = '<div class="mmsec">클라이언트 요청<small>' + cl.length + '</small></div><ul class="mml">' + (go.length ? go.map(function (k) {
     MM.grp = k; var x = '<li class="cl">' + esc(k) + '</li>' + g[k].sort(byDue).map(mmItem).join(''); MM.grp = null; return x;
   }).join('') : '<li class="mmemp">남은 요청이 없어요</li>') + '</ul>';
   h += '<div class="mmsec">나중에<small>' + later.length + '</small></div>' + mmList(later, '없어요');
-  if (notes.length) h += '<div class="mmsec">메모<small>' + notes.length + '</small></div>' + mmList(notes, '');
+  var ntH = ''; if (notes.length) ntH += '<div class="mmsec">메모<small>' + notes.length + '</small></div>' + mmList(notes, '');
   if (done.length) {
     var dn = MM.doneN || 0;
     h += '<div class="mmsec">완료<small>' + done.length + '</small></div>' + (dn ? mmList(done.slice(0, dn), '') : '') +
@@ -2445,13 +2464,16 @@ function mmView() {
   // 최근 메모 원문 (정리 결과와 함께, 다시 정리 가능)
   var ms = (S.D.memos || []).slice(0, MM.memN || 8);
   if (ms.length) {
-    h += '<div class="mmsec">최근 메모<small>원문은 메모 기록 시트에 그대로 남아요</small></div><ul class="mml">' + ms.map(function (m) {
+    ntH += '<div class="mmsec">최근 메모<small>원문은 메모 기록 시트에 그대로 남아요</small></div><ul class="mml">' + ms.map(function (m) {
       var ng = /^정리 실패|^정리 중/.test(m.res || '');
       return '<li class="mr' + (MM.open[m.id] ? ' op' : '') + '" data-m="' + esc(m.id) + '"><div class="mrh">' + bShort(m.d) + ' ' + esc(m.t || '') + '<span>' + esc(m.src || '글') + '</span></div><p>' + esc(m.text) + '</p>' +
         '<div class="rs' + (ng ? ' ng' : '') + '">' + esc(m.res || '') + (ng && !/^\(음성\)$/.test(m.text) ? '<button data-redo="' + esc(m.id) + '">다시 정리</button>' : '') + '</div></li>';
     }).join('') + '</ul>' + ((S.D.memos || []).length > ms.length ? '<button class="mmmore" id="mmMore">메모 더 보기</button>' : '');
   }
+  h += '</div><div class="mmcol" data-c="cl">' + clH + '</div><div class="mmcol" data-c="note">' + (ntH || '<div class="mmsec">메모</div><ul class="mml"><li class="mmemp">메모가 없어요</li></ul>') + '</div></div>';
   main.innerHTML = h;
+  $$('#main .mmtab button').forEach(function (b) { b.onclick = function () { MM.tab = b.dataset.tab; try { localStorage.setItem('cr:mmtab', MM.tab); } catch (e) {} $('#main .mmcols').dataset.tab = MM.tab; $$('#main .mmtab button').forEach(function (z) { z.classList.toggle('on', z === b); }); }; });
+  var mq = $('#mmQ'); if (mq) { var mflt = function () { MM.q = mq.value; var k = mq.value.trim().toLowerCase(); $('#main .mmcols').classList.toggle('srch', !!k); $$('#main .mmcols .mml li').forEach(function (li) { if (li.classList.contains('mmemp')) return; li.style.display = !k || li.textContent.toLowerCase().indexOf(k) >= 0 ? '' : 'none'; }); }; mq.oninput = mflt; if (MM.q) mflt(); }
   var x = $('#mmX'); x.value = mmDraft(); mmGrow();
   x.oninput = function () { mmDraft(x.value); mmGrow(); mmUi(); };
   $('#mmGo').onclick = mmSend;
