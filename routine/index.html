@@ -972,7 +972,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129c';
+var APP_VER = '20261129d';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -3565,7 +3565,7 @@ function openBk(k, id) {
 // 꺾은선 그래프: pts = [{v, l}] (오래된 → 최근)
 function bChart(pts, x) {
   if (!pts.length) return '<div class="empty" style="padding:22px 0">이 기간에는 기록이 없어요</div>';
-  var W = 320, H = 168, L = 14, R = 14, T = 24, B = 24, n = pts.length, c = bcol(x);
+  var cw0 = document.documentElement.clientWidth || 360, W = Math.round(Math.max(320, (cw0 >= 1000 ? (cw0 - 72) / 2 : cw0 - 32) - 40)), H = 168, L = 14, R = 14, T = 24, B = 24, n = pts.length, c = bcol(x);   // 2026-11-29 실장님: PC에서 그래프가 확대돼 글자·선이 커지던 것 → 실제 폭으로 그려 1:1
   var vs = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
   var pd = (mx - mn) * .3 || Math.max(Math.abs(mx) * .03, .5); mn -= pd; mx += pd;
   var px = function (i) { return n > 1 ? L + (W - L - R) * i / (n - 1) : W / 2; };

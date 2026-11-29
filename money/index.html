@@ -484,7 +484,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129g';
+var APP_VER = '20261129h';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -701,6 +701,22 @@ function fixGrp(r) {
   if (c === '보험·저축' || /생명|손해|화재|생\d|화\d|교보|한화|ＤＢ손|DB손|ＫＢ손|KB손|흥국|흥화|현대해상|메리츠|라이나|AIA|보험/i.test(t)) return '보험료';
   return null;
 }
+// 2026-11-29 실장님: 고정지출 안에서 서비스별로 (넷플릭스 · 유튜브 · 애플 등)
+function svcName(r) {
+  var t = String(r.text || r.cat || '-').replace(/\s*\(승인취소\)$/, '').trim(), u = t.toUpperCase().replace(/[Ａ-Ｚ０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+  var R = [[/NETFLIX/, '넷플릭스'], [/YOUTUBE|유튜브/, '유튜브 프리미엄'], [/APPLE|애플/, '애플 (iCloud·앱스토어)'], [/와우|WOW/, '쿠팡 와우멤버십'], [/SPOTIFY/, '스포티파이'], [/CHATGPT|OPENAI/, 'ChatGPT'], [/CLAUDE|ANTHROPIC/, 'Claude'], [/ADOBE/, '어도비'], [/티빙|TVING/, '티빙'], [/웨이브|WAVVE/, '웨이브'], [/디즈니|DISNEY/, '디즈니+'], [/네이버.*멤버십|NAVER/, '네이버플러스'],
+    [/삼성생/, '삼성생명'], [/삼성화/, '삼성화재'], [/교보/, '교보생명'], [/한화생명|한화/, '한화생명'], [/DB손/, 'DB손해보험'], [/KB손/, 'KB손해보험'], [/흥국|흥화/, '흥국화재'], [/현대해상/, '현대해상'], [/메리츠/, '메리츠'], [/라이나/, '라이나생명'],
+    [/SKB/, 'SK브로드밴드'], [/SKT/, 'SKT 휴대폰'], [/KT\d|KT$/, 'KT'], [/LGU|유플러스/, 'LG유플러스'], [/관리비/, '아파트관리비'], [/도시가스|가스/, '도시가스'], [/전기|한전/, '전기요금'], [/수도/, '수도요금']];
+  for (var i = 0; i < R.length; i++) if (R[i][0].test(u)) {
+    if (/SKT/.test(R[i][1])) { var ph = t.match(/(\d{4})SKT/); return R[i][1] + (ph ? ' (' + ph[1] + ')' : ''); }   // 번호 끝 4자리로 회선 구분
+    return R[i][1];
+  }
+  return t.replace(/\d{2,}[-\d회]*$/, '').trim() || t;
+}
+function svcGroup(rows) {
+  var o = {}; rows.forEach(function (r) { var k = svcName(r); if (!o[k]) o[k] = { k: k, v: 0, n: 0 }; o[k].v += sv(r); if (r.type !== '취소') o[k].n++; });
+  return Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x.v !== 0; }).sort(function (a, b) { return b.v - a.v; });
+}
 function fixedCard(mr, me, prev) {
   var G = {}, tot = 0, pG = {};
   mr.forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (!g) return; if (!G[g]) G[g] = { v: 0, it: [] }; G[g].v += sv(r); G[g].it.push(r); tot += sv(r); });
@@ -715,7 +731,7 @@ function fixedCard(mr, me, prev) {
     + '<div class="fxg">' + ks.map(function (k, i) {
       var it = G[k].it.slice().sort(function (a, b) { return sv(b) - sv(a); });
       return '<div class="fxr"><div class="fxh"><span><i style="background:' + GR[i] + '"></i>' + k + '<em>' + Math.round(G[k].v / tot * 100) + '%</em></span><b>' + won(G[k].v) + '</b></div>'
-        + '<ul>' + it.map(function (r) { return '<li><span>' + esc((r.text || r.cat || '-').replace(/\s*\(승인취소\)$/, '')) + '<small>' + Number(r.date.slice(8, 10)) + '일' + (r.type === '취소' ? ' · 취소' : '') + '</small></span><span>' + (r.type === '취소' ? '-' : '') + fmt(r.amt) + '</span></li>'; }).join('') + '</ul></div>';
+        + '<ul>' + svcGroup(it).map(function (x) { return '<li><span>' + esc(x.k) + (x.n > 1 ? '<small>' + x.n + '건</small>' : '') + '</span><span>' + fmt(x.v) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></div>';
   return h;
 }
@@ -740,6 +756,18 @@ function incomeCard(mr, mi, prev) {
   }).join('') + '</ul></div>';
 }
 
+
+// 2026-11-29 실장님: 연간 구독료 — 서비스별 올해 낸 돈 · 월 평균 · 1년 예상
+function subYearCard(rows) {
+  var sr = rows.filter(function (r) { return isExp(r) && fixGrp(r) === '구독료'; });
+  if (!sr.length) return '';
+  var o = {}; sr.forEach(function (r) { var k = svcName(r); if (!o[k]) o[k] = { k: k, v: 0, ms: {} }; o[k].v += sv(r); o[k].ms[r.m] = 1; });
+  var L = Object.keys(o).map(function (k) { var x = o[k], nm = Object.keys(x.ms).length; x.avg = nm ? x.v / nm : 0; x.yr = x.avg * 12; x.nm = nm; return x; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.yr - a.yr; });
+  var tv = L.reduce(function (a, x) { return a + x.v; }, 0), ty = L.reduce(function (a, x) { return a + x.yr; }, 0), mx = Math.max.apply(null, L.map(function (x) { return x.yr; }).concat([1]));
+  return '<div class="card"><div class="ct">연간 구독료<small>' + S.y + '년</small></div><div class="big"><div><small>올해 낸 돈</small><b>' + won(tv) + '</b></div><div><small>1년 예상</small><b>' + won(ty) + '</b></div></div>'
+    + '<ul class="leg bars" style="margin-top:16px">' + L.map(function (x) { return '<li><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">월 ' + fmt(x.avg) + '원 · ' + x.nm + '개월</span></span><b>' + won(x.yr) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.yr / mx * 100, 1) + '%"></div></div></li>'; }).join('') + '</ul>'
+    + '<div class="note">1년 예상 = 낸 달의 평균 × 12</div></div>';
+}
 /* ───── 대시보드 ───── */
 // 월평균 지출: 그해 지출이 있는 달의 평균 (아직 진행 중인 이번 달은 빼고)
 function monthAvg(rows, y) {
@@ -794,7 +822,7 @@ function renderDash(d) {
   var mbc = '<div class="card"><div class="ct">수입 · 지출 비교<small><i class="lgi in"></i>수입 <i class="lgi ex"></i>지출</small></div><div class="mbar cmpb">' + bym.map(function (v, i) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><p><i class="in" style="height:calc((100% - 20px) * ' + (biy[i] / bx).toFixed(4) + ')"></i><i class="ex" style="height:calc((100% - 20px) * ' + (v / bx).toFixed(4) + ')"></i></p><span>' + (i + 1) + '</span></div>';
   }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
-  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb + mbi + mbc
+  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb + mbi + mbc + subYearCard(d.rows)
     + donutCard('카테고리별 지출', sumBy(d.rows, function (r) { return r.cat; }), yt.e, 'yc', ysc, 'cat')
     + barCard('결제수단별 지출', sumBy(d.rows, function (r) { return r.pay; }), 'yp', ysc, 'pay')
     + barCard('카드·현금별 지출', sumBy(d.rows, kindOf), 'yk', ysc, 'kind');
