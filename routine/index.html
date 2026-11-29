@@ -1020,7 +1020,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129k';
+var APP_VER = '20261129l';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5216,7 +5216,7 @@ function mdYear() {
 
 
 /* ───── MEDICAL 처방: 복용 중인 약을 진료과별로 (2026.10.04) — 'Daily Archive_병원 기록' 시트 '처방' 탭 ───── */
-function rxOn(r) { return !r.end || r.end >= TODAY; }
+function rxOn(r) { if (r.end && String(r.end).length > 10) r.end = String(r.end).slice(0, 10); return !r.end || r.end >= TODAY; }   // 종료일에 (요일)이 붙어 와도
 function rxRow(r) {
   var sub = [r.dose, r.how].filter(Boolean).join(' · ');
   return '<li class="tap" data-rx="' + r.id + '"><span class="n rxn"><b>' + esc(r.name || '약') + '</b>' + (r.ing ? '<small>' + esc(r.ing) + '</small>' : '') + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span>' +
