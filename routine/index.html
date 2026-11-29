@@ -1028,7 +1028,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129n';
+var APP_VER = '20261129o';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5247,7 +5247,7 @@ function mdRx() {
   h += '<div class="sec">지금 먹는 약</div>' + (on.length ? '<div class="rxg">' + on.map(function (r) { var o = I[r.name] || {}, left = r.end ? Math.round((P(r.end) - P(TODAY)) / 864e5) : null;
     return '<button class="card rxc" data-rxi="' + r.id + '"><div class="rxh"><b>' + esc(rxShort(r.name)) + '</b>' + (left != null ? '<span class="rxl' + (left <= 7 ? ' soon' : '') + '">' + (left <= 0 ? '오늘까지' : left + '일 남음') + '</span>' : '') + '</div>' +
       '<div class="rxs">' + esc([r.dept, r.dose, r.how].filter(Boolean).join(' · ')) + '</div>' +
-      (o.use ? '<div class="rxu">' + esc(o.use) + '</div>' : '<div class="rxu mute">' + (o.err ? '약 정보를 못 가져왔어요' : '약 정보를 정리하는 중이에요') + '</div>') +
+      (o.use ? '<div class="rxu">' + esc(o.use) + '</div>' : '<div class="rxu mute">' + (o.err || (rxInfoAll.fail || {})[r.name] ? '약 정보를 못 가져왔어요 · 눌러서 보기' : '약 정보를 정리하는 중이에요') + '</div>') +
       (o.look ? '<div class="rxk"><span>모양</span>' + esc(o.look) + '</div>' : '') +
       (o.warn && o.warn.length ? '<div class="rxk"><span>주의</span>' + esc(o.warn[0]) + '</div>' : '') + '</button>'; }).join('') + '</div>' : '<div class="card empty">지금 먹는 약이 없어요</div>');
   // 진료과별 가장 최근 처방
@@ -5265,11 +5265,17 @@ function rxUniq(L) { var seen = {}; return L.slice().sort(function (a, b) { retu
 function rxShort(n) { return String(n || '약').replace(/^\((급|비|본인부담[^)]*)\)\s*/, '').replace(/^\([^)]*\)\s*/, ''); }
 // 약 정보: 기록 서버(appRxInfo)가 AI로 정리해 저장해 둔 것 — 이 기기에도 저장
 var RXI = (function () { try { return JSON.parse(localStorage.getItem('memo:rxi') || '{}'); } catch (e) { return {}; } })();
-function rxInfoAll(names) {
-  var need = names.filter(function (n) { return n && !RXI[n]; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
-  if (need.length && !rxInfoAll.busy) { rxInfoAll.busy = 1;
-    call('appRxInfo', S.pin, need.slice(0, 6)).then(function (o) { Object.keys(o || {}).forEach(function (k) { if (o[k] && !o[k].err) RXI[k] = o[k]; }); try { localStorage.setItem('memo:rxi', JSON.stringify(RXI)); } catch (e) {} })
-      .catch(function () {}).then(function () { rxInfoAll.busy = 0; if ($('#main .rxg')) mdRx(); var b = $('#rxib'); if (b && b.classList.contains('open') && RXB2) openRxInfo(RXB2); }); }
+function rxInfoAll(names) {   // 2026-11-29 실장님: 약 정보가 안 보임 → 한 번에 6개는 오래 걸려 끊김, 한 개씩 차례로 받고 받는 대로 화면 갱신
+  var q = rxInfoAll.q || (rxInfoAll.q = []);
+  names.forEach(function (n) { if (n && !RXI[n] && q.indexOf(n) < 0 && !(rxInfoAll.fail || {})[n]) q.push(n); });
+  var next = function () {
+    var n = q.shift(); if (!n) { rxInfoAll.busy = 0; return; }
+    rxInfoAll.busy = 1;
+    call('appRxInfo', S.pin, [n]).then(function (o) { if (o && o[n] && !o[n].err) { RXI[n] = o[n]; try { localStorage.setItem('memo:rxi', JSON.stringify(RXI)); } catch (e) {} } else (rxInfoAll.fail = rxInfoAll.fail || {})[n] = 1; })
+      .catch(function () { (rxInfoAll.fail = rxInfoAll.fail || {})[n] = 1; })
+      .then(function () { if ($('#main .rxg')) mdRx(); var b = $('#rxib'); if (b && b.classList.contains('open') && RXB2) openRxInfo(RXB2); next(); });
+  };
+  if (q.length && !rxInfoAll.busy) next();
   return RXI;
 }
 var RXB2 = null;
