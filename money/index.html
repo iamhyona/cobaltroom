@@ -359,6 +359,17 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mbar.cmpb div:not(.cur) i { opacity:.45; }
 .lgi { display:inline-block; width:8px; height:8px; border-radius:2px; margin:0 4px 0 8px; vertical-align:0; } .lgi.in { background:var(--inc); } .lgi.ex { background:var(--exp); }
 .nets { margin-top:14px; } .nets li { padding:6px 0; font-size:14px; }
+/* 2026-11-29 실장님 PC 좁은 창(내용 600px 안팎)에서도 2단: 560px부터 2칸, 큰 카드(고정지출)는 가로 전체 + 안쪽 2단 */
+@media (min-width:560px) {
+  .emb main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:12px; align-items:start; }
+  .emb main > .sec, .emb main > .nav2, .emb main > .ml, .emb main > .anag, .emb main > .ld, .emb main > .empty, .emb main > .fxc { grid-column:1 / -1; }
+  .fxc .fxg { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:24px; }
+  .fxc .fxr + .fxr { margin-top:0; }
+  .fxc .fxr { padding:14px 0 0; margin-top:14px; border-top:1px solid var(--line); }
+  .mcd .mcb b { font-size:22px; }
+}
+.emb header .hd { margin-left:auto; }
+.fxh b { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -484,7 +495,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129h';
+var APP_VER = '20261129i';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
