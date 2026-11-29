@@ -1046,7 +1046,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129v';
+var APP_VER = '20261129w';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5321,10 +5321,10 @@ function mdRx() {
   // 지금 먹는 약 카드
   var I = rxInfoAll(on.map(function (r) { return r.name; }));
   h += '<div class="sec">지금 먹는 약</div>' + (on.length ? '<div class="rxg">' + on.map(function (r) { var o = I[r.name] || {}, left = r.end ? Math.round((P(r.end) - P(TODAY)) / 864e5) : null;
-    return '<button class="card rxc rxv" data-rxi="' + r.id + '">' + pillSvg(r.name, o.look) + '<div class="rxm"><div class="rxh"><b>' + esc(rxShort(r.name)) + '</b>' + (left != null ? '<span class="rxl' + (left <= 7 ? ' soon' : '') + '">' + (left <= 0 ? '오늘까지' : left + '일 남음') + '</span>' : '') + '</div>' + rxTimes(r) + rxLeftBar(r) + '</div>' +
-      '<div class="rxs">' + esc([r.dept, r.dose, r.how].filter(Boolean).join(' · ')) + '</div>' +
+    return '<button class="card rxc rxv" data-rxi="' + r.id + '">' + pillSvg(r.name, o.look) + '<div class="rxm"><div class="rxh"><b>' + esc(rxShort(r.name)) + '</b>' + (left != null ? '<span class="rxl' + (left <= 7 ? ' soon' : '') + '">' + (left <= 0 ? '오늘까지' : left + '일 남음') + '</span>' : '') + '</div>' +
+      '<div class="rxs">' + esc([r.dept, r.dose].filter(Boolean).join(' · ')) + '</div>' + rxTimes(r) + rxLeftBar(r) +
       (o.use ? '<div class="rxu">' + esc(o.use) + '</div>' : '<div class="rxu mute">' + (o.err || (rxInfoAll.fail || {})[r.name] ? '약 정보를 못 가져왔어요 · 눌러서 보기' : '약 정보를 정리하는 중이에요') + '</div>') +
-      (o.warn && o.warn.length ? '<div class="rxk"><span>주의</span>' + esc(o.warn[0]) + '</div>' : '') + '</div></button>'; }).join('') + '</div>' : '<div class="card empty">지금 먹는 약이 없어요</div>');
+      '</div></button>'; }).join('') + '</div>' : '<div class="card empty">지금 먹는 약이 없어요</div>');
   // 진료과별 가장 최근 처방
   h += '<div class="sec">진료과별 최근 처방</div><div class="rxg2">';
   order.forEach(function (k) { var g = depts[k], hs = []; g.L.forEach(function (r) { if (r.hosp && hs.indexOf(r.hosp) < 0) hs.push(r.hosp); });
