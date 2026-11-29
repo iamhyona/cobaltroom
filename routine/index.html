@@ -5481,7 +5481,7 @@ $('#pinIn').onkeydown = function (e) { if (e.key === 'Enter') $('#pinBtn').click
 
 hdDate();
 // hyonanest 왼쪽 메뉴에서 메모·식단·건강 바꾸기 (2026-11-22)
-(function () { var mm = location.search.match(/[?&]m=(\w+)(?:%2F|\/)?(\w*)/) || [], m = mm[1], v = mm[2] || 'home'; if (m && ['memo', 'food', 'medical', 'workout', 'body'].indexOf(m) >= 0) { S.mode = m; S.view = v; ls.set('memo:mode', m); ls.set('memo:view', v); } })();
+(function () { var mm = location.search.match(/[?&]m=(\w+)(?:%2F|\/)?(\w*)/) || [], m = mm[1], v = mm[2] || 'home'; if (m === 'hub') { S.mode = 'hub'; S.view = v === 'home' ? 'hos' : v; return; } if (m && ['memo', 'food', 'medical', 'workout', 'body'].indexOf(m) >= 0) { S.mode = m; S.view = v; ls.set('memo:mode', m); ls.set('memo:view', v); } })();
 window.hnGo = function (x) { var q = String(x || '').split('/'), m = q[0], v = q[1] || 'home'; if (m === 'hub') { S.mode = 'hub'; S.view = v; window.scrollTo(0, 0); render(); return; } if (m !== S.mode) goMode(m, v); else { S.view = v; render(); } };
 // 2026-11-29 실장님: 대메뉴(병원 · 건강기록)를 누르면 하위메뉴를 아우르는 대시보드
 function hubGo(k) { try { if (parent && parent !== window && parent.navGo) return parent.navGo(k); } catch (e) {} }
