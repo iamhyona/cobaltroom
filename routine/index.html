@@ -1048,7 +1048,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261130a';
+var APP_VER = '20261130b';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5301,7 +5301,7 @@ function pillSvg(name, look) {
       : F.sh === 'oval' ? '<g transform="rotate(-25 28 28)"><rect x="11" y="19" width="34" height="18" rx="9" fill="' + F.c1 + '" ' + st0 + '/></g>'
       : F.sh === 'sq' ? '<rect x="15" y="15" width="26" height="26" rx="7" fill="' + F.c1 + '" ' + st0 + '/>'
       : '<circle cx="28" cy="28" r="15" fill="' + F.c1 + '" ' + st0 + '/>';
-    return '<span class="pill" aria-hidden="true"><svg viewBox="0 0 56 56">' + g0 + '</svg></span>'; }
+    return '<span class="pill" data-nodark aria-hidden="true"><svg viewBox="0 0 56 56">' + g0 + '</svg></span>'; }
   var t = String(name || '') + ' ' + String(look || ''), L = String(look || '');
   var CL = [[/흰|백색|하얀/, '#f2f4f6'], [/노랑|노란|황색/, '#f5d76e'], [/주황|오렌지/, '#f5a35b'], [/분홍|핑크|연홍/, '#f4a7b9'], [/빨강|빨간|적색|붉/, '#e5484d'], [/하늘|파랑|파란|청색/, '#7fb2f9'], [/초록|녹색|연두/, '#7ed6a5'], [/갈색|밤색/, '#b88a5a'], [/보라|자주/, '#b39ddb'], [/회색/, '#b0b8c1']];
   var cs = []; CL.forEach(function (c) { var m = L.search(c[0]); if (m > -1) cs.push([m, c[1]]); }); cs.sort(function (a, b) { return a[0] - b[0]; }); cs = cs.map(function (c) { return c[1]; });
@@ -5312,7 +5312,7 @@ function pillSvg(name, look) {
   else if (/캡슐|캅셀|capsule/i.test(t)) g = '<g transform="rotate(-35 28 28)"><path d="M28 18h10a10 10 0 0 1 0 20H28z" fill="' + c2 + '" ' + st + '/><path d="M28 18H18a10 10 0 0 0 0 20h10z" fill="' + c1 + '" ' + st + '/></g>';
   else if (/타원|장방|길쭉|캡슐형|oval/.test(L)) g = '<g transform="rotate(-25 28 28)"><rect x="12" y="19" width="32" height="18" rx="9" fill="' + c1 + '" ' + st + '/>' + (/분할선|선이|홈/.test(L) ? '<path d="M28 21v14" stroke="rgba(0,0,0,.3)" stroke-width="1.4"/>' : '') + '</g>';
   else g = '<circle cx="28" cy="28" r="15" fill="' + c1 + '" ' + st + '/>' + (/분할선|선이|홈/.test(L) ? '<path d="M15 28h26" stroke="rgba(0,0,0,.3)" stroke-width="1.4"/>' : '');
-  return '<span class="pill" aria-hidden="true"><svg viewBox="0 0 56 56">' + g + '</svg></span>';
+  return '<span class="pill" data-nodark aria-hidden="true"><svg viewBox="0 0 56 56">' + g + '</svg></span>';
 }
 function rxTimes(r) {
   var t = String((r.how || '') + ' ' + (r.dose || '')), on = { 아침: /아침|조식|기상/.test(t), 점심: /점심|중식/.test(t), 저녁: /저녁|석식/.test(t), 자기전: /취침|자기\s*전|잠들기/.test(t) };

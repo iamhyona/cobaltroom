@@ -58,6 +58,7 @@
   function fixSheet(sh) { if (sh.__crd) return; try { var rr = sh.cssRules, od = sh.ownerNode && sh.ownerNode.ownerDocument; sh.__crd = 1; fixRules(rr, od && od.__crOnce ? 1 : 0); } catch (e) {} }
   function fixEl(el) {
     if (el.nodeType !== 1) return;
+    if (el.closest && el.closest('[data-nodark]')) return;   // 2026-11-30: 약 모양 그림처럼 실제 색이 중요한 곳은 바꾸지 않음
     if (el.style && el.style.length) fixStyle(el.style);
     ['fill', 'stroke', 'stop-color', 'bgcolor', 'color'].forEach(function (a) { var v = el.getAttribute && el.getAttribute(a); if (v && /#|rgb|white|black/.test(v)) { var nv = fix(v); if (nv !== v) el.setAttribute(a, nv); } });
     if (el.tagName === 'IFRAME') hookFrame(el);
