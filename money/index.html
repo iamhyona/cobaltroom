@@ -263,8 +263,12 @@ html.lock { overflow:hidden; }
 .emb .hd .brand, .emb #mode, .emb #pinScr, .emb #whoScr, .emb #whoBtn { display:none !important; }
 .emb .hd { justify-content:flex-end; }
 .emb .hd, .emb .mode, .emb nav, .emb main, .emb header .mtabs { max-width:none; }
-.emb header { padding-left:0; padding-right:0; }
-.emb main { padding-left:0; padding-right:0; }
+/* 2026-11-29 실장님 '여백도 없고': 바깥 틀(PLYSH)이 양옆 여백을 주는 PC 폭에서만 안쪽 여백을 뺌. 휴대폰은 원래 16px 그대로 */
+@media (min-width:900px) {
+  .emb header { padding-left:0; padding-right:0; }
+  .emb main { padding-left:0; padding-right:0; }
+}
+html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 
 /* 2026-11-29 PC 넓은 화면(코발트룸 안, 1000px 이상): 카드 2단 · 머리글·달력·표는 한 줄 전체. 모바일은 그대로 */
 @media (min-width:1000px) {
