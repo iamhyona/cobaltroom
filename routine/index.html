@@ -755,14 +755,24 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 
 /* 2026-11-29 실장님: PC에서는 떠 있는 + 대신 위쪽에 '작성하기' 단추로 잘 보이게 */
 @media (min-width:900px) {
-  .emb header { padding-right:132px !important; position:relative; }
-  .emb .fab { position:fixed; top:4px; right:28px; bottom:auto; width:auto; height:40px; padding:0 16px 0 14px; border-radius:20px; display:flex; align-items:center; gap:6px; z-index:40; }
-  .emb .fab::before { content:'작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
+  .emb .fab { position:fixed; top:auto; right:28px; bottom:28px; width:auto; height:48px; padding:0 22px; border-radius:24px; display:flex; align-items:center; gap:6px; z-index:40; }
+  .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
   .emb .fab::after { display:none; }
 }
 
 /* 2026-11-29 실장님: 검색 · 설정 · 시트 단추는 코발트룸 맨 위(검색창 옆)로 → 화면 안에서는 숨김 */
 .emb #srBtn, .emb #setBtn, .emb #lnBtn { display:none !important; }
+
+/* 2026-11-29 실장님: 그래프 기준선은 다크모드에서 눈에 안 띄게(글자색 10%) · 검사기록 카드는 넓으면 왼쪽 그래프 / 오른쪽 기록 */
+.bch line[stroke="currentColor"], svg line[stroke="currentColor"] { color:var(--txt); }
+@media (min-width:1000px) {
+  #ltc { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:32px; align-items:start; }
+  #ltc > .ct, #ltc > .bsel { grid-column:1 / -1; }
+  #ltc > .bch { grid-column:1; grid-row:3 / span 3; position:sticky; top:16px; }
+  #ltc > .sub2 { grid-column:2; grid-row:3; margin-top:0; }
+  #ltc > table { grid-column:2; grid-row:4; }
+  #ltc > .bmore { grid-column:2; grid-row:5; }
+}
 </style>
 </head>
 <body>
@@ -991,7 +1001,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129g';
+var APP_VER = '20261129h';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -2808,7 +2818,7 @@ function drawDetail() {
 function lineChart(pts, c) {
   var W = 320, H = 150, L = 34, R = 8, T = 10, B = 22, n = pts.length, sx = (W - L - R) / (n - 1), sy = H - T - B;
   var g = '';
-  [0, .25, .5, .75, 1].forEach(function (v) { var yy = T + sy * (1 - v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e5e8eb"/><text x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + Math.round(v * 100) + '%</text>'; });
+  [0, .25, .5, .75, 1].forEach(function (v) { var yy = T + sy * (1 - v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="currentColor" stroke-opacity=".1"/><text x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + Math.round(v * 100) + '%</text>'; });
   var p = [];
   pts.forEach(function (v, i) { if (v != null) p.push([L + sx * i, T + sy * (1 - v)]); });
   var d = '';
@@ -3592,7 +3602,7 @@ function bChart(pts, x) {
   var px = function (i) { return n > 1 ? L + (W - L - R) * i / (n - 1) : W / 2; };
   var py = function (v) { return T + (H - T - B) * (1 - (v - mn) / (mx - mn)); };
   var g = '', av = vs.reduce(function (a, b) { return a + b; }, 0) / n, big = n > 40;
-  [0, .5, 1].forEach(function (f) { var y = T + (H - T - B) * f; g += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#f2f4f6"/>'; });
+  [0, .5, 1].forEach(function (f) { var y = T + (H - T - B) * f; g += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".1"/>'; });
   // 평균선 (점선)
   if (n > 1) { var ya = py(av); g += '<line x1="0" x2="' + W + '" y1="' + ya + '" y2="' + ya + '" stroke="' + c + '" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/><text x="' + (W / 2) + '" y="' + (ya - 4) + '" text-anchor="middle" style="fill:' + c + ';font-weight:700;font-size:9.5px;paint-order:stroke;stroke:#fff;stroke-width:3px">평균 ' + bfmt(x, av) + '</text>'; }
   var p = pts.map(function (q, i) { return [px(i), py(q.v)]; }), d = '';
@@ -4207,7 +4217,7 @@ function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math
 function trendBars(vals, lbls, color, fmt, cur) {
   var W = 170, H = 84, T = 6, B = 16, RW = 30, n = vals.length, mx = niceMax(Math.max.apply(null, vals.concat([0]))), cw = (W - RW) / n, bw = Math.max(3, Math.min(22, cw * 0.62));
   var y = function (v) { return T + (H - T - B) * (1 - v / mx); }, g = '';
-  [mx, mx / 2, 0].forEach(function (v) { g += '<line x1="0" x2="' + (W - RW) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e5e8eb"' + (v ? ' stroke-dasharray="3 3"' : '') + '/><text x="' + (W - RW + 6) + '" y="' + (y(v) + 4) + '" class="tbx">' + fmt(v) + '</text>'; });
+  [mx, mx / 2, 0].forEach(function (v) { g += '<line x1="0" x2="' + (W - RW) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" stroke-opacity=".1"' + (v ? ' stroke-dasharray="3 3"' : '') + '/><text x="' + (W - RW + 6) + '" y="' + (y(v) + 4) + '" class="tbx">' + fmt(v) + '</text>'; });
   vals.forEach(function (v, i) {
     var x = cw * i + (cw - bw) / 2;
     if (v > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, (H - B - y(v))).toFixed(1) + '" rx="' + Math.min(4, bw / 3) + '" fill="' + color + '"' + (i === cur ? '' : ' fill-opacity=".55"') + '/>';
@@ -4260,7 +4270,7 @@ function wTrend(t, p, nh) {
   if (sw && cards.length) {
     var st = {}, tot = 0; l.forEach(function (r) { var o = wStrokes(r); Object.keys(o).forEach(function (s2) { st[s2] = (st[s2] || 0) + o[s2]; tot += o[s2]; }); });
     var ks = Object.keys(st).sort(function (a, b) { return st[b] - st[a]; }), R0 = 42, CF = 2 * Math.PI * R0, acc = 0;
-    var dn = '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="#f2f4f6" stroke-width="14"/>' + ks.map(function (s2) {
+    var dn = '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="14"/>' + ks.map(function (s2) {
       var len = st[s2] / tot * CF, seg = '<circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="' + (SCOL[s2] || '#D1D6DB') + '" stroke-width="14" stroke-dasharray="' + Math.max(len - 1.5, 0.5).toFixed(2) + ' ' + CF.toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 55 55)"/>'; acc += len; return seg;
     }).join('') + '<text x="55" y="53" text-anchor="middle" class="sdn1">' + (tot >= 1000 ? (Math.round(tot / 100) / 10) + 'km' : tot + 'm') + '</text><text x="55" y="68" text-anchor="middle" class="sdn2">' + ks.length + '개 영법</text></svg>';
     h += '<div class="tcard tfull"><small style="display:flex;justify-content:space-between">' + pl2 + ' 영법<a href="#" data-srp style="font-weight:700;color:#3182F6;text-decoration:none">영법 리포트 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></small>' + (tot ? '<div class="sdw">' + dn + '<ul class="zl sdl">' + ks.map(function (s2) {
@@ -4328,7 +4338,7 @@ function wCard(r) {
   var st = wStrokes(r), ks = Object.keys(st).sort(function (a, b) { return st[b] - st[a]; }), tot = ks.reduce(function (a, k) { return a + st[k]; }, 0), sb = '';
   if (tot) sb = '<div class="zbox"><small>영법</small><div class="sdw">' + (function () {
       var R0 = 42, CF = 2 * Math.PI * R0, acc = 0;
-      return '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="#f2f4f6" stroke-width="14"/>' + ks.map(function (s2) {
+      return '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="14"/>' + ks.map(function (s2) {
         var len = st[s2] / tot * CF, seg = '<circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="' + (SCOL[s2] || '#D1D6DB') + '" stroke-width="14" stroke-dasharray="' + Math.max(len - 1.5, 0.5).toFixed(2) + ' ' + CF.toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 55 55)"/>'; acc += len; return seg;
       }).join('') + '<text x="55" y="53" text-anchor="middle" class="sdn1">' + (tot >= 1000 ? (Math.round(tot / 100) / 10) + 'km' : tot + 'm') + '</text><text x="55" y="68" text-anchor="middle" class="sdn2">' + ks.length + '개 영법</text></svg>';
     })() + '<ul class="zl sdl">' +
@@ -4396,7 +4406,7 @@ function bandDonut(st, title, note) {
   var ks = Object.keys(st).filter(function (k) { return st[k] > 0; }), tot = ks.reduce(function (a, k) { return a + st[k]; }, 0); if (!tot) return '';
   ks.sort(function (a, b) { return st[b] - st[a]; });
   var R0 = 42, CF = 2 * Math.PI * R0, acc = 0;
-  var dn = '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="#f2f4f6" stroke-width="14"/>' + ks.map(function (k) {
+  var dn = '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="14"/>' + ks.map(function (k) {
     var len = st[k] / tot * CF, seg = '<circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="' + BCOL[k] + '" stroke-width="14" stroke-dasharray="' + Math.max(len - 1.5, 0.5).toFixed(2) + ' ' + CF.toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 55 55)"/>'; acc += len; return seg;
   }).join('') + '<text x="55" y="53" text-anchor="middle" class="sdn1">' + (Math.round(tot / 100) / 10) + 'km</text><text x="55" y="68" text-anchor="middle" class="sdn2">' + note + '</text></svg>';
   return '<div class="tcard tfull"><small>' + title + '</small><div class="sdw">' + dn + '<ul class="zl sdl">' + ks.map(function (k) { return '<li><span><i style="background:' + BCOL[k] + '"></i>' + k + '</span><b>' + (Math.round(st[k] / 100) / 10) + 'km</b><em>' + Math.round(st[k] / tot * 100) + '%</em></li>'; }).join('') + '</ul></div></div>';
@@ -4460,7 +4470,7 @@ function wCum(cur, prev, endIdx, lbl0, lbl1, k) {
   var cl = step(cur, n, endIdx), ex = px(endIdx, n), ey = py(cur[endIdx]);
   var tag = wmFmt(k, cur[endIdx]), tw = tag.length * 7 + 22, tx = Math.min(Math.max(ex - tw / 2, 0), W - tw), ty = Math.max(ey - 34, 0);
   return '<svg class="bch" viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="wcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d1db"/><stop offset="1" stop-color="#f2f4f6" stop-opacity=".4"/></linearGradient></defs>' +
-    (pa ? '<path d="' + pa + '" fill="url(#wcg)"/>' : '') + '<line x1="0" x2="' + W + '" y1="' + py(0) + '" y2="' + py(0) + '" stroke="#e5e8eb"/>' +
+    (pa ? '<path d="' + pa + '" fill="url(#wcg)"/>' : '') + '<line x1="0" x2="' + W + '" y1="' + py(0) + '" y2="' + py(0) + '" stroke="currentColor" stroke-opacity=".1"/>' +
     '<path d="' + cl + '" fill="none" stroke="#3182F6" stroke-width="2.4" stroke-linejoin="round"/><circle cx="' + ex + '" cy="' + ey + '" r="8" fill="#3182F6" fill-opacity=".2"/><circle cx="' + ex + '" cy="' + ey + '" r="4.5" fill="#3182F6"/>' +
     '<rect x="' + tx + '" y="' + ty + '" width="' + tw + '" height="22" rx="6" fill="#3182F6"/><text x="' + (tx + tw / 2) + '" y="' + (ty + 15) + '" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:11px">총 ' + tag + '</text>' +
     '<text x="' + L + '" y="' + (H - 4) + '">' + lbl0 + '</text><text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" style="fill:#3182F6;font-weight:700">' + lbl1 + '</text></svg>';
@@ -4469,7 +4479,7 @@ function wCum(cur, prev, endIdx, lbl0, lbl1, k) {
 function wHrChart(t, cols) {
   var W = 320, H = 150, T = 10, B = 22, lo = 60, hi = 200, py = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
   cols = cols.map(function (c) { var L = wOf(t, c.f, c.t), a = [], b = []; L.forEach(function (r) { if (r.hr) { a.push(r.hr); b.push(r.hrmax || r.hr); } }); return { lb: c.lb, mn: a.length ? Math.min.apply(null, a) : null, mx: b.length ? Math.max.apply(null, b) : null, av: a.length ? a.reduce(function (p, q) { return p + q; }, 0) / a.length : null }; });
-  var g = [80, 140, 200].map(function (v) { return '<line x1="26" x2="' + W + '" y1="' + py(v) + '" y2="' + py(v) + '" stroke="#f2f4f6"/><text x="0" y="' + (py(v) + 3) + '">' + v + '</text>'; }).join('');
+  var g = [80, 140, 200].map(function (v) { return '<line x1="26" x2="' + W + '" y1="' + py(v) + '" y2="' + py(v) + '" stroke="currentColor" stroke-opacity=".1"/><text x="0" y="' + (py(v) + 3) + '">' + v + '</text>'; }).join('');
   var n = cols.length, cw = (W - 30) / n;
   g += cols.map(function (c, j) {
     var x = 30 + cw * j + cw / 2, cur = j === n - 1, s = '';

@@ -400,9 +400,8 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 
 /* 2026-11-29 실장님: PC에서는 떠 있는 + 대신 위쪽에 '작성하기' 단추로 잘 보이게 */
 @media (min-width:900px) {
-  .emb header { padding-right:132px !important; position:relative; }
-  .emb .fab { position:fixed; top:4px; right:28px; bottom:auto; width:auto; height:40px; padding:0 16px 0 14px; border-radius:20px; display:flex; align-items:center; gap:6px; z-index:40; }
-  .emb .fab::before { content:'작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
+  .emb .fab { position:fixed; top:auto; right:28px; bottom:28px; width:auto; height:48px; padding:0 22px; border-radius:24px; display:flex; align-items:center; gap:6px; z-index:40; }
+  .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
   .emb .fab::after { display:none; }
 }
 </style>
@@ -552,7 +551,7 @@ function call1(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129m';
+var APP_VER = '20261129n';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
