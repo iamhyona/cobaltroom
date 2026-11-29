@@ -377,6 +377,34 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .fxk { margin:8px 0 6px; height:6px; }
 .fxr ul { padding-left:0; }
 .emb main.one { display:block !important; }
+
+/* 2026-11-29 가계부 고르기 (여러 개 함께) · 시트 · 설정 단추는 코발트룸 맨 위로 */
+.bks { display:none; }
+.emb .bks { display:flex; position:relative; order:3; flex:0 0 100%; min-width:0; padding:8px 0 10px; }
+.emb .bks .bkb { display:flex; gap:6px; flex-wrap:nowrap; }
+.emb .bks button { height:36px; padding:0 14px; border:0; border-radius:18px; background:var(--chip); color:var(--sub); font:inherit; font-size:14px; font-weight:600; white-space:nowrap; cursor:pointer; flex:none; }
+.emb .bks .bkb button.on { background:var(--txt); color:var(--bg); }
+.emb .bks .bkd { display:none; position:relative; }
+.emb .bks.dd .bkb { visibility:hidden; position:absolute; pointer-events:none; }
+.emb .bks.dd .bkd { display:block; }
+.emb .bks .bkt { display:inline-flex; align-items:center; gap:6px; color:var(--txt); }
+.emb .bks .bkt svg { width:16px; height:16px; }
+.emb .bks .bkm { display:none; position:absolute; top:42px; left:0; z-index:30; min-width:160px; padding:6px; border-radius:14px; background:var(--card); border:1px solid var(--line); }
+.emb .bks.open .bkm { display:block; }
+.emb .bks .bkm button { display:flex; align-items:center; gap:10px; width:100%; border-radius:10px; background:transparent; color:var(--txt); }
+.emb .bks .bkm i { width:18px; height:18px; border-radius:5px; border:1.5px solid var(--sub); flex:none; }
+.emb .bks .bkm button.on i { background:var(--txt); border-color:var(--txt); }
+.emb header { flex-wrap:wrap; }
+.emb #shtBtn, .emb #setBtn { display:none !important; }
+@media (min-width:900px) { .emb .bks { order:2; flex:none; padding:0; } .emb header .hd { order:3; } }
+
+/* 2026-11-29 실장님: PC에서는 떠 있는 + 대신 위쪽에 '작성하기' 단추로 잘 보이게 */
+@media (min-width:900px) {
+  .emb header { padding-right:132px !important; position:relative; }
+  .emb .fab { position:fixed; top:4px; right:28px; bottom:auto; width:auto; height:40px; padding:0 16px 0 14px; border-radius:20px; display:flex; align-items:center; gap:6px; z-index:40; }
+  .emb .fab::before { content:'작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
+  .emb .fab::after { display:none; }
+}
 </style>
 </head>
 <body>
@@ -405,6 +433,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
       <button class="who" id="whoBtn"><span class="av" id="whoAv"></span><span id="whoNm"></span></button>
     </div>
   </div>
+  <div class="bks" id="bks"></div>
   <nav id="nav">
     <button data-v="dash">홈</button><button data-v="cal">달력</button><button data-v="month">월별</button><button data-v="year">연별</button><button data-v="ana">분석</button>
   </nav>
@@ -421,6 +450,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
   <div class="amt"><input id="fAmt" inputmode="numeric" placeholder="0"><span>원</span></div>
   <div class="frow"><div class="f"><label>날짜<span class="req">*</span></label><input id="fDate" type="date"></div><div class="f"><label>시각</label><input id="fTime" type="time"></div></div>
   <div class="frow"><div class="f"><label>내역<span class="req">*</span></label><input id="fText" placeholder="결제상호명 · 상세내용"></div></div>
+  <div id="edBkW" class="hide"><div class="fl">가계부</div><div class="chips" id="cBook"></div></div>
   <div class="fl">카테고리</div><div class="chips" id="cCat"></div>
   <div class="fl">결제수단</div><div class="chips" id="cPay"></div>
   <div class="fl">카드·계좌</div><div class="chips" id="cKind"></div>
@@ -481,7 +511,27 @@ function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function 
 var API = 'https://script.google.com/macros/s/AKfycbwNkTpxm3YC9BZZMnD4mHIYPT8dmzKU3zdubMBKTuBCej0bRVvU6Egi7Z5Ra_Ct12QA/exec';
 // 조회 요청은 구글 서버가 잠깐 응답을 못 하면 자동으로 다시 시도 (저장·삭제는 중복될 수 있어 다시 시도하지 않음)
 var API_READ = { appHasPin: 1, appCheck: 1, appYear: 1, appYears: 1, appMaster: 1, appUsage: 1, appOcr: 1 };
+// 2026-11-29 실장님: 개인 · 공용 · 핏치를 여러 개 골라 함께 보기 → 키가 'hyuna,share'면 각각 받아서 합침
 function call(fn) {
+  var a = Array.prototype.slice.call(arguments), k = a[2];
+  if ((fn === 'appYear' || fn === 'appYears') && typeof k === 'string' && k.indexOf(',') > 0) {
+    return Promise.all(k.split(',').map(function (x) { var b = a.slice(); b[2] = x; return call1.apply(null, b).then(function (d) { return [x, d]; }); })).then(function (L) {
+      if (fn === 'appYears') { var m = {}; L.forEach(function (p) { (p[1] || []).forEach(function (o) { var t = m[o.y] || (m[o.y] = { y: o.y, exp: 0, inc: 0 }); t.exp += o.exp || 0; t.inc += o.inc || 0; }); }); return Object.keys(m).sort().map(function (y) { return m[y]; }); }
+      var out = { rows: [] };
+      L.forEach(function (p) { var d = p[1] || {}; Object.keys(d).forEach(function (f) { var v = d[f];
+        if (f === 'rows') out.rows = out.rows.concat((v || []).map(function (r) { r.bk = p[0]; return r; }));
+        else if (Array.isArray(v)) { out[f] = out[f] || []; v.forEach(function (x) { var j = JSON.stringify(x); if (!out[f].some(function (z) { return JSON.stringify(z) === j; })) out[f].push(x); }); }
+        else if (!(f in out)) out[f] = v; }); });
+      out.rows.sort(function (x, y) { var u = x.date + (x.time || ''), w = y.date + (y.time || ''); return u < w ? -1 : u > w ? 1 : 0; });
+      return out;
+    });
+  }
+  return call1.apply(null, a);
+}
+function bkList() { return String(S.key || '').split(',').filter(function (x) { return BOOKS.indexOf(x) >= 0; }); }
+function wKey() { return bkList()[0] || 'hyuna'; }   // 쓰기는 한 가계부에만
+function bkName(k) { return String(k || '').split(',').map(function (x) { return NAMES[x] || x; }).join(' · '); }
+function call1(fn) {
   var args = Array.prototype.slice.call(arguments, 1), tries = API_READ[fn] ? 3 : 1;
   function once() {
     return fetch(API, { method: 'POST', body: JSON.stringify({ api: fn, args: args, app: APP_ID }) })
@@ -502,7 +552,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129l';
+var APP_VER = '20261129m';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -542,7 +592,7 @@ $$('#whoScr .pick button').forEach(function (b) { b.onclick = function () { pick
 function pickWho(k) {
   if (S.key !== k) { S.cache = {}; S.years = null; S.flt.cat = []; S.flt.pay = []; S.flt.kind = []; S.mEdit = null; }
   S.key = k;
-  $('#whoAv').className = 'av ' + k;  $('#whoNm').textContent = NAMES[k];
+  $('#whoAv').className = 'av ' + wKey();  $('#whoNm').textContent = bkName(k); drawBks();
   $('#whoScr').classList.add('hide');
   go('dash');
   setTimeout(function () { if (S.key === k) getYears().catch(function () {}); }, 2500);   // YEAR 탭용 합계를 미리 받아 둠
@@ -551,8 +601,8 @@ function pickWho(k) {
 $('#whoBtn').onclick = showWho;
 $('#shtBtn').onclick = function () {
   if (!S.key) return;
-  var y = S.view === 'month' ? S.my : S.y, d = S.cache[S.key + y] || {}, id = (SHEETS[S.key] || {})[y];
-  window.open(d.url || (id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : 'https://drive.google.com/drive/folders/' + FOLDERS[S.key]), '_blank');
+  var y = S.view === 'month' ? S.my : S.y, wk = wKey(), d = (S.key === wk && S.cache[S.key + y]) || {}, id = (SHEETS[wk] || {})[y];
+  window.open(d.url || (id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : 'https://drive.google.com/drive/folders/' + FOLDERS[wk]), '_blank');
 };
 $('#brand').onclick = function () { S.y = now.getFullYear(); S.m = now.getMonth() + 1; go('dash'); };
 $$('#nav button').forEach(function (b) { b.onclick = function () {
@@ -891,7 +941,7 @@ function itemHtml(r, withDate) {
   var inc = r.type === '수입';
   var md = withDate ? Number(r.date.slice(5, 7)) + '/' + Number(r.date.slice(8, 10)) : '';
   var sub = [md, r.time, r.cat, r.kind || r.pay].filter(Boolean).join(' · ') + (r.type === '취소' ? ' · 취소' : '');
-  return '<div class="it" data-k="' + r.date.slice(0, 4) + '-' + r.m + '-' + r.r + '"><div class="ic' + (r.type === '수입' ? ' in' : '') + '">' + catIcon(r) + '</div><div class="m"><div>' + esc(r.text || r.cat || '-') + '</div><small>' + esc(sub) + '</small></div>'
+  return '<div class="it" data-k="' + r.date.slice(0, 4) + '-' + r.m + '-' + r.r + '-' + (r.bk || '') + '"><div class="ic' + (r.type === '수입' ? ' in' : '') + '">' + catIcon(r) + '</div><div class="m"><div>' + esc(r.text || r.cat || '-') + '</div><small>' + esc(sub) + '</small></div>'
     + '<div class="a ' + (inc ? 'inc' : (r.type === '취소' || r.type === '이동') ? 'mute' : '') + '">' + (inc ? '+' : r.type === '취소' ? '+' : r.type === '이동' ? '' : '-') + fmt(r.amt) + '원</div></div>';
 }
 // 최신순·과거순: 날짜별로 묶어서 / 고액순·소액순: 금액 순서로 한 목록
@@ -922,7 +972,7 @@ function bindSort(fn, set) { $$('#srt button').forEach(function (b) { b.onclick 
 function bindItems() {
   $$('.it[data-k]').forEach(function (el) { el.onclick = function () {
     var p = el.dataset.k.split('-'), d = S.cache[S.key + p[0]];
-    var row = d && d.rows.filter(function (r) { return r.m == p[1] && r.r == p[2]; })[0];
+    var row = d && d.rows.filter(function (r) { return r.m == p[1] && r.r == p[2] && (r.bk || '') === (p[3] || ''); })[0];
     if (row) openEd(row);
   }; });
 }
@@ -1247,6 +1297,31 @@ function catList(meta) {
   if (S.f.type === '수입' && meta.cats.indexOf('기타') >= 0 && l.indexOf('기타') < 0) l.push('기타');
   return l.length ? l : meta.cats;
 }
+// 2026-11-29 실장님: 개인 · 공용 · 핏치 = 여러 개 함께 고르기. 자리가 있으면 단추, 없으면 다중 선택 드롭다운
+function bkPick(k) {
+  var l = bkList(), i = l.indexOf(k);
+  if (i >= 0) { if (l.length === 1) return toast('하나는 골라 주세요'); l.splice(i, 1); } else l.push(k);
+  var nk = bkOk(l.join(',')); ls.set('hnbook', nk); pickWho(nk);
+}
+function drawBks() {
+  var el = $('#bks'); if (!el) return; var l = bkList();
+  var btns = BOOKS.map(function (k) { return '<button type="button" data-k="' + k + '" class="' + (l.indexOf(k) >= 0 ? 'on' : '') + '">' + NAMES[k] + '</button>'; }).join('');
+  el.className = 'bks'; el.innerHTML = '<div class="bkb">' + btns + '</div><div class="bkd"><button type="button" class="bkt">' + esc(bkName(S.key)) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="bkm">'
+    + BOOKS.map(function (k) { return '<button type="button" data-k="' + k + '" class="' + (l.indexOf(k) >= 0 ? 'on' : '') + '"><i></i>' + NAMES[k] + '</button>'; }).join('') + '</div></div>';
+  $$('#bks [data-k]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); bkPick(b.dataset.k); if (b.closest('.bkm')) $('#bks').classList.add('open'); }; });
+  $('#bks .bkt').onclick = function (e) { e.stopPropagation(); $('#bks').classList.toggle('open'); };
+  bkFit();
+}
+function bkFit() { var el = $('#bks'), b = el && el.querySelector('.bkb'); if (!b) return; el.classList.remove('dd'); if (b.scrollWidth > el.clientWidth + 1) el.classList.add('dd'); }
+document.addEventListener('click', function (e) { var el = $('#bks'); if (el && !el.contains(e.target)) el.classList.remove('open'); });
+window.addEventListener('resize', bkFit);
+function drawEdBk() {
+  var multi = bkList().length > 1; $('#edBkW').classList.toggle('hide', !multi || !!S.edit); if (!multi || S.edit) return;
+  var el = $('#cBook'); el.innerHTML = bkList().map(function (k) { return '<button type="button" class="' + (k === S.edBk ? 'on' : '') + '">' + NAMES[k] + '</button>'; }).join('');
+  Array.prototype.forEach.call(el.children, function (b, i) { b.onclick = function () { S.edBk = bkList()[i]; drawEdBk(); }; });
+}
+// 시트 바로가기는 코발트룸 맨 위 단추로 (2026-11-29 실장님: 탭 · 필터 자리 확보)
+window.hnSheet = function () { $('#shtBtn').click(); };
 function drawEd() {
   var meta = S.edit ? (S.cache[S.key + S.edit.date.slice(0, 4)] || lastMeta()) : lastMeta();
   $$('#type button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === S.f.type || (S.f.type === '취소' && b.dataset.v === '지출')); });
@@ -1260,7 +1335,7 @@ $('#fAmt').oninput = function (e) { var n = e.target.value.replace(/[^\d]/g, '')
 
 function openEd(row) {
   var d = new Date();
-  S.edit = row || null;
+  S.edit = row || null; S.edBk = (row && row.bk) || wKey();
   S.f = row ? JSON.parse(JSON.stringify(row)) : { type: '지출', cat: '', pay: '', kind: '' };
   if (!row) {
     S.f.date = S.view === 'cal' && S.sel ? S.sel : TODAY;
@@ -1273,7 +1348,7 @@ function openEd(row) {
   $('#del').style.display = row ? '' : 'none';
   $('#capBtn').style.display = row ? 'none' : '';
   $('#qiBox').style.display = $('#qiH').style.display = row ? 'none' : ''; $('#qiT').value = ''; $('#qiT').style.height = '';
-  drawEd();
+  drawEd(); drawEdBk();
   openBs('#ed');
   if (!row) setTimeout(function () { $('#fAmt').focus(); }, 260);
 }
@@ -1282,8 +1357,8 @@ $('#fab').onclick = function () {
   if (!Object.keys(S.cache).length) getYear(now.getFullYear()).then(function () { openEd(null); }); else openEd(null);
 };
 function afterChange(years) {
-  years.forEach(function (y) { delete S.cache[S.key + y]; ls.set('yr:' + S.key + y, ''); });   // 저장본도 지워서 바로 새로 받음
-  S.years = null; ls.set('yrs:' + S.key, ''); render();
+  S.cache = {}; try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf(LSP + 'yr:') === 0 || x.indexOf(LSP + 'yrs:') === 0) localStorage.removeItem(x); }); } catch (e) {}   // 저장본도 지워서 바로 새로 받음 (여러 가계부를 함께 볼 때도)
+  S.years = null; render();
 }
 $('#save').onclick = function () {
   var amt = Number($('#fAmt').value.replace(/[^\d]/g, ''));
@@ -1298,13 +1373,13 @@ $('#save').onclick = function () {
     item.orig = { date: S.edit.date, amt: S.edit.amt, text: S.edit.text }; years.push(item.y);
   }
   var bs = $('#ed'); bs.classList.add('busy');
-  call('appSave', S.pin, S.key, item).then(function () { closeBs(); toast('저장했어요'); afterChange(years); })
+  call('appSave', S.pin, S.edBk || wKey(), item).then(function () { closeBs(); toast('저장했어요'); afterChange(years); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { bs.classList.remove('busy'); });
 };
 $('#del').onclick = function () {
   if (!S.edit || !confirm('이 내역을 삭제할까요?')) return;
   var y = Number(S.edit.date.slice(0, 4)), bs = $('#ed'); bs.classList.add('busy');
-  call('appDelete', S.pin, S.key, y, S.edit.m, S.edit.r, { date: S.edit.date, amt: S.edit.amt, text: S.edit.text })
+  call('appDelete', S.pin, S.edBk || wKey(), y, S.edit.m, S.edit.r, { date: S.edit.date, amt: S.edit.amt, text: S.edit.text })
     .then(function () { closeBs(); toast('삭제했어요'); afterChange([y]); })
     .catch(function (e) { toast(errMsg(e)); }).then(function () { bs.classList.remove('busy'); });
 };
@@ -1527,7 +1602,7 @@ $('#qiB').onclick = function () {
   if (!lines.length) return toast('예) 10/3 3만원 올리브영 / 현대');
   var bad = lines.filter(function (l) { return l.err; });
   if (bad.length) return toast('금액을 못 찾은 줄이 있어요: ' + bad[0].src);
-  RV = lines.map(function (l) { return { on: true, q: true, book: S.key, type: l.type, text: l.text, amt: l.amt, time: '', cat: '', kind: '', kindTok: l.kindTok, date: l.date || TODAY }; });
+  RV = lines.map(function (l) { return { on: true, q: true, book: wKey(), type: l.type, text: l.text, amt: l.amt, time: '', cat: '', kind: '', kindTok: l.kindTok, date: l.date || TODAY }; });
   var ds = RV.map(function (it) { return it.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
   $('#rvDate').value = ds.length === 1 ? ds[0] : TODAY;
   if (ds.length === 1) RV.forEach(function (it) { it.date = ''; });
@@ -1539,14 +1614,14 @@ function readCaps(fs) {
   var next = function () {
     if (i >= fs.length) return Promise.resolve();
     hold('캡처에서 글자를 읽는 중이에요… (' + (i + 1) + '/' + fs.length + ')');
-    return shrink(fs[i++]).then(function (b64) { return call('appOcr', S.pin, S.key, b64); })
+    return shrink(fs[i++]).then(function (b64) { return call('appOcr', S.pin, wKey(), b64); })
       .then(function (r) { items = items.concat(r.items || []); return next(); });
   };
   next().then(function () {
     hold('');
     if (!items.length) { toast('지출 내역을 찾지 못했어요. 직접 입력해 주세요'); return openEd(null); }
     S.rvSrc = '캡처에서';
-    RV = items.map(function (it) { return { on: true, book: BOOKS.indexOf(it.book) >= 0 ? it.book : S.key, type: it.type || '지출', text: it.text || '', amt: it.amt, time: it.time || '', cat: it.cat || '', kind: it.kind || '', date: it.date || '' }; });
+    RV = items.map(function (it) { return { on: true, book: BOOKS.indexOf(it.book) >= 0 ? it.book : wKey(), type: it.type || '지출', text: it.text || '', amt: it.amt, time: it.time || '', cat: it.cat || '', kind: it.kind || '', date: it.date || '' }; });
     // 결제 알림은 날짜(어제·10월 3일 등)를 읽어 옴: 모두 같은 날이면 위 날짜칸에, 다르면 건마다 따로
     var ds = RV.map(function (it) { return it.date; }).filter(function (d, i, a) { return d && a.indexOf(d) === i; });
     var allDated = RV.every(function (it) { return it.date; });
@@ -1662,11 +1737,12 @@ setInterval(softRefresh, 60000);
 /* 시작 */
 // hyonanest (2026-11-22): 가계부는 왼쪽 메뉴(땡깡·공용·핏치)에서 고름, 로그인은 hyonanest 구글 로그인
 window.hnBook = function (k) { if (BOOKS.indexOf(k) >= 0 && k !== S.key) { ls.set('hnbook', k); pickWho(k); } };
+function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { return BOOKS.indexOf(x) >= 0; }); return l.length ? BOOKS.filter(function (x) { return l.indexOf(x) >= 0; }).join(',') : ''; }
 (function () {
   var saved = ls.get('pin'), b = (location.search.match(/[?&]b=(\w+)/) || [])[1] || ls.get('hnbook') || 'hyuna'; ls.set('hnbook', b);
   if (!saved) return showPin();
   S.pin = saved;
-  if (BOOKS.indexOf(b) >= 0) pickWho(b); else showWho();
+  b = bkOk(b); if (b) pickWho(b); else showWho();
   call('appCheck', saved).catch(function () { S.pin = ''; ls.set('pin', ''); showPin(); });
 })();
 </script>

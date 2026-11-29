@@ -752,6 +752,17 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 @media (min-width:1100px) { .emb .mmcols { grid-template-columns:repeat(3, minmax(0, 1fr)); } .emb .mmcols > [data-c="note"] { grid-column:auto; } }
 /* 2026-11-29 코발트룸: 병원은 왼쪽 하위메뉴(일정 · 검사기록 · 처방약)로 가니 안쪽 위 탭 숨김 */
 .emb.mdm #nav { display:none !important; }
+
+/* 2026-11-29 실장님: PC에서는 떠 있는 + 대신 위쪽에 '작성하기' 단추로 잘 보이게 */
+@media (min-width:900px) {
+  .emb header { padding-right:132px !important; position:relative; }
+  .emb .fab { position:fixed; top:4px; right:28px; bottom:auto; width:auto; height:40px; padding:0 16px 0 14px; border-radius:20px; display:flex; align-items:center; gap:6px; z-index:40; }
+  .emb .fab::before { content:'작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; }
+  .emb .fab::after { display:none; }
+}
+
+/* 2026-11-29 실장님: 검색 · 설정 · 시트 단추는 코발트룸 맨 위(검색창 옆)로 → 화면 안에서는 숨김 */
+.emb #srBtn, .emb #setBtn, .emb #lnBtn { display:none !important; }
 </style>
 </head>
 <body>
@@ -980,7 +991,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129f';
+var APP_VER = '20261129g';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -2435,6 +2446,7 @@ function drawSearch() {
   $('#srC').onclick = function () { SR.q = ''; $('#srQ').value = ''; drawSearch(); $('#srQ').focus(); };
   $$('#srS button').forEach(function (b) { b.onclick = function () { SR.scope = b.dataset.s; drawSearch(); }; });
   $('#srBtn').onclick = openSearch;
+  window.hnSheet = function () { $('#lnBtn').click(); };
   $('#lnBtn').onclick = function () {
     var u = linkUrl();
     if (!u) { toast('주소를 불러오는 중이에요 · 잠시 후 다시 눌러 주세요'); loadLinks(); return; }
