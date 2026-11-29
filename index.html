@@ -7,11 +7,11 @@
 <title>코발트룸</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="코발트룸">
-<meta name="theme-color" content="#f2f4f6">
+<meta name="theme-color" content="#0f1217">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>html,body{margin:0;background:#f2f4f6}</style>
+<style>html,body{margin:0;background:#0f1217}</style>
 </head>
 <body>
 <script>
@@ -24,7 +24,7 @@
   var me = new URL('./', location.href).href; window.CR_BASE = me;
   var base = new URL('../plysh/', location.href).href;
   fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
-    h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_BASE=' + JSON.stringify(me) + '<\/script>')
+    h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_BASE=' + JSON.stringify(me) + '<\/script><script src="' + me + 'dark.js?v=' + Date.now() + '"><\/script>')
       .replace('<title>PLYSH</title>', '<title>코발트룸</title>')
       .replace('name="apple-mobile-web-app-title" content="PLYSH"', 'name="apple-mobile-web-app-title" content="코발트룸"')
       .replace('href="manifest.webmanifest"', 'href="' + me + 'manifest.webmanifest"')

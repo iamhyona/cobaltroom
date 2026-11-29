@@ -1,0 +1,93 @@
+/* 코발트룸 다크모드 (2026-11-29 실장님: "다크모드면 좋겠어")
+   PLYSH 틀 · 공부 도구 · 기록 · 가계부 화면은 모두 밝은 색으로 만들어져 있어서,
+   화면에 쓰인 색을 읽어 어두운 색으로 바꿔 줌 (원본 파일은 그대로, 코발트룸에서만).
+   - 회색 계열(배경 · 카드 · 선 · 글자)은 밝기를 뒤집음: 배경 #f2f4f6 → #0f1217, 카드 #fff → #1a1f27, 글자 #191f28 → #f2f4f6
+   - 연한 색 배경(연파랑 · 연빨강 등)은 같은 색 계열의 어두운 색으로
+   - 진한 색(빨강 · 파랑 강조)과 반투명 색(그림자 · 어둡게 덮는 막)은 그대로
+   - 같은 주소의 iframe(공부 도구 · 기록 · 가계부)에도 똑같이 적용 */
+(function () {
+  if (window.__crDark) return; window.__crDark = 1;
+  var PTS = [[0, .95], [.13, .95], [.36, .74], [.59, .58], [.72, .47], [.84, .30], [.91, .21], [.955, .075], [.975, .1], [1, .13]];
+  function mapL(l) { for (var i = 1; i < PTS.length; i++) if (l <= PTS[i][0]) { var a = PTS[i - 1], b = PTS[i], t = (l - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; } return .13; }
+  function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+  function rgb(h, s, l) { if (!s) { var v = Math.round(l * 255); return [v, v, v]; } var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var f = function (t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)]; }
+  var memo = {}, OUT = { '15,18,23': 1 };
+  function conv(r, g, b) {
+    var k = r + ',' + g + ',' + b; if (memo[k]) return memo[k];
+    var x = hsl(r, g, b), h = x[0], s = x[1], l = x[2], o;
+    if (s < .22 || l > .985 || l < .06) o = rgb(h, Math.min(s, .18), mapL(l));          // 회색 계열 → 밝기 뒤집기 (푸른 기 살짝 남김)
+    else if (l > .82) o = rgb(h, Math.min(s, .45), .17 + (1 - l) * .3);                 // 연한 색 배경 → 같은 계열 어두운 색
+    else if (l < .3) o = rgb(h, s, Math.min(.8, 1 - l));                                // 아주 진한 색 글자 → 밝게
+    else o = [r, g, b];                                                                 // 강조색은 그대로
+    var hex = '#' + o.map(function (v) { return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2); }).join('');
+    OUT[o.join(',')] = 1; return (memo[k] = hex);
+  }
+  var RX = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)|\b(white|black)\b/g;
+  function fix(v) {
+    if (!v || v.indexOf('url(') >= 0 && !/#|rgb|white|black/.test(v.replace(/url\([^)]*\)/g, ''))) return v;
+    return v.replace(RX, function (m, hx, r, g, b, a, kw) {
+      var R, G, B, A = 1;
+      if (kw) { R = G = B = kw === 'white' ? 255 : 0; }
+      else if (hx) { if (hx.length <= 4) hx = hx.split('').map(function (c) { return c + c; }).join(''); R = parseInt(hx.slice(0, 2), 16); G = parseInt(hx.slice(2, 4), 16); B = parseInt(hx.slice(4, 6), 16); if (hx.length === 8) A = parseInt(hx.slice(6, 8), 16) / 255; }
+      else { R = +r; G = +g; B = +b; if (a != null) A = /%$/.test(a) ? parseFloat(a) / 100 : +a; }
+      if (A < .98) {                                                                    // 반투명: 그림자 · 어둡게 덮는 막은 그대로, 밝은 유리판 · 진한 알림 상자는 바꿈
+        var L = hsl(R, G, B)[2]; if (A < .6 && L < .8) return m;
+        if (OUT[R + ',' + G + ',' + B]) return m; var c = conv(R, G, B);
+        return 'rgba(' + parseInt(c.slice(1, 3), 16) + ',' + parseInt(c.slice(3, 5), 16) + ',' + parseInt(c.slice(5, 7), 16) + ',' + A + ')';
+      }
+      if (OUT[R + ',' + G + ',' + B]) return m;                                          // 이미 바꾼 색은 다시 안 바꿈
+      return conv(R, G, B);
+    });
+  }
+  var COLOR_PROP = /color|background|border|outline|shadow|fill|stroke|^--|caret|decoration|column-rule/;
+  function fixStyle(st) {
+    for (var i = 0; i < st.length; i++) {
+      var n = st[i]; if (!COLOR_PROP.test(n)) continue;
+      var v = st.getPropertyValue(n), nv = fix(v); if (nv !== v) st.setProperty(n, nv, st.getPropertyPriority(n));
+    }
+  }
+  function fixRules(rules) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (r.style) fixStyle(r.style); if (r.cssRules) fixRules(r.cssRules); } }
+  function fixSheet(sh) { if (sh.__crd) return; try { var rr = sh.cssRules; sh.__crd = 1; fixRules(rr); } catch (e) {} }
+  function fixEl(el) {
+    if (el.nodeType !== 1) return;
+    if (el.style && el.style.length) fixStyle(el.style);
+    ['fill', 'stroke', 'stop-color', 'bgcolor', 'color'].forEach(function (a) { var v = el.getAttribute && el.getAttribute(a); if (v && /#|rgb|white|black/.test(v)) { var nv = fix(v); if (nv !== v) el.setAttribute(a, nv); } });
+    if (el.tagName === 'IFRAME') hookFrame(el);
+    if (el.tagName === 'STYLE' && el.sheet) { if (el.__crt !== el.textContent) { el.__crt = el.textContent; el.sheet.__crd = 0; } fixSheet(el.sheet); }
+    if (el.tagName === 'LINK' && el.rel === 'stylesheet') { if (el.sheet) fixSheet(el.sheet); el.addEventListener('load', function () { fixSheet(el.sheet); }); }
+  }
+  function fixTree(root) { fixEl(root); var all = root.querySelectorAll ? root.querySelectorAll('[style],[fill],[stroke],[stop-color],[bgcolor],iframe,style,link[rel=stylesheet]') : []; for (var i = 0; i < all.length; i++) fixEl(all[i]); }
+  function run(doc) {
+    if (!doc || !doc.documentElement || doc.__crDark) return; doc.__crDark = 1;
+    try { doc.documentElement.style.colorScheme = 'dark'; doc.documentElement.classList.add('crdk'); } catch (e) {}
+    var all = function () { for (var i = 0; i < doc.styleSheets.length; i++) fixSheet(doc.styleSheets[i]); fixTree(doc.documentElement); };
+    all();
+    var busy = false, q = [];
+    new MutationObserver(function (M) {
+      M.forEach(function (m) {
+        if (m.type === 'attributes') { if (m.attributeName === 'style' && m.target.__crs === m.target.getAttribute('style')) return; q.push(m.target); }
+        else { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) q.push(n); else if (n.parentNode && n.parentNode.tagName === 'STYLE') q.push(n.parentNode); }); if (m.target.tagName === 'STYLE') q.push(m.target); }
+      });
+      if (!busy) { busy = true; (doc.defaultView || window).requestAnimationFrame(function () { busy = false; var L = q; q = [];
+        L.forEach(function (n) { if (n.tagName === 'STYLE' || !n.querySelectorAll) fixEl(n); else fixTree(n); if (n.getAttribute) n.__crs = n.getAttribute('style'); });
+        for (var i = 0; i < doc.styleSheets.length; i++) fixSheet(doc.styleSheets[i]); }); }
+    }).observe(doc.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'fill', 'stroke'] });
+    var mt = doc.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', '#0f1217');
+  }
+  function hookFrame(f) {
+    if (f.__crh) return; f.__crh = 1;
+    var go = function () { try { var d = f.contentDocument; if (d && d.documentElement) { if (!d.defaultView.__crDarkWin) { d.defaultView.__crDarkWin = 1; } d.__crDark = 0; runFrame(d); } } catch (e) {} };
+    f.addEventListener('load', go); go();
+  }
+  function runFrame(d) {
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { run(d); }); else run(d);
+    // 문서가 처음 그려지기 전 흰 화면 번쩍임을 줄이려고 바탕부터 어둡게
+    try { d.documentElement.style.background = '#0f1217'; } catch (e) {}
+  }
+  window.crDark = run;
+  document.documentElement.style.background = '#0f1217';
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { run(document); }); else run(document);
+})();
