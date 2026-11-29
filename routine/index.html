@@ -649,7 +649,9 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
 .mtab { table-layout:fixed; width:100%; } .mtab th:nth-child(1) { width:36%; } .mtab th:nth-child(2) { width:28%; } .mtab th:nth-child(3) { width:36%; }   /* 참고치 칸 = 막대 가운데(초록 띠) 위 */
 .mtab th:nth-child(2), .mtab td:nth-child(2) { text-align:center; } .mtab td:nth-child(2) small { color:var(--faint); } .mtab tr.lbr td { text-align:left !important; }
 .crn { font-size:11px; color:var(--mute); margin:10px 0 4px; } .alw .crn { display:none; } .alw .crn + .gfr { display:none; }
-.mlc { flex-wrap:wrap; overflow:visible; margin:0 0 12px; padding:0; } .mlc button { background:var(--chip); } .mlc button.on { background:var(--txt); color:#fff; }   /* 검사 분류 단추: 다 보이게 (2026.10.07) */   /* 습관 타일 오른쪽 위 ✓ 없앰 — 횟수로 충분 (2026.10.07) */
+svg.ic { width:1em; height:1em; vertical-align:-.14em; flex:none; } .arw button svg.ic, .nav2 button svg.ic { width:18px; height:18px; vertical-align:middle; }
+.dsel { position:relative; display:block; margin:0 0 12px; } .dsel select { -webkit-appearance:none; appearance:none; width:100%; height:46px; border:0; border-radius:12px; background:var(--card); color:var(--txt); font:inherit; font-size:15px; font-weight:600; padding:0 44px 0 16px; } .dsel .dsc { position:absolute; right:16px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--mute); pointer-events:none; }
+.mlc { flex-wrap:wrap; overflow:visible; margin:0 0 12px; padding:0; } .mlc button { background:var(--chip); } .mlc button.on { background:var(--txt); color:#fff; }   /* 검사 분류 단추: 다 보이게 (2026.10.07) */   /* 습관 타일 오른쪽 위 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg> 없앰 — 횟수로 충분 (2026.10.07) */
 
 /* MEMO (2026.10.27): 글 · 카톡 · 음성 → AI 정리 */
 .mmh { display:flex; align-items:center; min-height:36px; margin:6px 0 12px; padding:0 4px; } .mmh b { font-size:16px; font-weight:800; } .mmh em { font-style:normal; font-size:12px; color:var(--faint); margin-left:5px; font-weight:600; }
@@ -869,7 +871,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 
 <!-- 검색 -->
 <div class="bs" id="sr">
-  <div class="srbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="srQ" type="search" placeholder="일기 · 사진 · 장소 · 날짜 검색" autocomplete="off" enterkeyhint="search"><button id="srC" aria-label="지우기">✕</button></div>
+  <div class="srbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input id="srQ" type="search" placeholder="일기 · 사진 · 장소 · 날짜 검색" autocomplete="off" enterkeyhint="search"><button id="srC" aria-label="지우기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="tabs2 srs" id="srS"><button data-s="전체">전체</button><button data-s="일기">일기</button><button data-s="사진">사진</button><button data-s="습관">습관</button></div>
   <div id="srR"></div>
 </div>
@@ -1213,7 +1215,8 @@ function renderCore() {
   if (!S.D) return;
   hdDate(); clampDay();
   var nl = NAVL[S.mode] || NAVL._;
-  $$('#nav button').forEach(function (b, i) { b.classList.toggle('on', b.dataset.v === S.view); if (b.textContent !== nl[i]) b.textContent = nl[i]; });
+  if (S.mode !== 'medical' && (S.view === 'week' || S.view === 'year')) S.view = 'home';   // 2026-11-29 실장님: 요약의 기간 단추(일·주·월·반년·한해·전체)와 겹쳐서 주·년 탭 없앰
+  $$('#nav button').forEach(function (b, i) { b.classList.toggle('on', b.dataset.v === S.view); b.classList.toggle('hide', S.mode !== 'medical' && (b.dataset.v === 'week' || b.dataset.v === 'year')); if (b.textContent !== nl[i]) b.textContent = nl[i]; });
   $$('#mode button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === S.mode); });
   $('#mode').classList.toggle('off', S.view === 'all');
   $('#nav').classList.toggle('hide', S.mode === 'memo' && S.view !== 'all');   // MEMO는 기간 단추 없이 한 화면 (2026.10.27)
@@ -1363,7 +1366,8 @@ function syncView(v) {
   if (v === 'month') { S.y = +S.day.slice(0, 4); S.m = +S.day.slice(5, 7); S.sel = null; }
   if (v === 'year') S.yy = +S.day.slice(0, 4);
 }
-var NAVL = { _: ['홈', '일', '주', '월', '년'], medical: ['홈', '처방', '항목', '달력', '요약'] };
+var ICD = '<svg class="dsc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+var NAVL = { _: ['요약', '하루', '주', '달력', '년'], medical: ['홈', '처방', '항목', '달력', '요약'] };
 $$('#nav button').forEach(function (b) { b.onclick = function () { S.bAll = 0; if (b.dataset.v === 'daily') S.mdl = true; S.view = b.dataset.v; syncView(S.view); ls.set('memo:view', S.view); window.scrollTo(0, 0); render(); }; });
 $$('#mode button').forEach(function (b) { b.onclick = function () { S.mode = b.dataset.m; if (S.view === 'all') S.view = 'home'; ls.set('memo:mode', S.mode); ls.set('memo:view', S.view); window.scrollTo(0, 0); render(); }; });
 $('#brand').onclick = function () { S.view = 'all'; S.day = TODAY; ls.set('memo:view', 'all'); window.scrollTo(0, 0); render(); };
@@ -1450,12 +1454,12 @@ function weekCnt(x, ws) { var c = 0; for (var i = 0; i < 7; i++) if (on(addD(ws,
 // 날짜 표기 통일 (2026.10.05): 일 26.10.05 월 · 주 26.10.05 – 10.11 · 월 2026.10 · 연 2026
 function navMonth(lbl, prevOk, nextOk) {
   lbl = String(lbl).replace(/^(\d{4})년 (\d{1,2})월$/, function (a, y, m) { return y + '.' + pad(+m); }).replace(/^(\d{4})년$/, '$1');
-  return '<div class="nav2"><span class="lbl">' + lbl + '</span><div class="arw"><button id="nP"' + (prevOk ? '' : ' disabled') + '>‹</button><button id="nN"' + (nextOk ? '' : ' disabled') + '>›</button></div></div>';
+  return '<div class="nav2"><span class="lbl">' + lbl + '</span><div class="arw"><button id="nP"' + (prevOk ? '' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nN"' + (nextOk ? '' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>';
 }
 function diffHtml(r, pr, unit) {
   if (pr == null) return '';
   var dd = pct(r) - pct(pr);
-  return ' · ' + unit + ' 대비 <span class="' + (dd > 0 ? 'up' : dd < 0 ? 'dn' : '') + '">' + (dd > 0 ? '▲' : dd < 0 ? '▼' : '') + Math.abs(dd) + '%p</span>';
+  return ' · ' + unit + ' 대비 <span class="' + (dd > 0 ? 'up' : dd < 0 ? 'dn' : '') + '">' + (dd > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : dd < 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' : '') + Math.abs(dd) + '%p</span>';
 }
 function habitBars(from, to) {
   if (!S.D.habits.length) return '<div class="empty">습관을 추가하면 달성률이 보여요</div>';
@@ -1628,7 +1632,7 @@ function clampDay() { if (!S.day || S.day > TODAY) S.day = TODAY; }
 function dayNav() {
   var t = S.day === TODAY;
   return '<div class="nav2"><span class="lbl">' + S.day.slice(2).replace(/-/g, '.') + '<em class="hwd">' + W[P(S.day).getDay()] + '</em></span><div class="arw">' + (t ? '' : '<button class="tod" id="nT">오늘</button>') +
-    '<button id="nP" aria-label="이전 날">‹</button><button id="nN" aria-label="다음 날"' + (t ? ' disabled' : '') + '>›</button></div></div>';
+    '<button id="nP" aria-label="이전 날"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nN" aria-label="다음 날"' + (t ? ' disabled' : '') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>';
 }
 function bindDay() {
   $('#nP').onclick = function () { S.day = addD(S.day, -1); render(); };
@@ -1642,7 +1646,7 @@ function weekRange(ws) {
 function weekNav() {
   var ws = monOf(S.day), cur = ws === monOf(TODAY);
   return '<div class="nav2"><span class="lbl">' + ws.slice(2).replace(/-/g, '.') + ' – ' + addD(ws, 6).slice(5).replace('-', '.') + '</span><div class="arw">' + (cur ? '' : '<button class="tod" id="nT">이번 주</button>') +
-    '<button id="nP" aria-label="이전 주">‹</button><button id="nN" aria-label="다음 주"' + (cur ? ' disabled' : '') + '>›</button></div></div>';
+    '<button id="nP" aria-label="이전 주"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nN" aria-label="다음 주"' + (cur ? ' disabled' : '') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>';
 }
 function bindWeek() {
   $('#nP').onclick = function () { S.day = addD(S.day, -7); render(); };
@@ -1680,7 +1684,7 @@ function rng() {
 }
 function inR(d, a, b) { return d >= a && d <= b; }
 function stat(lbl, val, sub) { return '<div><small>' + lbl + '</small><b>' + val + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; }
-function delta(a, b, unit) { var d = a - b; return d > 0 ? '<span class="dn">▲ ' + d + unit + '</span>' : d < 0 ? '<span class="up">▼ ' + (-d) + unit + '</span>' : '<span class="mute">변화 없음</span>'; }
+function delta(a, b, unit) { var d = a - b; return d > 0 ? '<span class="dn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> ' + d + unit + '</span>' : d < 0 ? '<span class="up"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + (-d) + unit + '</span>' : '<span class="mute">변화 없음</span>'; }
 // 7일 막대 (값 배열, 라벨 배열)
 function bars7(vals, lbls, curIdx, fmt) {
   var mx = Math.max.apply(null, vals.concat([1]));
@@ -1703,7 +1707,7 @@ function trHome() {
   var hs = S.D.habits, R = rng(), n = hs.filter(function (x) { return on(TODAY, x.id); }).length;
   var h = '<div class="hm"><small>기록</small><b>' + mdw(TODAY) + '</b></div>', SUMI = h.length;
   // 오늘
-  h += '<div class="card"><div class="ct">오늘<a href="#" data-go="daily">' + n + '/' + hs.length + ' 완료 ›</a></div>' +
+  h += '<div class="card"><div class="ct">오늘<a href="#" data-go="daily">' + n + '/' + hs.length + ' 완료 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
     (hs.length ? '<div class="pbar"><i style="width:' + Math.round(n / hs.length * 100) + '%"></i></div><div class="dchk dico">' + hs.map(function (x) {
       return '<button data-h="' + x.id + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name) + '" class="' + (on(TODAY, x.id) ? 'on' : '') + '"' + (on(TODAY, x.id) ? ' style="background:' + x.color + '"' : '') + '>' + hIco(x, 'hico') + '</button>';
     }).join('') + '</div>' : '<div class="empty">+ 버튼으로 습관을 추가해 보세요</div>') + '</div>';
@@ -1812,18 +1816,18 @@ function renderAll() {
   var h = '<div class="hm ahm hmp"><small>' + y + ' ROUTINE</small><b>' + A.slice(2).replace(/-/g, '.') + '<em class="hwd">' + W[new Date(A + 'T00:00').getDay()] + '</em></b><div class="aseg">' + SSEG.map(function (o) { return '<button data-asp="' + o[0] + '" class="' + (o[0] === sp ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="asub">' + (P.f === P.t ? bShort(P.f) : bYmd(P.f) + ' ~ ' + bYmd(P.t)) + ' 요약 · MEDICAL은 올해 합산</div>';
   var card = function (mode, title, tiles, note) {
-    return '<div class="card mcard asm" data-amode="' + mode + '"><div class="ct"><span class="mk">' + title + '</span><a href="#" data-mode="' + mode + '">HOME ›</a></div>' +
+    return '<div class="card mcard asm" data-amode="' + mode + '"><div class="ct"><span class="mk">' + title + '</span><a href="#" data-mode="' + mode + '">HOME <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
       '<div class="bc4">' + tiles.map(function (o) { return '<div class="bcd"><small>' + o[0] + '</small><b>' + o[1] + '</b>' + (P.a ? '' : '<em>' + (o[2] || '<span class="mute">-</span>') + '</em>') + '</div>'; }).join('') + '</div>' + (note ? '<div class="legend" style="justify-content:flex-start;margin-top:8px">' + note + '</div>' : '') + '</div>';
   };
   var withP = function (food, fn) { var all = S.D.photos; S.D.photos = all.filter(function (p) { return isFood(p) === food; }); try { return fn(); } finally { S.D.photos = all; } };
   // 메뉴별 내용 (2026.10.05): 숫자 칸보다 '무엇을 얼마나·연속' 위주
-  var box = function (mode, title, sub, body) { return '<div class="card mcard asm" data-amode="' + mode + '"><div class="ct"><span class="mk">' + title + '</span>' + (sub ? '<small class="asm-s">' + sub + '</small>' : '') + '<a href="#" data-mode="' + mode + '">HOME ›</a></div>' + body + '</div>'; };
+  var box = function (mode, title, sub, body) { return '<div class="card mcard asm" data-amode="' + mode + '"><div class="ct"><span class="mk">' + title + '</span>' + (sub ? '<small class="asm-s">' + sub + '</small>' : '') + '<a href="#" data-mode="' + mode + '">HOME <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' + body + '</div>'; };
   var empty = function (t) { return '<div class="aemp">' + t + '</div>'; };
   var te = P.t < TODAY ? P.t : TODAY;
   var bestRun = function (has) { var b = 0, r = 0; for (var d = P.f; d <= te; d = addD(d, 1)) { if (has(d)) { r++; if (r > b) b = r; } else r = 0; } return b; };
   var rows = function (list) { return '<ul class="arow">' + list.map(function (o) { return '<li><span class="n">' + o.ico + '<em>' + esc(o.n) + '</em></span><span class="a1">' + o.a + '</span><span class="a2">' + (o.b || '') + '</span><span class="a3">' + o.c + '</span></li>'; }).join('') + '</ul>'; };
   var CD = {};
-  if (bList().length) CD.body = card('body', 'BODY', sumB(P), '평균 · ▲▼ ' + P.pn + ' 대비');
+  if (bList().length) CD.body = card('body', 'BODY', sumB(P), '평균 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + P.pn + ' 대비');
   // WORKOUT: 운동 종류별 횟수 · 시간 · 연속
   var wl = S.D.workouts || [];
   if (wl.length) {
@@ -1838,7 +1842,7 @@ function renderAll() {
     var ur = us.map(function (u) { var q = uStat(u, P.f, P.t), run = bestRun(function (d) { return uDone(u, d); }); return { u: u, cnt: q.cnt, run: run, rate: q.rate }; }), on2 = ur.filter(function (o) { return o.cnt; }).sort(function (a, b) { return b.cnt - a.cnt; });
     var ut = uTotal(P.f, P.t);
     CD.habit = box('habit', 'HABIT', '달성률 ' + pct(ut.rate) + '% · ' + on2.length + '/' + us.length + '개', on2.length ? rows(on2.map(function (o) {
-      return { ico: hIco(o.u.x, 'hico sm'), n: o.u.x.name, a: o.u.t === 'h' && sp === 'd' ? '<b class="ok">✓</b>' : '<b>' + o.cnt + '</b>회', b: pct(o.rate) + '%', c: '연속 <b>' + o.run + '</b>일' };
+      return { ico: hIco(o.u.x, 'hico sm'), n: o.u.x.name, a: o.u.t === 'h' && sp === 'd' ? '<b class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></b>' : '<b>' + o.cnt + '</b>회', b: pct(o.rate) + '%', c: '연속 <b>' + o.run + '</b>일' };
     })) + (on2.length < us.length ? '<div class="legend" style="justify-content:flex-start;margin-top:6px">기록 없는 항목 ' + (us.length - on2.length) + '개</div>' : '') : empty('이 기간 기록이 없어요'));
   }
   // FOOD · ME: 최근 사진
@@ -2396,7 +2400,7 @@ function drawSearch() {
       return '<button class="sri" data-nt="' + ym + '"><span class="srd">' + ym.slice(0, 4) + '년 ' + (+ym.slice(5)) + '월</span><p>' + snip(S.D.notes[ym], terms) + '</p></button>';
     }).join('');
   }
-  if (dt && dt.a.length === 10 && !terms.length) h = '<button class="sri go" data-day="' + dt.a + '"><span class="srd">' + mdw(dt.a) + '</span><p>이날로 가기 ›</p></button>' + h;
+  if (dt && dt.a.length === 10 && !terms.length) h = '<button class="sri go" data-day="' + dt.a + '"><span class="srd">' + mdw(dt.a) + '</span><p>이날로 가기 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></p></button>' + h;
   box.innerHTML = (total || h ? '' : '<div class="empty">"' + esc(q) + '"에 맞는 기록이 없어요</div>') + h;
   $$('#srR [data-dy]').forEach(function (b) { b.onclick = function () { srRemember(q); closeBs(); setTimeout(function () { openDiary(b.dataset.dy); }, 230); }; });
   $$('#srR [data-nt]').forEach(function (b) { b.onclick = function () { srRemember(q); closeBs(); setTimeout(function () { openNote(b.dataset.nt); }, 230); }; });
@@ -3091,7 +3095,7 @@ function renderSettings() {
   var hs = S.D.habits;
   $('#stH').innerHTML = hs.length ? hs.map(function (x, i) {
     return '<div class="mrow"><button class="hb" data-h="' + x.id + '">' + hIco(x, 'hico sm') + '<span>' + esc(x.name) + '</span><small>' + (x.target === 7 ? '매일' : '주 ' + x.target + '회') + '</small></button>' +
-      '<button data-u="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="위로">▲</button><button data-w="' + i + '"' + (i < hs.length - 1 ? '' : ' disabled') + ' aria-label="아래로">▼</button></div>';
+      '<button data-u="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="위로"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-w="' + i + '"' + (i < hs.length - 1 ? '' : ' disabled') + ' aria-label="아래로"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>';
   }).join('') : '<p class="mnote">아직 습관이 없어요</p>';
   $$('#stH .hb').forEach(function (b) { b.onclick = function () { var id = b.dataset.h; closeBs(); setTimeout(function () { openHabit(id); }, 230); }; });
   $$('#stH [data-u],#stH [data-w]').forEach(function (b) {
@@ -3232,18 +3236,18 @@ function ctHome() {
   var cells = ks.map(function (x) {
     var c = kSum(x.id, PP[1], PP[2]), c0 = kSum(x.id, PP[3], PP[4]); tot += c;
     var sub;
-    if (p === 'd') sub = c0 ? (c > c0 ? '<span class="up">▲' + (c - c0) + '</span>' : c < c0 ? '<span class="dn">▼' + (c0 - c) + '</span>' : '어제와 같음') + '' : '어제 0';
-    else { var a = c / nd, a0 = c0 / pnd; sub = '하루 ' + kavg(a) + (c0 ? (a > a0 + .05 ? ' <span class="up">▲</span>' : a < a0 - .05 ? ' <span class="dn">▼</span>' : '') : ''); }
+    if (p === 'd') sub = c0 ? (c > c0 ? '<span class="up"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + (c - c0) + '</span>' : c < c0 ? '<span class="dn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' + (c0 - c) + '</span>' : '어제와 같음') + '' : '어제 0';
+    else { var a = c / nd, a0 = c0 / pnd; sub = '하루 ' + kavg(a) + (c0 ? (a > a0 + .05 ? ' <span class="up"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>' : a < a0 - .05 ? ' <span class="dn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>' : '') : ''); }
     var sh = kShade(x, p === 'd' ? c : c / nd);
     return '<div class="kg' + (c ? ' on' : '') + (c && sh.dk ? ' dk' : '') + '" data-kg="' + x.id + '"' + (c ? ' style="background:' + sh.bg + '"' : '') + '>' +
       '<div class="kgt">' + hIco(x, 'hico sm') + '<span>' + esc(x.name) + '</span></div><b>' + c + '<small>회</small></b><em>' + sub + '</em>' +
       (p === 'd' && c ? '<button class="kgm" data-kgm="' + x.id + '" aria-label="한 번 빼기">' + MINUS + '</button>' : '') + '</div>';
   }).join('');
   h += '<div class="card">' + sHead((p === 'd' ? bShort(TODAY) : bYmd(PP[1]) + ' ~ ' + bYmd(lastDay(PP[1], PP[2]))) + ' · 총 ' + tot + '회', sSeg('data-ksp', p, [['d', '오늘'], ['w', '주'], ['m', '월'], ['y', '연']])) + '<div class="kgrid">' + cells + '</div>' +
-    '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + (p === 'd' ? '카드를 누르면 +1 · − 로 빼기 · 많을수록 진하게' : (kfb ? kfb + ' 기록이 아직 없어 ' + PP[0] + ' 기준 · ' : '') + '하루 평균 · 많을수록 진하게 · ▲▼ ' + PP[5] + ' 대비') + '</div></div>';
+    '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + (p === 'd' ? '카드를 누르면 +1 · − 로 빼기 · 많을수록 진하게' : (kfb ? kfb + ' 기록이 아직 없어 ' + PP[0] + ' 기준 · ' : '') + '하루 평균 · 많을수록 진하게 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + PP[5] + ' 대비') + '</div></div>';
   // 이번 주 날마다 총 횟수
   var wv = weekDays(R.ws).map(function (d) { return d > TODAY ? 0 : ks.reduce(function (q, x) { return q + kv(d, x.id); }, 0); });
-  h += '<div class="card"><div class="ct">이번 주 기록<a href="#" data-go="week">자세히 ›</a></div>' + bars7(wv, weekLabels(R.ws), todayIdx(R.ws)) + '<div class="legend" style="justify-content:flex-start">막대: 그날 전체 횟수</div></div>';
+  h += '<div class="card"><div class="ct">이번 주 기록<a href="#" data-go="week">자세히 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' + bars7(wv, weekLabels(R.ws), todayIdx(R.ws)) + '<div class="legend" style="justify-content:flex-start">막대: 그날 전체 횟수</div></div>';
   var st = ks.map(function (x) { return { x: x, s: krun(x) }; }).filter(function (o) { return o.s > 1; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 5);
   if (st.length) h += '<div class="card"><div class="ct">연속 기록</div>' + hlist(st.map(function (o) { return { n: o.x.name, v: o.s, t: '<b>' + o.s + '일</b> 연속', c: dc(o.x), ico: hIco(o.x, 'hico sm') }; })) + '</div>';
   $('#main').innerHTML = h; bindHome();
@@ -3389,7 +3393,7 @@ function renderCounterSettings() {
   var ks = S.D.counters;
   $('#stK').innerHTML = ks.length ? ks.map(function (x, i) {
     return '<div class="mrow"><button class="hb" data-k="' + x.id + '">' + hIco(x, 'hico sm') + '<span>' + esc(x.name) + '</span><small>' + kgoalTxt(x) + '</small></button>' +
-      '<button data-ku="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="위로">▲</button><button data-kw="' + i + '"' + (i < ks.length - 1 ? '' : ' disabled') + ' aria-label="아래로">▼</button></div>';
+      '<button data-ku="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="위로"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-kw="' + i + '"' + (i < ks.length - 1 ? '' : ' disabled') + ' aria-label="아래로"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>';
   }).join('') : '<p class="mnote">아직 횟수 항목이 없어요</p>';
   $$('#stK .hb').forEach(function (b) { b.onclick = function () { var id = b.dataset.k; closeBs(); setTimeout(function () { openCounter(id); }, 230); }; });
   $$('#stK [data-ku],#stK [data-kw]').forEach(function (b) {
@@ -3462,7 +3466,7 @@ function bDelta(x, v, pv) {
   var m = Math.pow(10, x.dp == null ? 1 : x.dp), d = Math.round((v - pv) * m) / m;
   if (!d) return '<span class="mute">0</span>';
   var cls = d > 0 ? 'dn' : 'up';   // ▲ 빨강 · ▼ 파랑 (방향 기준)
-  return '<span class="' + cls + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(x.dp == null ? 1 : x.dp) + '</span>';
+  return '<span class="' + cls + '">' + (d > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> ' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ') + Math.abs(d).toFixed(x.dp == null ? 1 : x.dp) + '</span>';
 }
 // 기간별 변화용: 작은 화살표 + 숫자 옆 단위 (2026.10.05)
 function bDeltaU(x, v, pv) {
@@ -3470,7 +3474,7 @@ function bDeltaU(x, v, pv) {
   var m = Math.pow(10, x.dp == null ? 1 : x.dp), d = Math.round((v - pv) * m) / m, u = x.u && x.k !== 'bmi' ? '<small class="u">' + x.u + '</small>' : '';
   if (!d) return '<span class="mute">0' + u + '</span>';
   var cls = d > 0 ? 'dn' : 'up';   // ▲ 빨강 · ▼ 파랑 (방향 기준)
-  return '<span class="' + cls + '"><i class="ar">' + (d > 0 ? '▲' : '▼') + '</i>' + Math.abs(d).toFixed(x.dp == null ? 1 : x.dp) + u + '</span>';
+  return '<span class="' + cls + '"><i class="ar">' + (d > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>') + '</i>' + Math.abs(d).toFixed(x.dp == null ? 1 : x.dp) + u + '</span>';
 }
 // 판정 (여성 기준 · 표준이 알려진 항목만): BMI 18.5~25 · 체지방률 18~28% · 내장지방 10 미만 · 체중은 표준체중(키²×21)의 85~115%
 // 표준 범위 (여성 · 인바디 결과지 방식으로 추정: 키 = √(체중/BMI), 표준체중 = 키² × 21) — 2026.10.07
@@ -3539,8 +3543,8 @@ function openBk(k, id) {
     '<div class="lbv"><b class="' + (j === 'lo' && x.g !== -1 ? 'ml' : j === 'hi' && x.g !== 1 ? 'mh' : '') + '">' + bfmt(r.lbl && k === 'vfl' ? Object.assign({}, x, { dp: 1 }) : x, r[k]) + '</b><span>' + (x.u || '') + '</span>' + bjHtml(k, r) + '</div>' +
     '<div class="lbr">' + (st ? '표준 범위 ' + st + (x.u && x.k !== 'bmi' ? ' ' + x.u : '') : '표준 범위 없음') + '</div>' + (st ? '<div style="margin:10px 0 4px">' + bStdBar(k, r) + '</div>' : '');
   h += '<div class="lbd"><div class="sub2">어떤 항목이에요?</div><p>' + ds[0] + '</p>';
-  if (ds[1]) h += '<div class="sub2">' + (j === 'hi' ? '<span class="dn">● </span>' : '') + '높을 때</div><p>' + ds[1] + '</p>';
-  if (ds[2]) h += '<div class="sub2">' + (j === 'lo' ? '<span class="up">● </span>' : '') + '낮을 때</div><p>' + ds[2] + '</p>';
+  if (ds[1]) h += '<div class="sub2">' + (j === 'hi' ? '' : '') + '높을 때</div><p>' + ds[1] + '</p>';
+  if (ds[2]) h += '<div class="sub2">' + (j === 'lo' ? '' : '') + '낮을 때</div><p>' + ds[2] + '</p>';
   h += '</div>';
   if (s.length > 1) h += '<div class="sub2">지난 측정</div>' + bChart(s.slice(-14).map(function (q) { return { v: q[k], l: bShort(q.d) }; }), x);
   h += '<p class="mnote">표준 범위는 인바디 결과지 방식(여성 · 키로 계산한 표준체중 기준)으로 추정한 값이에요. 기기·결과지의 표준 범위와 조금 다를 수 있어요.</p>';
@@ -3666,7 +3670,7 @@ function sD(v, pv, dp) {
   if (v == null || pv == null || isNaN(v) || isNaN(pv)) return '<span class="mute">-</span>';
   dp = dp || 0; var mm = Math.pow(10, dp), d = Math.round((v - pv) * mm) / mm;
   if (!d) return '<span class="mute">0</span>';
-  return '<span class="' + (d > 0 ? 'dn' : 'up') + '">' + (d > 0 ? '▲ ' : '▼ ') + (dp ? Math.abs(d).toFixed(dp) : Math.abs(d).toLocaleString()) + '</span>';
+  return '<span class="' + (d > 0 ? 'dn' : 'up') + '">' + (d > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> ' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ') + (dp ? Math.abs(d).toFixed(dp) : Math.abs(d).toLocaleString()) + '</span>';
 }
 // 요약 카드 머리: 제목 + 기간(아래) · 오른쪽 작은 단추 (2026.10.05)
 function sHead(sub, pills) { return '<div class="ct sct"><span class="sct1">요약<small>' + sub + '</small></span>' + pills + '</div>'; }
@@ -3676,12 +3680,12 @@ function sG(v, pv, dp, lowGood) {
   dp = dp || 0; var mm = Math.pow(10, dp), d = Math.round((v - pv) * mm) / mm;
   if (!d) return '<span class="mute">0</span>';
   var good = lowGood ? d < 0 : d > 0;
-  return '<span class="' + (good ? 'up' : 'dn') + '">' + (d > 0 ? '▲ ' : '▼ ') + (dp ? Math.abs(d).toFixed(dp) : Math.abs(d).toLocaleString()) + '</span>';
+  return '<span class="' + (good ? 'up' : 'dn') + '">' + (d > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> ' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ') + (dp ? Math.abs(d).toFixed(dp) : Math.abs(d).toLocaleString()) + '</span>';
 }
 function sumCard(P, tiles, seg, note) {
   return '<div class="card sumc">' + (seg ? sHead(P.f === P.t ? bShort(P.f) : bYmd(P.f) + ' ~ ' + bYmd(P.t), seg) : '<div class="ct">' + P.lb + ' 요약<small>' + bYmd(P.f) + ' ~ ' + bYmd(P.t) + '</small></div>') +
     '<div class="bc4">' + tiles.map(function (o) { return '<div class="bcd"><small>' + o[0] + '</small><b>' + o[1] + '</b>' + (P.a ? '' : '<em>' + (o[2] || '<span class="mute">-</span>') + '</em>') + '</div>'; }).join('') + '</div>' +
-    (P.a ? (note ? '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + note + '</div>' : '') : '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + (note ? note + ' · ' : '') + '▲▼ ' + P.pn + (P.cut ? ' 같은 기간' : '') + ' 대비</div>') + '</div>';
+    (P.a ? (note ? '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + note + '</div>' : '') : '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + (note ? note + ' · ' : '') + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + P.pn + (P.cut ? ' 같은 기간' : '') + ' 대비</div>') + '</div>';
 }
 var SSEG = [['d', '일'], ['w', '주'], ['m', '월'], ['h', '반년'], ['y', '한해'], ['a', '전체']];   // HOME: 일 빼고 반년 (2026.10.05)
 function sSeg(attr, cur, list) { return '<div class="aseg">' + (list || SSEG).map(function (o) { return '<button ' + attr + '="' + o[0] + '" class="' + (o[0] === cur ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
@@ -3740,7 +3744,7 @@ function bdHome() {
   h += '<div class="card">' + sHead((p[1] === p[2] ? bShort(p[1]) : bYmd(p[1]) + ' ~ ' + bYmd(p[2])) + ' · 측정 ' + n2 + '회', sSeg('data-bsp', S.bsp || 'w')) + '<div class="bc4">' + ['w', 'smm', 'pbf', 'vfl'].map(function (kk) {
     var xx = bkOf(kk), a1 = avgOf(kk, p[1], p[2]), a0 = spi === 3 ? null : avgOf(kk, p[3], p[4]);
     return '<button class="bcd' + (S.bk === kk ? ' on' : '') + '" data-bk="' + kk + '"><small>' + bLbl(xx) + '</small><b>' + (a1 == null ? '-' : bfmt(xx, a1)) + '</b>' + (spi === 3 ? '' : '<em>' + (a1 != null && a0 != null ? bDelta(xx, a1, a0) : '<span class="mute">' + p[5] + ' -</span>') + '</em>') + '</button>';
-  }).join('') + '</div><div class="legend" style="justify-content:flex-start;margin-top:10px">' + (fb ? fb + ' 측정이 아직 없어 ' + p[0] + ' 기준 · ' : '') + (spi === 3 ? '평균' : '평균 · ▲▼ ' + p[5] + ' 평균 대비') + '</div></div>';
+  }).join('') + '</div><div class="legend" style="justify-content:flex-start;margin-top:10px">' + (fb ? fb + ' 측정이 아직 없어 ' + p[0] + ' 기준 · ' : '') + (spi === 3 ? '평균' : '평균 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + p[5] + ' 평균 대비') + '</div></div>';
   // 2) 항목별 그래프
   // 기간 = 위 고정 단추 (일·주·월 측정값 / 반년·한해 주 평균 / 전체 월 평균) — 2026.10.05
   var bsp = S.bsp || 'w', from = BP.a ? null : BP.f, to = BP.a ? null : BP.t, ag = bsp === 'a' ? 'm' : bsp === 'h' || bsp === 'y' ? 'w' : '';
@@ -3791,9 +3795,9 @@ function bRecCard(r) {
   var sg = [['오른팔', 'ra'], ['왼팔', 'la'], ['몸통', 'tr'], ['오른다리', 'rl'], ['왼다리', 'll']].filter(function (q) { return r['m' + q[1]] != null || r['f' + q[1]] != null; });
   var cell = function (k) { return '<td>' + (r[k] == null ? '<span class="mute">-</span>' : bfmt(bkOf(k), r[k]) + ' ' + bDelta(bkOf(k), r[k], bPrevVal(r, k))) + '</td>'; };
   var seg = sg.length ? '<div class="sub2">부위별</div><table class="btab bseg"><tr><th></th><th>근육 kg</th><th>지방 kg</th></tr>' + sg.map(function (q) { return '<tr><td>' + q[0] + '</td>' + cell('m' + q[1]) + cell('f' + q[1]) + '</tr>'; }).join('') + '</table>' : '';
-  return '<div class="card"><div class="ct">' + (r.t ? r.t + ' 측정' : '측정 기록') + (r.dev ? ' <small>' + esc(devName(r.dev)) + '</small>' : '') + '<a href="#" data-be="' + r.id + '">수정 ›</a></div>' +
+  return '<div class="card"><div class="ct">' + (r.t ? r.t + ' 측정' : '측정 기록') + (r.dev ? ' <small>' + esc(devName(r.dev)) + '</small>' : '') + '<a href="#" data-be="' + r.id + '">수정 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
     grp('', BK.filter(function (x) { return x.core; })) + grp('추가 항목', BK.filter(function (x) { return !x.core && !x.seg; })) + seg +
-    (r.memo ? '<p class="mnote">' + esc(r.memo) + '</p>' : '') + '<div class="legend" style="justify-content:flex-start">▲ 증가 · ▼ 감소 (지난 측정 대비)</div></div>';
+    (r.memo ? '<p class="mnote">' + esc(r.memo) + '</p>' : '') + '<div class="legend" style="justify-content:flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 증가 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> 감소 (지난 측정 대비)</div></div>';
 }
 // BODY DAY: 그날 측정 — 위에 주요 6개 + 최근 14회 그래프, 아래 전체 수치
 function bTopCard(r, day) {
@@ -3831,7 +3835,7 @@ function bAvgCard(P) {
   };
   return '<div class="card"><div class="ct">' + P.lb + ' 평균<small>측정 ' + r.n + '회 · ' + bYmd(P.f) + ' ~ ' + bYmd(P.t) + '</small></div>' +
     grp('', BK.filter(function (x) { return x.core; })) + grp('추가 항목', BK.filter(function (x) { return !x.core && !x.seg; })) +
-    '<div class="legend" style="justify-content:flex-start">기간 평균 · ▲ 증가 · ▼ 감소 (' + P.pn + ' 평균 대비)</div></div>';
+    '<div class="legend" style="justify-content:flex-start">기간 평균 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 증가 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> 감소 (' + P.pn + ' 평균 대비)</div></div>';
 }
 // ───── BODY DAY·WEEK·MONTH·YEAR 공통 구성 (2026.10.07) ─────
 // ① 6칸 카드 (DAY = 그날 측정 · 나머지 = 기간 평균, ▲▼ 지난 측정/지난 기간 대비 · 누르면 아래 그래프 항목)
@@ -3888,10 +3892,10 @@ function bdDaily() {
   if (!recs.length) {
     var pv = L.filter(function (r) { return r.d < day; }).pop(), nx = L.filter(function (r) { return r.d > day; })[0];
     h += '<div class="card empty">이 날은 인바디 기록이 없어요<br><button class="lnk" id="bAdd">기록 추가</button>' +
-      '<div class="bjump">' + (pv ? '<a href="#" data-bd="' + pv.d + '">‹ 이전 측정 ' + bShort(pv.d) + '</a>' : '<span></span>') + (nx ? '<a href="#" data-bd="' + nx.d + '">다음 측정 ' + bShort(nx.d) + ' ›</a>' : '') + '</div></div>';
+      '<div class="bjump">' + (pv ? '<a href="#" data-bd="' + pv.d + '"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> 이전 측정 ' + bShort(pv.d) + '</a>' : '<span></span>') + (nx ? '<a href="#" data-bd="' + nx.d + '">다음 측정 ' + bShort(nx.d) + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a>' : '') + '</div></div>';
   } else {
     var r = recs[recs.length - 1];
-    h += bCards(Object.assign({}, r, { title: (r.t ? r.t + ' 측정' : '측정') + (r.dev ? ' <small>' + esc(devName(r.dev)) + '</small>' : ''), note: '▲ 증가 · ▼ 감소 (지난 측정 대비) · 누르면 아래 추이 그래프' }), null, k, false);
+    h += bCards(Object.assign({}, r, { title: (r.t ? r.t + ' 측정' : '측정') + (r.dev ? ' <small>' + esc(devName(r.dev)) + '</small>' : ''), note: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 증가 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> 감소 (지난 측정 대비) · 누르면 아래 추이 그래프' }), null, k, false);
     h += recs.map(bRecCard).join('');
   }
   h += bTrend('d', day, k);
@@ -3903,7 +3907,7 @@ function bdDaily() {
 function bTopAvg(P, k) {
   var r = bAvgRec(P.f, P.t), r0 = bAvgRec(P.pf, P.pt);
   if (!r.n) return bAvgCard(P);
-  return bCards(Object.assign({}, r, { title: P.lb + ' 평균<small>측정 ' + r.n + '회</small>', note: '기간 평균 · ▲▼ ' + P.pn + ' 평균 대비 · 누르면 아래 추이 그래프' }), r0, k, true) + bAvgCard(P);
+  return bCards(Object.assign({}, r, { title: P.lb + ' 평균<small>측정 ' + r.n + '회</small>', note: '기간 평균 · <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + P.pn + ' 평균 대비 · 누르면 아래 추이 그래프' }), r0, k, true) + bAvgCard(P);
 }
 function bK() { return BK.some(function (x) { return x.k === S.bk; }) ? S.bk : 'w'; }
 // BODY WEEK
@@ -3941,16 +3945,16 @@ function bdYear() {
   }
   h += '</div><div class="legend">그 달 측정값의 평균 · 누르면 그 달로</div></div>';
   h += '<div class="card"><div class="ct">연평균 측정 내역<small>연도별</small></div>' + bUnitTable('y', from) + '</div>';
-  h += '<div class="card"><button class="ballo" id="bAllO"><span>전체 기록 보기</span><small>' + bList().length.toLocaleString() + '회 ›</small></button></div>';
+  h += '<div class="card"><button class="ballo" id="bAllO"><span>전체 기록 보기</span><small>' + bList().length.toLocaleString() + '회 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></small></button></div>';
   $('#main').innerHTML = h; bindYear(); bindBody(); bindUnit();
   $('#bAllO').onclick = function () { S.bAll = 1; S.bAllN = 200; window.scrollTo(0, 0); render(); };
 }
 function bdAll() {
   var L = bList().slice().reverse(), n = S.bAllN || 200, wk = bkOf('w'), pf = bkOf('pbf');
-  var h = '<div class="ballh"><button id="bAllX" aria-label="닫기">‹</button><b>인바디 전체 기록</b><small>' + L.length.toLocaleString() + '회</small></div>';
+  var h = '<div class="ballh"><button id="bAllX" aria-label="닫기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>인바디 전체 기록</b><small>' + L.length.toLocaleString() + '회</small></div>';
   h += '<div class="card ball"><ul>' + L.slice(0, n).map(function (r) {
     return '<li data-bd="' + r.d + '"><span class="n"><b>' + r.d.slice(2).replace(/-/g, '.') + '(' + W[P(r.d).getDay()] + ')' + (r.t ? ' ' + r.t : '') + '</b><small>' + esc(devName(r.dev) || '-') + '</small></span>' +
-      '<span class="v"><b>체중 ' + (r.w == null ? '-' : bfmt(wk, r.w) + 'kg') + '</b><small>체지방률 ' + (r.pbf == null ? '-' : bfmt(pf, r.pbf) + '%') + '</small></span><i>›</i></li>';
+      '<span class="v"><b>체중 ' + (r.w == null ? '-' : bfmt(wk, r.w) + 'kg') + '</b><small>체지방률 ' + (r.pbf == null ? '-' : bfmt(pf, r.pbf) + '%') + '</small></span><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></i></li>';
   }).join('') + '</ul>' + (L.length > n ? '<button class="bmore" id="bAllM" style="width:100%">더 보기 (' + (L.length - n).toLocaleString() + '회 남음)</button>' : '') + '</div>';
   $('#main').innerHTML = h; bindBody();
   $('#bAllX').onclick = function () { S.bAll = 0; window.scrollTo(0, 0); render(); };
@@ -4213,7 +4217,7 @@ function wTrend(t, p, nh) {
     if (!c[6]) return '<em class="tcm">' + Pv.nm + ' 기록 없음</em>';
     var dv = c[5] - c[6]; if (Math.abs(dv) < 1e-9) return '<em class="tcm">' + Pv.nm + '과 같음</em>';
     var good = c[8] ? dv < 0 : dv > 0, cl = c[0] === '평균 심박' ? '' : good ? 'up' : 'dn';
-    return '<em class="tcm">' + Pv.nm + ' 대비 <i' + (cl ? ' class="' + cl + '"' : '') + '>' + (dv > 0 ? '▲' : '▼') + ' ' + c[7](Math.abs(dv)) + '</i></em>';
+    return '<em class="tcm">' + Pv.nm + ' 대비 <i' + (cl ? ' class="' + cl + '"' : '') + '>' + (dv > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>') + ' ' + c[7](Math.abs(dv)) + '</i></em>';
   };
   var lbls = bk.map(function (b) { return b.lb; }), pl2 = C.nm;
   var h = cards.length ? '<div class="tgrid">' + cards.map(function (c) {
@@ -4226,7 +4230,7 @@ function wTrend(t, p, nh) {
     var dn = '<svg class="sdn" viewBox="0 0 110 110"><circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="#f2f4f6" stroke-width="14"/>' + ks.map(function (s2) {
       var len = st[s2] / tot * CF, seg = '<circle cx="55" cy="55" r="' + R0 + '" fill="none" stroke="' + (SCOL[s2] || '#D1D6DB') + '" stroke-width="14" stroke-dasharray="' + Math.max(len - 1.5, 0.5).toFixed(2) + ' ' + CF.toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '" transform="rotate(-90 55 55)"/>'; acc += len; return seg;
     }).join('') + '<text x="55" y="53" text-anchor="middle" class="sdn1">' + (tot >= 1000 ? (Math.round(tot / 100) / 10) + 'km' : tot + 'm') + '</text><text x="55" y="68" text-anchor="middle" class="sdn2">' + ks.length + '개 영법</text></svg>';
-    h += '<div class="tcard tfull"><small style="display:flex;justify-content:space-between">' + pl2 + ' 영법<a href="#" data-srp style="font-weight:700;color:#3182F6;text-decoration:none">영법 리포트 ›</a></small>' + (tot ? '<div class="sdw">' + dn + '<ul class="zl sdl">' + ks.map(function (s2) {
+    h += '<div class="tcard tfull"><small style="display:flex;justify-content:space-between">' + pl2 + ' 영법<a href="#" data-srp style="font-weight:700;color:#3182F6;text-decoration:none">영법 리포트 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></small>' + (tot ? '<div class="sdw">' + dn + '<ul class="zl sdl">' + ks.map(function (s2) {
       return '<li><span><i style="background:' + (SCOL[s2] || '#D1D6DB') + '"></i>' + s2 + '</span><b>' + st[s2].toLocaleString() + 'm</b><em>' + Math.round(st[s2] / tot * 100) + '%</em></li>'; }).join('') + '</ul></div>'
       : '<p class="wsub" style="margin:6px 0 2px;font-size:12px">' + pl2 + ' 영법 기록이 없어요</p>') + '</div>';
   }
@@ -4240,7 +4244,7 @@ function wTrend(t, p, nh) {
     if (zl.length) {
       var hi = zs[3] + zs[4], dh = hi - hiP;
       h += '<div class="tcard tfull"><small style="display:flex;justify-content:space-between">심박 영역<span style="font-weight:600;color:var(--mute)">' + zl.length + '회 기준</span></small>' + zoneHtml(zs) +
-        '<em class="tcm" style="margin-top:6px">고강도(4~5영역) ' + zT(hi) + (zp.length ? ' · ' + Pv.nm + ' 대비 <i' + (dh ? ' class="' + (dh > 0 ? 'up' : 'dn') + '"' : '') + '>' + (dh > 0 ? '▲ ' : dh < 0 ? '▼ ' : '') + zT(Math.abs(dh)) + '</i>' : '') + '</em></div>';
+        '<em class="tcm" style="margin-top:6px">고강도(4~5영역) ' + zT(hi) + (zp.length ? ' · ' + Pv.nm + ' 대비 <i' + (dh ? ' class="' + (dh > 0 ? 'up' : 'dn') + '"' : '') + '>' + (dh > 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> ' : dh < 0 ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' : '') + zT(Math.abs(dh)) + '</i>' : '') + '</em></div>';
     }
     var rl = l.filter(wRcv);
     if (rl.length) {
@@ -4300,7 +4304,7 @@ function wCard(r) {
   if (!tot && bt) sb = '<div class="zbox"><small>속도 구간<em class="zr">' + (wSplits(r) ? 'km별 페이스' : '평균 ' + (isRun(r.type) ? '페이스' : '속도')) + ' 기준</em></small><div class="wst wst2">' + bk.map(function (k) { return '<i style="flex:' + bd[k] + ';background:' + BCOL[k] + '"></i>'; }).join('') + '</div><ul class="zl">' +
     bk.slice().sort(function (a, b) { return bd[b] - bd[a]; }).map(function (k) { return '<li><span><i style="background:' + BCOL[k] + '"></i>' + k + '</span><b>' + (Math.round(bd[k] / 10) / 100) + 'km</b><em>' + Math.round(bd[k] / bt * 100) + '%</em></li>'; }).join('') + (wSplits(r) ? '' : '') + '</ul>' + (wSplitRows(r) ? splTable(wSplitRows(r)) : '') + '</div>';
   var note = mm.split(' · ').filter(function (x) { return x && !/^(스플릿|고도|파워|케이던스|등반 고도|평균 파워|평균 케이던스|경과 시간)\s/.test(x) && !/^(영역|회복)\s/.test(x) && !/^랩\s?\d/.test(x) && !/^\d+m\s?수영장/.test(x) && !/^(혼영|킥판|평영|자유형|배영|접영|드릴|기타)\s?[\d,]+m$/.test(x); }).join(' · ');
-  return '<div class="card wac"><div class="wah">' + wIco(r.type) + '<div class="wat"><b>' + esc(r.type || '운동') + '</b>' + (r.t ? '<small>' + r.t + end + '</small>' : '') + '</div><a href="#" data-we="' + r.id + '">수정 ›</a></div>' +
+  return '<div class="card wac"><div class="wah">' + wIco(r.type) + '<div class="wat"><b>' + esc(r.type || '운동') + '</b>' + (r.t ? '<small>' + r.t + end + '</small>' : '') + '</div><a href="#" data-we="' + r.id + '">수정 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
     (g.length ? '<div class="wag">' + g.join('') + '</div>' : '') + sb +
     (wZone(r) ? '<div class="zbox"><small>심박 영역</small>' + zoneHtml(wZone(r)) + '</div>' : '') +
     (wRcv(r) ? '<div class="zbox"><small>회복 심박수</small>' + rcvBlock(r, '#f2542d') + '</div>' : '') +
@@ -4493,7 +4497,7 @@ function wTypeCard(t, p, k) {
   if (sw) {
     var st = {}, tot = 0; l.forEach(function (r) { var o = wStrokes(r); Object.keys(o).forEach(function (s) { st[s] = (st[s] || 0) + o[s]; tot += o[s]; }); });
     var ks = Object.keys(st).sort(function (a, b) { return st[b] - st[a]; });
-    h += '<div class="sub2" style="margin-top:18px;display:flex;justify-content:space-between">' + C.nm + ' 영법<a href="#" data-srp style="font-weight:700;color:#3182F6;text-decoration:none">영법 리포트 ›</a></div>' + (tot ? '<div class="wst">' + ks.map(function (s) { return '<i style="flex:' + st[s] + ';background:' + SCOL[s] + '"></i>'; }).join('') + '</div>' +
+    h += '<div class="sub2" style="margin-top:18px;display:flex;justify-content:space-between">' + C.nm + ' 영법<a href="#" data-srp style="font-weight:700;color:#3182F6;text-decoration:none">영법 리포트 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' + (tot ? '<div class="wst">' + ks.map(function (s) { return '<i style="flex:' + st[s] + ';background:' + SCOL[s] + '"></i>'; }).join('') + '</div>' +
       '<p class="wsub" style="margin:8px 0 0">' + ks.map(function (s) { return '<span style="white-space:nowrap"><i class="wdot" style="background:' + SCOL[s] + '"></i> ' + s + ' ' + st[s].toLocaleString() + 'm</span>'; }).join(' · ') + '</p>'
       : '<p class="wsub" style="margin:6px 0 0">' + C.nm + ' 영법 기록이 없어요</p>');
   }
@@ -4901,6 +4905,9 @@ function catPick(key, list, def) {
 function bindCat(key, boxId) {
   var go = function (c) { var y0 = window.scrollY; S[key] = c; render(); window.scrollTo(0, y0); };
   var bs = $$('[data-ck="' + key + '"] [data-cat]');
+  // 2026-11-29 실장님: 고를 것이 많으면(7개 이상) 칩 대신 드롭다운
+  var grp = $('[data-ck="' + key + '"]');
+  if (grp && bs.length > 6) { var on = grp.querySelector('[data-cat].on'), w = document.createElement('label'); w.className = 'dsel'; w.innerHTML = '<select>' + bs.map(function (b) { return '<option value="' + esc(b.dataset.cat) + '"' + (b === on ? ' selected' : '') + '>' + esc(b.textContent) + '</option>'; }).join('') + '</select>' + ICD; grp.replaceWith(w); w.querySelector('select').onchange = function () { go(this.value); }; return; }
   bs.forEach(function (b) { b.onclick = function () { go(b.dataset.cat); }; });
   return;   // 단추로만 바꿈 (자동 스크롤·밀어서 넘기기 없앰 — 2026.10.07)
   var box = $('#' + boxId); if (!box) return;
@@ -4986,7 +4993,7 @@ function labTable(ls, sel) {
   return '<table class="btab mtab"><tr><th>항목</th><th>참고치</th><th>결과</th></tr>' + ls.slice().sort(labSort).map(function (l) {
     var f = labFlag(l), x = labInfo(l.item, l.val, l.ref), u = l.unit || (x ? x[2] : '');
     var bar = labBar(l), cl = (bar ? 'hb' : '') + (sel != null && l.item === sel ? ' on' : ''), hb = cl ? ' class="' + cl.trim() + '"' : '', at = sel != null ? 'data-lt2="' + esc(l.item) + '"' : 'data-lid="' + esc(l.id) + '"';
-    return '<tr ' + at + hb + '><td>' + labName(l) + '</td><td><small>' + esc(l.ref || '') + (l.refDef ? ' (일반)' : '') + '</small></td><td class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val == null ? '-' : l.val) + (isNaN(labNum(l.val)) ? '' : ' <small>' + esc(u) + '</small>') + (f === 'H' ? ' ▲' : f === 'L' ? ' ▼' : f === 'A' ? ' !' : '') + '</td></tr>' +
+    return '<tr ' + at + hb + '><td>' + labName(l) + '</td><td><small>' + esc(l.ref || '') + (l.refDef ? ' (일반)' : '') + '</small></td><td class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val == null ? '-' : l.val) + (isNaN(labNum(l.val)) ? '' : ' <small>' + esc(u) + '</small>') + (f === 'H' ? ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : f === 'L' ? ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' : f === 'A' ? ' !' : '') + '</td></tr>' +
       (bar ? '<tr class="lbr' + (sel != null && l.item === sel ? ' on' : '') + '" ' + at + '><td colspan="3">' + bar + '</td></tr>' : '');
   }).join('') + '</table>';
 }
@@ -5011,7 +5018,7 @@ function labTrend() {
   var x = { n: it, u: last.unit || (info ? info[2] : ''), dp: Math.min(dp, 3), c: '#e5484d' };
   return '<div class="card" id="ltrend"><div class="ct">검사 항목 추이<small>' + s.length + '회</small></div><div class="chips bkc">' + its.map(function (n) { return '<button data-lt="' + esc(n) + '" class="' + (n === it ? 'on' : '') + '">' + esc(labKo(n) || n) + '</button>'; }).join('') + '</div>' +
     '<div class="bsel"><span>' + esc(info ? info[1] : it) + '</span><b>' + esc(last.val) + ' ' + esc(x.u) + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' +
-    bChart(s.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), x) + '<button class="bmore" data-lid="' + esc(last.id) + '">' + esc(info ? info[1] : it) + ' 설명 보기 ›</button></div>';
+    bChart(s.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), x) + '<button class="bmore" data-lid="' + esc(last.id) + '">' + esc(info ? info[1] : it) + ' 설명 보기 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>';
 }
 // MEDICAL HOME
 function mdHome() {
@@ -5030,7 +5037,7 @@ function mdHome() {
     var gv = lvs.filter(function (v) { return v.d >= addD(lv.d, -7); }), d0 = gv[0].d, hs = [];
     gv.forEach(function (v) { if (v.hosp && hs.indexOf(v.hosp) < 0) hs.push(v.hosp); });
     var ls = [].concat.apply([], gv.map(function (v) { return labsOf(v.id); })), bad = ls.filter(function (l) { return labFlag(l); });
-    h += '<div class="card"><div class="ct">최근 혈액검사<a href="#" data-bd="' + d0 + '">' + bShort(d0) + (d0 !== lv.d ? '~' + bShort(lv.d) : '') + ' ›</a></div>' +
+    h += '<div class="card"><div class="ct">최근 혈액검사<a href="#" data-bd="' + d0 + '">' + bShort(d0) + (d0 !== lv.d ? '~' + bShort(lv.d) : '') + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
       '<div class="st3">' + stat('검사 항목', ls.length + '개') + stat('참고치 밖', '<span class="' + (bad.length ? 'dn' : '') + '">' + bad.length + '개</span>') + stat('병원', esc(hs.join(', ') || '-')) + '</div>' +
       labCatBox(ls) + '</div>';
   }
@@ -5040,7 +5047,7 @@ function mdHome() {
 // MEDICAL DAY
 function vCard(v) {
   var ls = labsOf(v.id), row = function (n, t) { return t ? '<li><span class="n">' + n + '</span><span class="mv">' + esc(t).replace(/\n/g, '<br>') + '</span></li>' : ''; };
-  return '<div class="card"><div class="ct"><span class="wct"><span class="mk2">' + esc(v.kind || '진료') + '</span>' + vTitle(v) + '</span><a href="#" data-ve="' + v.id + '">수정 ›</a></div>' +
+  return '<div class="card"><div class="ct"><span class="wct"><span class="mk2">' + esc(v.kind || '진료') + '</span>' + vTitle(v) + '</span><a href="#" data-ve="' + v.id + '">수정 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
     '<ul class="brow mrows">' + row('내용', v.note) + row('처방', v.rx) + (v.next ? row('다음 예약', mdw(v.next)) : '') + '</ul>' +
     (ls.length ? '<div class="sub2">혈액검사 ' + ls.length + '개 항목 · 누르면 설명</div>' + labTable(ls) : '') + '</div>';
 }
@@ -5048,7 +5055,7 @@ function vCard(v) {
 function mdNav() {
   var vs = vList(), d = S.day, pv = vs.filter(function (v) { return v.d < d; }).pop(), nx = vs.filter(function (v) { return v.d > d; })[0];
   return '<div class="nav2"><span class="lbl">' + (d.slice(0, 4) !== TODAY.slice(0, 4) ? d.slice(0, 4) + '년 ' : '') + mdw(d) + '</span><div class="arw"><button class="tod" id="mL">목록</button>' +
-    '<button id="nP" aria-label="이전 기록"' + (pv ? ' data-go="' + pv.d + '"' : ' disabled') + '>‹</button><button id="nN" aria-label="다음 기록"' + (nx ? ' data-go="' + nx.d + '"' : ' disabled') + '>›</button></div></div>';
+    '<button id="nP" aria-label="이전 기록"' + (pv ? ' data-go="' + pv.d + '"' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nN" aria-label="다음 기록"' + (nx ? ' data-go="' + nx.d + '"' : ' disabled') + '><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>';
 }
 function mdDaily() {
   if (S.mdl !== false) return mdRx();
@@ -5082,8 +5089,8 @@ function mdWeek() {
     '<div class="bsel"><span>최근</span><b>' + esc(last.val) + ' ' + esc(x.u) + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' +
     bChart(s.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), x) +
     '<div class="sub2">검사 ' + s.length + '회</div><table class="btab mtab"><tr><th>날짜</th><th>참고치</th><th>결과</th></tr>' + s.slice().reverse().map(function (l) {
-      var f = labFlag(l), bar = labBar(l); return '<tr data-lid="' + esc(l.id) + '"' + (bar ? ' class="hb"' : '') + '><td>' + bYmd(l.d) + '<small class="wi">' + W[P(l.d).getDay()] + '</small></td><td><small>' + esc(l.ref || '') + (l.refDef ? ' (일반)' : '') + '</small></td><td class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + (f === 'H' ? ' ▲' : f === 'L' ? ' ▼' : '') + '</td></tr>' + (bar ? '<tr class="lbr" data-lid="' + esc(l.id) + '"><td colspan="3">' + bar + '</td></tr>' : '');
-    }).join('') + '</table>' + (info ? '<button class="bmore" data-lid="' + esc(last.id) + '">' + esc(info[1]) + ' 설명 보기 ›</button>' : '') + '</div>';
+      var f = labFlag(l), bar = labBar(l); return '<tr data-lid="' + esc(l.id) + '"' + (bar ? ' class="hb"' : '') + '><td>' + bYmd(l.d) + '<small class="wi">' + W[P(l.d).getDay()] + '</small></td><td><small>' + esc(l.ref || '') + (l.refDef ? ' (일반)' : '') + '</small></td><td class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + (f === 'H' ? ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : f === 'L' ? ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>' : '') + '</td></tr>' + (bar ? '<tr class="lbr" data-lid="' + esc(l.id) + '"><td colspan="3">' + bar + '</td></tr>' : '');
+    }).join('') + '</table>' + (info ? '<button class="bmore" data-lid="' + esc(last.id) + '">' + esc(info[1]) + ' 설명 보기 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>';
   var cp2 = catPick('mlc2', its.map(function (n) { var q = labSeries(n); return { n: n, bad: !!labFlag(q[q.length - 1]) }; }), 'all');
   h += '<div class="card"><div class="ct">검사 항목<small>' + its.length + '개 · 누르면 위 그래프로</small></div>' + cp2.chips + '<div id="mitBox">' + labTable(cp2.list.map(function (o) { var q = labSeries(o.n); return q[q.length - 1]; }), it) + '</div></div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
@@ -5332,8 +5339,8 @@ function openLab(id) {
     '<div class="lbr">참고치 ' + esc(l.ref || '-') + ' · ' + bShort(l.d) + ' ' + esc(l.hosp || '') + '</div>';
   if (x) {
     h += '<div class="lbd"><div class="sub2">어떤 검사예요?</div><p>' + x[4] + '</p>';
-    if (x[5]) h += '<div class="sub2">' + (f === 'H' || f === 'A' ? '<span class="dn">● </span>' : '') + (/^(소변|요당|아질산|유로)/.test(x[1]) || !x[6] && /양성/.test(x[5]) ? '양성·높을 때' : '높을 때') + '</div><p>' + x[5] + '</p>';
-    if (x[6]) h += '<div class="sub2">' + (f === 'L' ? '<span class="up">● </span>' : '') + '낮을 때</div><p>' + x[6] + '</p>';
+    if (x[5]) h += '<div class="sub2">' + (f === 'H' || f === 'A' ? '' : '') + (/^(소변|요당|아질산|유로)/.test(x[1]) || !x[6] && /양성/.test(x[5]) ? '양성·높을 때' : '높을 때') + '</div><p>' + x[5] + '</p>';
+    if (x[6]) h += '<div class="sub2">' + (f === 'L' ? '' : '') + '낮을 때</div><p>' + x[6] + '</p>';
     h += '</div>';
   } else h += '<p class="mnote">이 항목은 아직 설명 사전에 없어요.</p>';
   if (s.length > 1) {
