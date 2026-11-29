@@ -90,7 +90,10 @@
     f.addEventListener('load', go); go();
   }
   function runFrame(d) {
-    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { run(d); }); else run(d);
+    // 날씨 화면(study/weather)은 자기 다크모드(html.dk)가 있어서, 이미 어두우면 다시 바꾸지 않음 (2026-11-29)
+    var own = function () { try { return /\/weather\//.test(d.location.pathname) && d.documentElement.classList.contains('dk'); } catch (e) { return false; } };
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { if (!own()) run(d); }); else if (!own()) run(d);
+    if (own()) return;
     // 문서가 처음 그려지기 전 흰 화면 번쩍임을 줄이려고 바탕부터 어둡게
     try { d.documentElement.style.background = '#101318'; } catch (e) {}
   }
