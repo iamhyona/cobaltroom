@@ -726,7 +726,7 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
       <button class="ib" id="lnBtn" aria-label="시트 열기" title="이 메뉴의 시트·폴더 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></button><button class="ib" id="srBtn" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><button class="ib" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
-  <nav id="mode" class="mtabs"><button data-m="memo">MEMO</button><button data-m="food">FOOD</button><button data-m="medical">MEDICAL</button><button data-m="body" class="hide">BODY</button><button data-m="workout" class="hide">WORKOUT</button><button data-m="feed" class="hide">LIFE</button><button data-m="habit" class="hide">HABIT</button><button data-m="diary" class="hide">DIARY</button></nav>
+  <nav id="mode" class="mtabs"><button data-m="memo">메모</button><button data-m="food">식단</button><button data-m="medical">건강</button><button data-m="body" class="hide">인바디</button><button data-m="workout" class="hide">운동</button><button data-m="feed" class="hide">일상</button><button data-m="habit" class="hide">습관</button><button data-m="diary" class="hide">일기</button></nav>
   <div class="mode vseg" id="nav"><button data-v="home">홈</button><button data-v="daily">일</button><button data-v="week">주</button><button data-v="month">월</button><button data-v="year">년</button></div>
 </header>
 <main id="main"><div class="ld">불러오는 중…</div></main>
@@ -1677,7 +1677,7 @@ function goMode(mode, view) { S.mode = mode; S.view = view || 'home'; ls.set('me
 // TRACKER HOME
 function trHome() {
   var hs = S.D.habits, R = rng(), n = hs.filter(function (x) { return on(TODAY, x.id); }).length;
-  var h = '<div class="hm"><small>TRACKER</small><b>' + mdw(TODAY) + '</b></div>', SUMI = h.length;
+  var h = '<div class="hm"><small>기록</small><b>' + mdw(TODAY) + '</b></div>', SUMI = h.length;
   // 오늘
   h += '<div class="card"><div class="ct">오늘<a href="#" data-go="daily">' + n + '/' + hs.length + ' 완료 ›</a></div>' +
     (hs.length ? '<div class="pbar"><i style="width:' + Math.round(n / hs.length * 100) + '%"></i></div><div class="dchk dico">' + hs.map(function (x) {
@@ -1718,7 +1718,7 @@ function fCntCard() {
 function fdHome() {
   // 기간 = 날짜 옆 고정 단추 (일·주·월·반년·한해·전체) · 개수 카드 없앰 — 2026.10.05
   var ps = S.D.photos, sp = (S.ssp || {})[S.mode] || 'a', P = sPer(sp), m = sp === 'a' ? ps : ps.filter(function (p) { return inR(p.d, P.f, P.t); });
-  var h = '<div class="hm"><small>' + (S.mode === 'food' ? 'FOOD' : 'LIFE') + '</small><b>' + mdw(TODAY) + '</b></div><div class="sct" style="display:none">' + sSeg('data-ssp', sp) + '</div>';
+  var h = '<div class="hm"><small>' + (S.mode === 'food' ? '식단' : '일상') + '</small><b>' + mdw(TODAY) + '</b></div><div class="sct" style="display:none">' + sSeg('data-ssp', sp) + '</div>';
   var rp = sortedPhotos(m); S.pl = rp;
   h += photoBlock(rp, 3, P.lb + ' 게시물');
   $('#main').innerHTML = h; bindHome(); bindSum();
@@ -1727,7 +1727,7 @@ function fdHome() {
 // DIARY HOME
 function dyHome() {
   var L = S.D.diary, x = diaryOf(TODAY), sp = (S.ssp || {}).diary || 'w', P = sPer(sp), m = L.filter(function (e) { return inR(e.d, P.f, P.t); });
-  var h = '<div class="hm"><small>DIARY</small><b>' + mdw(TODAY) + '</b></div>';
+  var h = '<div class="hm"><small>일기</small><b>' + mdw(TODAY) + '</b></div>';
   // 요약 (모든 메뉴 같은 자리·형식) — 2026.10.05
   h += sumCard(P, sumD(P), sSeg('data-ssp', sp));
   // 일기 분석 (전체 기록) — 카드별로 나눔 (2026.10.05)
@@ -1921,7 +1921,7 @@ function bindUt(d) {
 }
 var UEMPTY = '<div class="card empty">하루 한 번 체크하는 습관(약 먹기, 운동)과<br>여러 번 세는 항목(물, 양치)을<br>오른쪽 아래 + 버튼으로 추가해 보세요</div>';
 function hbHome() {
-  var us = uItems(), h = '<div class="hm"><small>HABIT</small><b>' + mdw(TODAY) + '</b></div>', ws = monOf(TODAY);
+  var us = uItems(), h = '<div class="hm"><small>습관</small><b>' + mdw(TODAY) + '</b></div>', ws = monOf(TODAY);
   if (!us.length) { $('#main').innerHTML = h + UEMPTY; return; }
   var sp = S.hsp || 'w', P = sPer(sp);
   h += sumCard(P, sumU(P), sSeg('data-hsp', sp));
@@ -3183,7 +3183,7 @@ function bindKc(d) {
 // COUNT HOME: 항목별 요약 카드 그리드 (오늘·주·월·연) — 2026.10.04
 function kSum(id, f, t) { var c = 0; for (var d = f; d <= t; d = addD(d, 1)) c += kv(d, id); return c; }
 function ctHome() {
-  var ks = S.D.counters, R = rng(), p = S.ksp || 'd', h = '<div class="hm"><small>COUNT</small><b>' + mdw(TODAY) + '</b></div>';
+  var ks = S.D.counters, R = rng(), p = S.ksp || 'd', h = '<div class="hm"><small>횟수</small><b>' + mdw(TODAY) + '</b></div>';
   if (!ks.length) { $('#main').innerHTML = '<div class="card empty">물 마시기, 양치, 간식처럼<br>하루에 여러 번 하는 일을 + 버튼으로 추가해 보세요</div>'; return; }
   var yx = +TODAY.slice(0, 4), yd = addD(TODAY, -1);
   var lastDay = function (f, t) { return t < TODAY ? t : TODAY; };
@@ -3698,7 +3698,7 @@ function sumM(P) {
 function bindSum() { $$('[data-ssp]').forEach(function (b) { b.onclick = function () { var y0 = window.scrollY; S.ssp = S.ssp || {}; S.ssp[S.mode] = b.dataset.ssp; render(); window.scrollTo(0, y0); }; }); }
 function bSeg(attr, list, cur) { return '<div class="seg3">' + list.map(function (p) { return '<button ' + attr + '="' + p[0] + '" class="' + (p[0] === cur ? 'on' : '') + '">' + p[1] + '</button>'; }).join('') + '</div>'; }
 function bdHome() {
-  var h = '<div class="hm"><small>BODY</small><b>' + mdw(TODAY) + '</b></div>', L = bList();
+  var h = '<div class="hm"><small>인바디</small><b>' + mdw(TODAY) + '</b></div>', L = bList();
   if (!L.length) { $('#main').innerHTML = h + '<div class="card empty">오른쪽 아래 + 버튼으로 인바디 결과 사진을 올리면<br>수치를 읽어서 기록해요</div>'; return; }
   // 0) 요약: 이번 주 · 이번 달 · 올해 (지난 기간과 비교)
   var BP = sPer(S.bsp || 'w'), spi = BP.a ? 3 : 0, p = [BP.lb, BP.f, BP.t, BP.pf, BP.pt, BP.pn];   // 기간 = HOME 위 단추 + 좌우 이동 (2026.10.05)
@@ -4224,7 +4224,7 @@ function wTrend(t, p, nh) {
 }
 function wkHome() {
   var R = rng(), all = wList();
-  var h = '<div class="hm"><small>WORKOUT</small><b>' + mdw(TODAY) + '</b></div>';
+  var h = '<div class="hm"><small>운동</small><b>' + mdw(TODAY) + '</b></div>';
   if (!all.length) { $('#main').innerHTML = h + '<div class="card empty">오른쪽 아래 + 버튼으로 애플 피트니스 운동 화면을 올리면<br>시간 · 칼로리 · 심박을 읽어서 기록해요</div>'; return; }
   h += sumCard(sPer(S.wp || 'm'), sumW(sPer(S.wp || 'm')), sSeg('data-wp', S.wp || 'm'));
   // 운동별 추세: 종류 선택(단추 + 스와이프)으로 하나씩 — 2026.10.05
@@ -4983,7 +4983,7 @@ function labTrend() {
 }
 // MEDICAL HOME
 function mdHome() {
-  var vs = vList(), h = '<div class="hm"><small>MEDICAL</small><b>' + mdw(TODAY) + '</b></div>';
+  var vs = vList(), h = '<div class="hm"><small>건강</small><b>' + mdw(TODAY) + '</b></div>';
   if (!vs.length) { $('#main').innerHTML = h + '<div class="card empty">오른쪽 아래 + 버튼으로 병원 다녀온 기록과<br>혈액검사 결과 캡처를 남겨 보세요</div>'; return; }
   var msp = (S.ssp || {}).medical || 'y', MP = sPer(msp); h += sumCard(MP, sumM(MP), sSeg('data-ssp', msp));   // 요약 (모든 메뉴 같은 자리) — 2026.10.05
   h += labTrend();   // 검사 항목 추이
@@ -5117,7 +5117,7 @@ function rxRow(r) {
 }
 function mdRx() {
   var L = (S.D.rx || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), on = L.filter(rxOn), off = L.filter(function (r) { return !rxOn(r); });
-  var h = '<div class="hm"><small>MEDICAL</small><b>처방 · 복용 중인 약</b></div>';
+  var h = '<div class="hm"><small>건강</small><b>처방 · 복용 중인 약</b></div>';
   if (!L.length) { $('#main').innerHTML = h + '<div class="card empty">복용 중인 약이 아직 없어요<br><button class="lnk" id="rxAdd">약 추가</button></div>'; $('#rxAdd').onclick = function () { openRx(null); }; return; }
   var depts = {}, order = [];
   on.forEach(function (r) { var k = r.dept || '기타'; if (!depts[k]) { depts[k] = []; order.push(k); } depts[k].push(r); });
