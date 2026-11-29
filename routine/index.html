@@ -739,6 +739,11 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .emb #nav.mode button, .mode button { height:36px; padding-top:0; padding-bottom:0; }
 .aseg button { height:36px; padding-top:0 !important; padding-bottom:0 !important; min-width:36px; }
 .hm.hmp .aseg button, .fcnt2 .aseg button { height:36px; padding-left:12px !important; padding-right:12px !important; }
+/* 2026-11-29 코발트룸: 아이콘 줄이 따로 떨어져 있던 것 → 탭 줄 오른쪽에 같이 */
+.emb header { display:flex; align-items:center; gap:12px; }
+.emb header #nav { order:1; flex:1; min-width:0; margin:0; }
+.emb header .hd { order:2; height:auto !important; flex:none; margin:0 0 0 auto; padding:0; }
+.emb header .hd .hr { gap:6px; }
 </style>
 </head>
 <body>

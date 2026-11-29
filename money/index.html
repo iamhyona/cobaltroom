@@ -323,6 +323,11 @@ svg.ic { width:18px; height:18px; vertical-align:middle; flex:none; }
 .ib { width:40px; height:40px; }
 nav button { height:40px; padding-top:0; padding-bottom:0; }
 .more { height:40px; padding:0 16px; }
+/* 2026-11-29 코발트룸: 아이콘 줄이 따로 떨어져 있던 것 → 탭 줄 오른쪽에 같이 */
+.emb header { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line); }
+.emb header nav { order:1; flex:1; min-width:0; margin:0; border-bottom:0; gap:16px; }
+.emb header .hd { order:2; height:auto !important; flex:none; padding:0; }
+.emb header .hd .hr { gap:6px; }
 </style>
 </head>
 <body>
@@ -876,7 +881,7 @@ function renderAna() {
     var avg = cnt ? tot / cnt : 0;
     h += '<div class="card w2"><div class="ct">' + y + '년 월별 지출<small>' + (cnt ? '월평균 ' + fmt(avg) + '원' : '') + '</small></div><div class="vbar">'
       + mv.map(function (v, i) { return '<div class="' + (i + 1 === m ? 'cur' : (avg && v > avg * 1.3 ? 'hi' : '')) + '"><i style="height:' + (v ? Math.max(v / mx * 118, 2) : 0) + 'px"></i><span>' + (i + 1) + '월</span></div>'; }).join('')
-      + (avg ? '<div class="avl" style="bottom:' + (20 + avg / mx * 118) + 'px"><small>평균</small></div>' : '')
+      + (avg ? '<b class="avl" style="bottom:' + (20 + avg / mx * 118) + 'px"><small>평균</small></b>' : '')
       + '</div><div class="note">진한 막대는 ' + m + '월, 빨간 막대는 월평균보다 30% 넘게 쓴 달이에요.</div></div>';
     // 3. 카테고리별 지난달 대비
     var cm = {}, cp = {};
