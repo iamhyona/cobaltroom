@@ -776,7 +776,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 #ltc tr.lbr ~ tr.lbr { display:none; }
 /* 2026-11-29 코발트룸: 보기 전환(요약·하루·달력)은 오른쪽 칩, 기간은 날짜 옆 드롭다운 */
 .vsw { margin-left:auto; }
-.psel { position:relative; display:inline-flex; align-items:center; flex:none; } .psel select { appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 14px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .psel svg { position:absolute; right:10px; width:14px; height:14px; pointer-events:none; color:var(--mute); }
+.psel { position:relative; display:inline-flex; align-items:center; flex:none; } .psel select { width:auto; appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 14px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .psel svg { position:absolute; right:10px; width:14px; height:14px; pointer-events:none; color:var(--mute); }
 /* 2026-11-29 처방약: 지금 먹는 약 카드 · 진료과별 최근 처방 · 약 정보 시트 */
 .rxg { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:6px; }
 .rxg2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0 12px; align-items:start; }
@@ -1031,7 +1031,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129r';
+var APP_VER = '20261129s';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -1214,19 +1214,19 @@ function embSeg() {
   if (!document.documentElement.classList.contains('emb')) return;
   var nav = $('#nav'); if (!nav) return;
   if (S.mode === 'medical' || S.mode === 'hub') { nav.style.display = ''; return; }   // 병원 · 대시보드는 코발트룸 탭이 따로 있음
-  var vb = $$('button', nav).filter(function (b) { return !b.classList.contains('hide') && b.style.display !== 'none'; });
+  var vb = [].slice.call(nav.querySelectorAll('button')).filter(function (b) { return !b.classList.contains('hide') && b.style.display !== 'none'; });
   var ag = $('#main .aseg:not(.vsw)'), row = ag ? ag.parentNode : $('#main .hm, #main .nav2');
   if (vb.length < 2 || !row) { nav.style.display = ''; return; }
   nav.style.display = 'none';
   var vs = document.createElement('div'); vs.className = 'aseg vsw';
   vs.innerHTML = vb.map(function (b, i) { return '<button type="button" data-vi="' + i + '" class="' + (b.classList.contains('on') ? 'on' : '') + '">' + esc(b.textContent) + '</button>'; }).join('');
-  $$('button', vs).forEach(function (x) { x.onclick = function () { vb[+x.dataset.vi].click(); }; });
+  [].slice.call(vs.querySelectorAll('button')).forEach(function (x) { x.onclick = function () { vb[+x.dataset.vi].click(); }; });
   if (ag) {
-    var bs = $$('button', ag), sel = document.createElement('label'); sel.className = 'psel';
+    var bs = [].slice.call(ag.querySelectorAll('button')), sel = document.createElement('label'); sel.className = 'psel';
     sel.innerHTML = '<select aria-label="기간">' + bs.map(function (b, i) { return '<option value="' + i + '"' + (b.classList.contains('on') ? ' selected' : '') + '>' + esc(b.textContent) + '</option>'; }).join('') + '</select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-    $('select', sel).onchange = function () { bs[+this.value].click(); };
+    sel.querySelector('select').onchange = function () { bs[+this.value].click(); };
     ag.style.display = 'none'; row.insertBefore(vs, ag);
-    var b0 = $('b', row); if (b0 && b0.parentNode === row) row.insertBefore(sel, b0.nextSibling); else row.insertBefore(sel, vs);
+    var b0 = row.querySelector(':scope > b'); if (b0 && b0.parentNode === row) row.insertBefore(sel, b0.nextSibling); else row.insertBefore(sel, vs);
   } else row.appendChild(vs);
 }
 // HOME: 요약 카드의 기간 단추를 날짜 옆(고정 줄)으로 (2026.10.05)
