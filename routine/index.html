@@ -1120,7 +1120,7 @@ function moodC(k) { for (var i = 0; i < MOODS.length; i++) if (MOODS[i].k === k)
 function moodHtml(k) { return k ? '<span class="mood"><span class="dot" style="background:' + moodC(k) + ';width:9px;height:9px"></span>' + esc(k) + '</span>' : ''; }
 // 사진 없이 메모로 넣은 끼니는 그릇 픽토그램 (2026.10.27)
 var NPDK = window.parent !== window;   // 2026-11-29 코발트룸(늘 다크) 안에서는 그릇 그림도 어두운 따뜻한 회색으로
-var NOPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + (NPDK ? '#32312d' : '#f2f4f6') + '"/><g fill="none" stroke="' + (NPDK ? '#7a7872' : '#b0b8c1') + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 50h48a24 24 0 0 1-48 0z"/><path d="M40 74h20"/><path d="M44 40c0-5 4-5 4-10M54 40c0-5 4-5 4-10"/></g></svg>');
+var NOPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="' + (NPDK ? '#1a1f27' : '#f2f4f6') + '"/><g fill="none" stroke="' + (NPDK ? '#5c6673' : '#b0b8c1') + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 50h48a24 24 0 0 1-48 0z"/><path d="M40 74h20"/><path d="M44 40c0-5 4-5 4-10M54 40c0-5 4-5 4-10"/></g></svg>');
 function purl(p, big) { return p.src || (p.fid ? 'https://drive.google.com/thumbnail?id=' + p.fid + '&sz=w' + (big ? 1600 : 500) : NOPIC); }
 
 /* ───── 화면 ───── */
