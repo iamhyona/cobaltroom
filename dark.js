@@ -61,7 +61,7 @@
     if (el.style && el.style.length) fixStyle(el.style);
     ['fill', 'stroke', 'stop-color', 'bgcolor', 'color'].forEach(function (a) { var v = el.getAttribute && el.getAttribute(a); if (v && /#|rgb|white|black/.test(v)) { var nv = fix(v); if (nv !== v) el.setAttribute(a, nv); } });
     if (el.tagName === 'IFRAME') hookFrame(el);
-    if (el.tagName === 'STYLE' && el.sheet) { if (el.__crt !== el.textContent) { el.__crt = el.textContent; el.sheet.__crd = 0; } fixSheet(el.sheet); }
+    if (el.tagName === 'STYLE' && el.sheet) { if (el.__crt === undefined) el.__crt = el.textContent; else if (el.__crt !== el.textContent) { el.__crt = el.textContent; el.sheet.__crd = 0; } fixSheet(el.sheet); }   // 처음 본 style은 내용 바뀐 것으로 치지 않음 (두 번 변환 방지)
     if (el.tagName === 'LINK' && el.rel === 'stylesheet') { if (el.sheet) fixSheet(el.sheet); el.addEventListener('load', function () { fixSheet(el.sheet); }); }
   }
   function fixTree(root) { fixEl(root); var all = root.querySelectorAll ? root.querySelectorAll('[style],[fill],[stroke],[stop-color],[bgcolor],iframe,style,link[rel=stylesheet]') : []; for (var i = 0; i < all.length; i++) fixEl(all[i]); }
