@@ -5281,7 +5281,7 @@ function rxInfoAll(names) {   // 2026-11-29 실장님: 약 정보가 안 보임 
 var RXB2 = null;
 (function () { var d = document.createElement('div'); d.className = 'bs'; d.id = 'rxib'; d.innerHTML = '<div id="rxiB"></div>'; document.body.appendChild(d); })();
 function openRxInfo(id) {
-  var r = (S.D.rx || []).filter(function (x) { return x.id === id; })[0]; if (!r) return; RXB2 = id;
+  var r = (S.D.rx || []).filter(function (x) { return x.id === id; })[0]; if (!r) return; RXB2 = id; if (rxInfoAll.fail) delete rxInfoAll.fail[r.name];
   var o = rxInfoAll([r.name])[r.name] || {}, li = function (a) { return a && a.length ? '<ul class="rxli">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="mute">-</div>'; };
   var row = function (k, v) { return v ? '<div class="rxr"><small>' + k + '</small><div>' + esc(v) + '</div></div>' : ''; };
   $('#rxiB').innerHTML = '<h3>' + esc(rxShort(r.name)) + '</h3><div class="rxs" style="margin:-6px 0 14px">' + esc([r.hosp, r.dept, bShort(r.d) + (r.end ? ' ~ ' + bShort(r.end) : '') ].filter(Boolean).join(' · ')) + '</div>' +
