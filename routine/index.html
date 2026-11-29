@@ -2445,7 +2445,7 @@ function mmView() {
     '<div class="mmb"><button class="mmic" id="mmMic">' + MIC + '<span>말하기</span></button><button class="mmgo" id="mmGo">정리하기</button></div><p class="mmst" id="mmSt"></p></div>';
   // 2026-11-29 메모 개편: 찾기 + 할 일 · 클라이언트 · 메모 세 단 (PC는 나란히, 모바일은 탭). 기록·저장 방식은 그대로
   if (!MM.tab) { try { MM.tab = localStorage.getItem('cr:mmtab') || 'todo'; } catch (e) { MM.tab = 'todo'; } }
-  h += '<div class="mmtool"><input id="mmQ" type="search" placeholder="할 일 · 메모 · 클라이언트 찾기" autocomplete="off" value="' + esc(MM.q || '') + '"><div class="mmtab">' +
+  h += '<div class="mmtool"><input id="mmQ" type="search" placeholder="찾기" autocomplete="off" value="' + esc(MM.q || '') + '"><div class="mmtab">' +
     [['todo', '할 일'], ['cl', '클라이언트'], ['note', '메모']].map(function (x) { return '<button data-tab="' + x[0] + '"' + (MM.tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') +
     '</div></div><div class="mmcols" data-tab="' + MM.tab + '"><div class="mmcol" data-c="todo">';
   var pd = mmPending();
