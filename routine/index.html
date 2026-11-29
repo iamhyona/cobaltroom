@@ -750,6 +750,8 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
   .emb .mmcols > [data-c="note"] { grid-column:1 / -1; }
 }
 @media (min-width:1100px) { .emb .mmcols { grid-template-columns:repeat(3, minmax(0, 1fr)); } .emb .mmcols > [data-c="note"] { grid-column:auto; } }
+/* 2026-11-29 코발트룸: 병원은 왼쪽 하위메뉴(일정 · 검사기록 · 처방약)로 가니 안쪽 위 탭 숨김 */
+.emb.mdm #nav { display:none !important; }
 </style>
 </head>
 <body>
@@ -978,7 +980,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129e';
+var APP_VER = '20261129f';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -1229,6 +1231,7 @@ function linkUrl() {
 }
 function renderCore() {
   if (!S.D) return;
+  document.documentElement.classList.toggle('mdm', S.mode === 'medical');
   hdDate(); clampDay();
   var nl = NAVL[S.mode] || NAVL._;
   if (S.mode !== 'medical' && (S.view === 'week' || S.view === 'year')) S.view = 'home';
@@ -5393,8 +5396,8 @@ $('#pinIn').onkeydown = function (e) { if (e.key === 'Enter') $('#pinBtn').click
 
 hdDate();
 // hyonanest 왼쪽 메뉴에서 메모·식단·건강 바꾸기 (2026-11-22)
-(function () { var m = (location.search.match(/[?&]m=(\w+)/) || [])[1]; if (m && m !== S.mode && ['memo', 'food', 'medical'].indexOf(m) >= 0) { S.mode = m; S.view = 'home'; ls.set('memo:mode', m); ls.set('memo:view', 'home'); } })();
-window.hnGo = function (m) { if (m !== S.mode) goMode(m, 'home'); else { S.view = S.view || 'home'; render(); } };
+(function () { var mm = location.search.match(/[?&]m=(\w+)(?:%2F|\/)?(\w*)/) || [], m = mm[1], v = mm[2] || 'home'; if (m && ['memo', 'food', 'medical', 'workout', 'body'].indexOf(m) >= 0) { S.mode = m; S.view = v; ls.set('memo:mode', m); ls.set('memo:view', v); } })();
+window.hnGo = function (x) { var q = String(x || '').split('/'), m = q[0], v = q[1] || 'home'; if (m !== S.mode) goMode(m, v); else { S.view = v; render(); } };   // 2026-11-29 코발트룸: 'medical/month'처럼 화면까지 지정 (왼쪽 하위메뉴 = 병원 일정 · 검사기록 · 처방약)
 if (S.pin) {
   var c0 = cached();
   if (c0) { setData(c0); render(); }
