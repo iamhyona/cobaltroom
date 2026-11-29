@@ -792,6 +792,8 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .hubl { margin-bottom:8px; } .hubc.wide .hubl { display:inline-block; width:calc(50% - 8px); vertical-align:top; margin-right:8px; } @media (max-width:760px) { .hubc.wide .hubl { width:100%; margin-right:0; } }
 .hdd { font-size:12px; font-weight:700; background:var(--chip); border-radius:999px; padding:2px 8px; margin-right:6px; }
 html.hubm #nav, html.hubm #fab, html.hubm header { display:none !important; }
+html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @media (max-width:560px) { html.hubm .mini { grid-template-columns:repeat(2, minmax(0,1fr)) !important; } }
+.hubc .brow .n { display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; } .hubc .brow .n b { white-space:nowrap; } .hubc .brow .n small { white-space:normal; }
 </style>
 </head>
 <body>
@@ -1020,7 +1022,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129l';
+var APP_VER = '20261129m';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5224,12 +5226,12 @@ function rxRow(r) {
 }
 function mdRx() {
   // 2026-11-29 실장님: 처방약 = 지금 먹는 약 모음(모양 · 효능 · 부작용 · 유의사항) + 진료과별 가장 최근 처방만. 약을 누르면 수정이 아니라 약 정보
-  var L = (S.D.rx || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), on = L.filter(rxOn);
+  var L = (S.D.rx || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), on = rxUniq(L.filter(rxOn));
   var h = '';
   if (!L.length) { $('#main').innerHTML = '<div class="card empty">처방 기록이 아직 없어요<br><button class="lnk" id="rxAdd">약 추가</button></div>'; $('#rxAdd').onclick = function () { openRx(null); }; return; }
   var depts = {}, order = [];
   L.forEach(function (r) { var k = r.dept || '기타'; if (!depts[k]) { depts[k] = { d: r.d, L: [] }; order.push(k); } if (r.d === depts[k].d) depts[k].L.push(r); });
-  var nOld = L.length - on.length;
+  var nOld = L.filter(function (r) { return !rxOn(r); }).length;
   h += '<div class="mini">' + stat('지금 먹는 약', on.length + '개') + stat('진료과', order.length + '곳') + stat('지난 처방', nOld + '개') + '</div>';
   // 지금 먹는 약 카드
   var I = rxInfoAll(on.map(function (r) { return r.name; }));
@@ -5250,6 +5252,7 @@ function mdRx() {
   $$('[data-rxi]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rxi); }; });
   if ($('#rxOld')) $('#rxOld').onclick = function () { S.rxOld = !S.rxOld; mdRx(); };
 }
+function rxUniq(L) { var seen = {}; return L.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).filter(function (r) { var k = rxShort(r.name).replace(/\s+/g, ''); if (seen[k]) return false; seen[k] = 1; return true; }); }   // 같은 약이 처방마다 겹치면 가장 최근 것 하나만
 function rxShort(n) { return String(n || '약').replace(/^\((급|비|본인부담[^)]*)\)\s*/, '').replace(/^\([^)]*\)\s*/, ''); }
 // 약 정보: 기록 서버(appRxInfo)가 AI로 정리해 저장해 둔 것 — 이 기기에도 저장
 var RXI = (function () { try { return JSON.parse(localStorage.getItem('memo:rxi') || '{}'); } catch (e) { return {}; } })();
@@ -5490,7 +5493,7 @@ function hubBind() { $$('[data-hub]').forEach(function (b) { b.onclick = functio
 function hubLabItem(re) { var its = {}; (S.D.labs || []).forEach(function (l) { if (re.test(l.item)) its[l.item] = (its[l.item] || 0) + 1; }); return Object.keys(its).sort(function (a, b) { return its[b] - its[a]; })[0]; }
 function hubHos() {
   var vs = vList(), y = TODAY.slice(0, 4), up = vs.filter(function (v) { return v.d >= TODAY; }), yv = vs.filter(function (v) { return v.d.slice(0, 4) === y && v.d <= TODAY && !/예약/.test(v.kind || ''); });
-  var on = (S.D.rx || []).filter(rxOn), LB = S.D.labs || [], ld = LB.reduce(function (a, l) { return l.d > a ? l.d : a; }, ''), lastL = LB.filter(function (l) { return l.d === ld; }), bad = lastL.filter(function (l) { return labFlag(l); });
+  var on = rxUniq((S.D.rx || []).filter(rxOn)), LB = S.D.labs || [], ld = LB.reduce(function (a, l) { return l.d > a ? l.d : a; }, ''), lastL = LB.filter(function (l) { return l.d === ld; }), bad = lastL.filter(function (l) { return labFlag(l); });
   var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
   var h = '<div class="mini">' + stat('다음 진료', up.length ? dd(up[0].d) : '-', up.length ? esc(up[0].dept || '') : '') + stat(y + '년 진료', yv.length + '회') + stat('지금 먹는 약', on.length + '개') + stat('최근 검사 이상', bad.length + '개', ld ? bShort(ld) : '') + '</div>';
   h += '<div class="hubg">';
