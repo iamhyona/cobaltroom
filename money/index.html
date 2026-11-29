@@ -376,6 +376,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .fxh { gap:12px; } .fxh span { min-width:0; } .fxh b { white-space:nowrap; flex:none; } .fxh b .won, .bars b .won, .mcd b .won { white-space:nowrap; }
 .fxk { margin:8px 0 6px; height:6px; }
 .fxr ul { padding-left:0; }
+.emb main.one { display:block !important; }
 </style>
 </head>
 <body>
@@ -501,7 +502,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129j';
+var APP_VER = '20261129k';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -625,7 +626,7 @@ function go(v) {
   render();
 }
 function render(quiet) {
-  var v = S.view, main = $('#main');
+  var v = S.view, main = $('#main'); main.className = '';
   if (!quiet) main.innerHTML = '<div class="ld">불러오는 중…</div>';
   if (v === 'year') return renderYear();
   if (v === 'ana') return renderAna();
@@ -965,10 +966,12 @@ $('#pkNext').onclick = function () { pkY++; drawPicker(); };
 
 /* ───── MONTH ───── */
 function renderMonth(d) {
+  $('#main').className = 'one';
   var yt = totals(d.rows), list = '';
   for (var i = 1; i <= 12; i++) {
     var rs = d.rows.filter(function (r) { return r.m === i; }), t = totals(rs);
     var has = rs.length || d.months.indexOf(i) >= 0;
+    if (!has && !t.e && !t.i) continue;   // 2026-11-29 실장님: 기록 없는 달(-0원 +0원)은 안 보이게
     list += '<button class="' + (has ? '' : 'dim') + '" data-m="' + i + '"><span class="k">' + i + '월</span><span class="vv"><span class="exp tapx" data-ty="지출">-' + fmt(t.e) + '원</span><span class="inc tapx" data-ty="수입">+' + fmt(t.i) + '원</span></span><span class="ch"></span></button>';
   }
   $('#main').innerHTML = '<div class="nav2"><button class="lbl plain">' + S.my + '년</button><div class="arw"><button id="myP"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="myN"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>' + errCard(d)
@@ -985,6 +988,7 @@ function renderMonth(d) {
 
 /* ───── YEAR ───── */
 function renderYear() {
+  $('#main').className = 'one';
   var p = getYears();
   p.then(function (l) {
     if (S.view !== 'year') return;
