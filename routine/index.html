@@ -1048,7 +1048,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129x';
+var APP_VER = '20261130a';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5280,7 +5280,28 @@ function mdYear() {
 
 /* ───── MEDICAL 처방: 복용 중인 약을 진료과별로 (2026.10.04) — 'Daily Archive_병원 기록' 시트 '처방' 탭 ───── */
 // 2026-11-29 실장님: 처방약 인포그래픽 — 약 모양 그림(설명의 색·모양·제형으로 그림), 복용 시간 칩, 남은 날 막대
+// 2026-11-30 실장님: 약 색·모양은 식약처 · 약학정보원 성상 기준으로 고정 (AI 설명보다 우선). ok: 1 = 공식 자료 확인, 0 = 같은 성분 제품 기준 추정
+var RX_LOOK = [
+  [/마이렙트캡슐/, { sh: 'cap', c1: '#f5a35b', c2: '#6fd3c1', txt: '귤색 · 민트색 캡슐', ok: 1 }],
+  [/소론도/, { sh: 'round', c1: '#f2f4f6', txt: '흰색 원형 정제', ok: 1 }],
+  [/레코미드/, { sh: 'round', c1: '#f2f4f6', txt: '흰색 원형 서방정', ok: 1 }],
+  [/로벨리토정\s*150\/10/, { sh: 'oval', c1: '#f2f4f6', txt: '흰색 타원형 필름코팅정', ok: 1 }],
+  [/페브릭/, { sh: 'round', c1: '#f4efd9', txt: '흰색~연노랑 원형 필름코팅정', ok: 1 }],
+  [/알레그라/, { sh: 'oval', c1: '#f6c1cc', txt: '연분홍 타원형 필름코팅정', ok: 1 }],
+  [/야즈/, { sh: 'round', c1: '#f7a8b8', txt: '밝은 분홍 원형(위약은 흰색)', ok: 1 }],
+  [/비잔/, { sh: 'round', c1: '#eceef1', txt: '흰색~회백색 원형 정제(B 각인)', ok: 1 }],
+  [/신일폴산/, { sh: 'round', c1: '#f5d76e', txt: '노란색 원형 정제', ok: 0 }],
+  [/루키오정/, { sh: 'sq', c1: '#e3c9a3', txt: '베이지 둥근 사각형 필름코팅정', ok: 0 }],
+  [/디카맥스디정/, { sh: 'oval', c1: '#f3ecd6', txt: '황백색 타원형 정제', ok: 0 }]
+];
+function rxLook(name) { for (var i = 0; i < RX_LOOK.length; i++) if (RX_LOOK[i][0].test(String(name || ''))) return RX_LOOK[i][1]; return null; }
 function pillSvg(name, look) {
+  var F = rxLook(name), st0 = 'stroke="rgba(0,0,0,.25)" stroke-width="1.2"';
+  if (F) { var g0 = F.sh === 'cap' ? '<g transform="rotate(-35 28 28)"><path d="M28 18h10a10 10 0 0 1 0 20H28z" fill="' + F.c2 + '" ' + st0 + '/><path d="M28 18H18a10 10 0 0 0 0 20h10z" fill="' + F.c1 + '" ' + st0 + '/></g>'
+      : F.sh === 'oval' ? '<g transform="rotate(-25 28 28)"><rect x="11" y="19" width="34" height="18" rx="9" fill="' + F.c1 + '" ' + st0 + '/></g>'
+      : F.sh === 'sq' ? '<rect x="15" y="15" width="26" height="26" rx="7" fill="' + F.c1 + '" ' + st0 + '/>'
+      : '<circle cx="28" cy="28" r="15" fill="' + F.c1 + '" ' + st0 + '/>';
+    return '<span class="pill" aria-hidden="true"><svg viewBox="0 0 56 56">' + g0 + '</svg></span>'; }
   var t = String(name || '') + ' ' + String(look || ''), L = String(look || '');
   var CL = [[/흰|백색|하얀/, '#f2f4f6'], [/노랑|노란|황색/, '#f5d76e'], [/주황|오렌지/, '#f5a35b'], [/분홍|핑크|연홍/, '#f4a7b9'], [/빨강|빨간|적색|붉/, '#e5484d'], [/하늘|파랑|파란|청색/, '#7fb2f9'], [/초록|녹색|연두/, '#7ed6a5'], [/갈색|밤색/, '#b88a5a'], [/보라|자주/, '#b39ddb'], [/회색/, '#b0b8c1']];
   var cs = []; CL.forEach(function (c) { var m = L.search(c[0]); if (m > -1) cs.push([m, c[1]]); }); cs.sort(function (a, b) { return a[0] - b[0]; }); cs = cs.map(function (c) { return c[1]; });
@@ -5362,7 +5383,7 @@ function openRxInfo(id) {
   var o = rxInfoAll([r.name])[r.name] || {}, li = function (a) { return a && a.length ? '<ul class="rxli">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="mute">-</div>'; };
   var row = function (k, v) { return v ? '<div class="rxr"><small>' + k + '</small><div>' + esc(v) + '</div></div>' : ''; };
   $('#rxiB').innerHTML = '<div class="rxib-pill">' + pillSvg(r.name, o.look) + '</div><h3>' + esc(rxShort(r.name)) + '</h3>' + rxTimes(r) + '<div style="height:10px"></div><div class="rxs" style="margin:-6px 0 14px">' + esc([r.hosp, r.dept, bShort(r.d) + (r.end ? ' ~ ' + bShort(r.end) : '') ].filter(Boolean).join(' · ')) + '</div>' +
-    row('내 복용법', [r.dose, r.how].filter(Boolean).join(' · ')) + row('성분', o.ing) + row('분류', o.cls) + row('효능', o.use) + row('모양', o.look) +
+    row('내 복용법', [r.dose, r.how].filter(Boolean).join(' · ')) + row('성분', o.ing) + row('분류', o.cls) + row('효능', o.use) + row('모양', rxLook(r.name) ? rxLook(r.name).txt + (rxLook(r.name).ok ? ' · 식약처 성상' : ' · 같은 성분 제품 기준, 약 봉투로 확인') : o.look) +
     (o.side ? '<div class="rxr"><small>흔한 부작용</small>' + li(o.side) + '</div>' : '') + (o.warn ? '<div class="rxr"><small>복용할 때 유의할 점</small>' + li(o.warn) + '</div>' : '') +
     (o.call ? '<div class="rxr rxcall"><small>바로 병원에 연락할 증상</small><div>' + esc(o.call) + '</div></div>' : '') +
     (!o.use ? '<div class="mute" style="margin:8px 0">' + (o.err ? '약 정보를 가져오지 못했어요' : '약 정보를 AI로 정리하고 있어요 · 처음 한 번만 10초쯤 걸려요') + '</div>' : '') +
