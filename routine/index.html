@@ -784,6 +784,14 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .rxr { padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.55; } .rxr small { display:block; font-size:12px; color:var(--mute); margin-bottom:3px; font-weight:600; }
 .rxli { margin:0; padding-left:18px; } .rxcall div { color:#e5484d; font-weight:600; }
 .rxmore { display:block; margin:6px auto 14px; }
+
+/* 2026-11-29 대메뉴 대시보드 */
+.hubg { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0 12px; align-items:start; }
+.hubc.wide { grid-column:1 / -1; } .hubc .ct { display:flex; align-items:center; }
+.hgo { margin-left:auto; border:0; background:var(--chip); color:var(--sub); font:inherit; font-size:13px; font-weight:600; height:32px; padding:0 10px 0 14px; border-radius:16px; display:inline-flex; align-items:center; gap:2px; cursor:pointer; } .hgo .ic { width:14px; height:14px; }
+.hubl { margin-bottom:8px; } .hubc.wide .hubl { display:inline-block; width:calc(50% - 8px); vertical-align:top; margin-right:8px; } @media (max-width:760px) { .hubc.wide .hubl { width:100%; margin-right:0; } }
+.hdd { font-size:12px; font-weight:700; background:var(--chip); border-radius:999px; padding:2px 8px; margin-right:6px; }
+html.hubm #nav, html.hubm #fab, html.hubm header { display:none !important; }
 </style>
 </head>
 <body>
@@ -1012,7 +1020,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129j';
+var APP_VER = '20261129k';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -1268,6 +1276,7 @@ function linkUrl() {
 function renderCore() {
   if (!S.D) return;
   document.documentElement.classList.toggle('mdm', S.mode === 'medical');
+  document.documentElement.classList.toggle('hubm', S.mode === 'hub');
   hdDate(); clampDay();
   var nl = NAVL[S.mode] || NAVL._;
   if (S.mode !== 'medical' && (S.view === 'week' || S.view === 'year')) S.view = 'home';
@@ -5473,7 +5482,44 @@ $('#pinIn').onkeydown = function (e) { if (e.key === 'Enter') $('#pinBtn').click
 hdDate();
 // hyonanest 왼쪽 메뉴에서 메모·식단·건강 바꾸기 (2026-11-22)
 (function () { var mm = location.search.match(/[?&]m=(\w+)(?:%2F|\/)?(\w*)/) || [], m = mm[1], v = mm[2] || 'home'; if (m && ['memo', 'food', 'medical', 'workout', 'body'].indexOf(m) >= 0) { S.mode = m; S.view = v; ls.set('memo:mode', m); ls.set('memo:view', v); } })();
-window.hnGo = function (x) { var q = String(x || '').split('/'), m = q[0], v = q[1] || 'home'; if (m !== S.mode) goMode(m, v); else { S.view = v; render(); } };   // 2026-11-29 코발트룸: 'medical/month'처럼 화면까지 지정 (왼쪽 하위메뉴 = 병원 일정 · 검사기록 · 처방약)
+window.hnGo = function (x) { var q = String(x || '').split('/'), m = q[0], v = q[1] || 'home'; if (m === 'hub') { S.mode = 'hub'; S.view = v; window.scrollTo(0, 0); render(); return; } if (m !== S.mode) goMode(m, v); else { S.view = v; render(); } };
+// 2026-11-29 실장님: 대메뉴(병원 · 건강기록)를 누르면 하위메뉴를 아우르는 대시보드
+function hubGo(k) { try { if (parent && parent !== window && parent.navGo) return parent.navGo(k); } catch (e) {} }
+function hubCard(t, go, gt, body, cls) { return '<div class="card hubc' + (cls ? ' ' + cls : '') + '"><div class="ct">' + t + (go ? '<button class="hgo" data-hub="' + go + '">' + gt + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' + body + '</div>'; }
+function hubBind() { $$('[data-hub]').forEach(function (b) { b.onclick = function () { hubGo(b.dataset.hub); }; }); $$('[data-rxi]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rxi); }; }); }
+function hubLabItem(re) { var its = {}; (S.D.labs || []).forEach(function (l) { if (re.test(l.item)) its[l.item] = (its[l.item] || 0) + 1; }); return Object.keys(its).sort(function (a, b) { return its[b] - its[a]; })[0]; }
+function hubHos() {
+  var vs = vList(), y = TODAY.slice(0, 4), up = vs.filter(function (v) { return v.d >= TODAY; }), yv = vs.filter(function (v) { return v.d.slice(0, 4) === y && v.d <= TODAY && !/예약/.test(v.kind || ''); });
+  var on = (S.D.rx || []).filter(rxOn), LB = S.D.labs || [], ld = LB.reduce(function (a, l) { return l.d > a ? l.d : a; }, ''), lastL = LB.filter(function (l) { return l.d === ld; }), bad = lastL.filter(function (l) { return labFlag(l); });
+  var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
+  var h = '<div class="mini">' + stat('다음 진료', up.length ? dd(up[0].d) : '-', up.length ? esc(up[0].dept || '') : '') + stat(y + '년 진료', yv.length + '회') + stat('지금 먹는 약', on.length + '개') + stat('최근 검사 이상', bad.length + '개', ld ? bShort(ld) : '') + '</div>';
+  h += '<div class="hubg">';
+  h += hubCard('다가오는 진료 · 검사', 'cr-hos-cal', '일정', up.length ? '<ul class="brow">' + up.slice(0, 6).map(function (v) { return '<li><span class="n"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc([String(v.hosp || '').replace('병원', ''), v.kind, v.note].filter(Boolean).join(' · ')) + '</small></span><span class="d"><span class="hdd">' + dd(v.d) + '</span><span class="mute">' + bShort(v.d) + '</span></span></li>'; }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">잡힌 예약이 없어요</div>');
+  var cr = hubLabItem(/^Creatinine$/i), eg = hubLabItem(/eGFR/i);
+  var ch = function (it, c) { if (!it) return ''; var q = labSeries(it).slice(-12); if (!q.length) return ''; var last = q[q.length - 1]; return '<div class="hubl"><div class="bsel"><span>' + esc(labKo(it) || it) + '</span><b>' + esc(last.val) + ' ' + esc(last.unit || '') + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' + bChart(q.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), { n: it, u: last.unit || '', dp: 2, c: c }) + '</div>'; };
+  h += hubCard('주요 검사 추이 · 최근 12회', 'cr-hos-lab', '검사기록', (ch(cr, '#e5484d') + ch(eg, '#3182f6')) || '<div class="empty">검사 기록이 없어요</div>', 'wide');
+  h += hubCard('최근 검사 · 참고치 밖', 'cr-hos-lab', '검사기록', bad.length ? '<div class="mute" style="font-size:12px;margin-bottom:6px">' + bShort(ld) + ' · ' + lastL.length + '개 중 ' + bad.length + '개</div><ul class="brow">' + bad.slice(0, 8).map(function (l) { return '<li><span class="n"><b>' + esc(labKo(l.item) || l.item) + '</b><small>참고치 ' + esc(l.ref || '-') + '</small></span><span class="d ' + (labFlag(l) === 'L' ? 'ml' : 'mh') + '"><b>' + esc(l.val) + '</b></span></li>'; }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">' + (ld ? '모두 참고치 안이에요' : '검사 기록이 없어요') + '</div>');
+  var I = rxInfoAll(on.map(function (r) { return r.name; }));
+  h += hubCard('지금 먹는 약', 'cr-hos-rx', '처방약', on.length ? '<ul class="brow">' + on.slice(0, 8).map(function (r) { var o = I[r.name] || {}; return '<li class="tap" data-rxi="' + r.id + '"><span class="n"><b>' + esc(rxShort(r.name)) + '</b><small>' + esc([r.dept, o.cls || o.use].filter(Boolean).join(' · ').slice(0, 60)) + '</small></span><span class="d"><span class="mute">' + esc(r.how ? r.how.split(' · ')[0] : '') + '</span></span></li>'; }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">지금 먹는 약이 없어요</div>');
+  var dep = {}; yv.forEach(function (v) { var k = v.dept || '기타'; dep[k] = (dep[k] || 0) + 1; });
+  h += hubCard(y + '년 진료과별', 'cr-hos-cal', '일정', Object.keys(dep).length ? hlist(Object.keys(dep).map(function (k) { return { n: k, v: dep[k], t: '<b>' + dep[k] + '회</b>', c: '#5b8def' }; }).sort(function (a, b) { return b.v - a.v; })) : '<div class="empty">올해 진료 기록이 없어요</div>');
+  h += '</div>'; $('#main').innerHTML = h; hubBind();
+}
+function hubHlt() {
+  var BD = (S.D.body || []).filter(function (b) { return b.w; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }), bl = BD[BD.length - 1], bp = BD[BD.length - 2];
+  var wk = [6, 5, 4, 3, 2, 1, 0].map(function (n) { return addD(TODAY, -n); }), kc = function (m) { var x = String(m || '').match(/([\d,]+)\s*kcal/i); return x ? +x[1].replace(/,/g, '') : 0; };
+  var food = wk.map(function (d) { return (S.D.photos || []).filter(function (p) { return p.d === d && isFood(p); }).reduce(function (a, p) { return a + kc(p.memo); }, 0); });
+  var wo = wk.map(function (d) { return Math.round((S.D.workouts || []).filter(function (w) { return w.d === d; }).reduce(function (a, w) { return a + (+w.dur || 0); }, 0)); });
+  var lbl = wk.map(function (d) { return W[P(d).getDay()]; });
+  var dv = function (k, u) { if (!bp || bl[k] == null || bp[k] == null) return ''; var x = Math.round((bl[k] - bp[k]) * 10) / 10; return (x > 0 ? '+' : '') + x + u; };
+  var h = '<div class="mini">' + stat('체중', bl ? bl.w + 'kg' : '-', bl ? dv('w', 'kg') : '') + stat('골격근', bl && bl.smm ? bl.smm + 'kg' : '-', bl ? dv('smm', 'kg') : '') + stat('오늘 식단', food[6] ? food[6].toLocaleString() + 'kcal' : '-') + stat('7일 운동', wo.reduce(function (a, b) { return a + b; }, 0) + '분') + '</div><div class="hubg">';
+  var ser = function (k, c, u, t) { var q = BD.filter(function (b) { return b[k] != null && b[k] !== ''; }).slice(-20); return q.length > 1 ? '<div class="hubl"><div class="bsel"><span>' + t + '</span><b>' + q[q.length - 1][k] + u + '</b><small>최근 ' + q.length + '회</small></div>' + bChart(q.map(function (b) { return { v: +b[k], l: bShort(b.d) }; }), { n: t, u: u, dp: 1, c: c }) + '</div>' : ''; };
+  h += hubCard('인바디 추이', 'cr-body', '인바디', (ser('w', '#3182f6', 'kg', '체중') + ser('smm', '#22c55e', 'kg', '골격근') + ser('pbf', '#f59e0b', '%', '체지방률')) || '<div class="empty">인바디 기록이 없어요</div>', 'wide');
+  h += hubCard('최근 7일 식단 · kcal', 'cr-food', '식단', bars7(food, lbl, 6, function (v) { return v.toLocaleString(); }));
+  h += hubCard('최근 7일 운동 · 분', 'cr-workout', '운동', bars7(wo, lbl, 6));
+  h += '</div>'; $('#main').innerHTML = h; hubBind();
+}
+VIEWS.hub = { hos: hubHos, hlt: hubHlt, home: hubHos };   // 2026-11-29 코발트룸: 'medical/month'처럼 화면까지 지정 (왼쪽 하위메뉴 = 병원 일정 · 검사기록 · 처방약)
 if (S.pin) {
   var c0 = cached();
   if (c0) { setData(c0); render(); }
