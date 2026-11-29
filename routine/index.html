@@ -773,6 +773,17 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
   #ltc > table { grid-column:2; grid-row:4; }
   #ltc > .bmore { grid-column:2; grid-row:5; }
 }
+
+/* 2026-11-29 처방약: 지금 먹는 약 카드 · 진료과별 최근 처방 · 약 정보 시트 */
+.rxg { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:6px; }
+.rxg2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0 12px; align-items:start; }
+.rxc { display:flex; flex-direction:column; gap:6px; text-align:left; border:0; font:inherit; color:inherit; cursor:pointer; margin:0 !important; }
+.rxh { display:flex; align-items:center; gap:8px; } .rxh b { font-size:15px; flex:1; min-width:0; }
+.rxl { font-size:11px; font-weight:700; color:var(--mute); white-space:nowrap; } .rxl.soon { color:#f59e0b; }
+.rxs { font-size:12px; color:var(--mute); } .rxu { font-size:13px; line-height:1.5; } .rxk { font-size:12px; color:var(--sub); line-height:1.45; } .rxk span { font-weight:700; margin-right:6px; color:var(--mute); }
+.rxr { padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.55; } .rxr small { display:block; font-size:12px; color:var(--mute); margin-bottom:3px; font-weight:600; }
+.rxli { margin:0; padding-left:18px; } .rxcall div { color:#e5484d; font-weight:600; }
+.rxmore { display:block; margin:6px auto 14px; }
 </style>
 </head>
 <body>
@@ -1001,7 +1012,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129i';
+var APP_VER = '20261129j';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5203,19 +5214,58 @@ function rxRow(r) {
     '<span class="d"><span class="mute">' + (rxOn(r) ? bShort(r.d) + '~' : bShort(r.d) + '~' + bShort(r.end)) + '</span></span></li>';
 }
 function mdRx() {
-  var L = (S.D.rx || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), on = L.filter(rxOn), off = L.filter(function (r) { return !rxOn(r); });
-  var h = '<div class="hm"><small>건강</small><b>처방 · 복용 중인 약</b></div>';
-  if (!L.length) { $('#main').innerHTML = h + '<div class="card empty">복용 중인 약이 아직 없어요<br><button class="lnk" id="rxAdd">약 추가</button></div>'; $('#rxAdd').onclick = function () { openRx(null); }; return; }
+  // 2026-11-29 실장님: 처방약 = 지금 먹는 약 모음(모양 · 효능 · 부작용 · 유의사항) + 진료과별 가장 최근 처방만. 약을 누르면 수정이 아니라 약 정보
+  var L = (S.D.rx || []).slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }), on = L.filter(rxOn);
+  var h = '';
+  if (!L.length) { $('#main').innerHTML = '<div class="card empty">처방 기록이 아직 없어요<br><button class="lnk" id="rxAdd">약 추가</button></div>'; $('#rxAdd').onclick = function () { openRx(null); }; return; }
   var depts = {}, order = [];
-  on.forEach(function (r) { var k = r.dept || '기타'; if (!depts[k]) { depts[k] = []; order.push(k); } depts[k].push(r); });
-  h += '<div class="mini">' + stat('복용 중', on.length + '개') + stat('진료과', order.length + '곳') + stat('지난 약', off.length + '개') + '</div>';
-  order.forEach(function (k) {
-    var hs = []; depts[k].forEach(function (r) { if (r.hosp && hs.indexOf(r.hosp) < 0) hs.push(r.hosp); });
-    h += '<div class="card"><div class="ct"><span class="wct"><span class="mk2">' + esc(k) + '</span>' + esc(hs.join(', ')) + '</span><small>' + depts[k].length + '개</small></div><ul class="brow">' + depts[k].map(rxRow).join('') + '</ul></div>';
-  });
-  if (off.length) h += '<div class="card"><div class="ct">지난 약<small>복용 끝 · ' + off.length + '개</small></div><ul class="brow rxoff">' + off.map(rxRow).join('') + '</ul></div>';
+  L.forEach(function (r) { var k = r.dept || '기타'; if (!depts[k]) { depts[k] = { d: r.d, L: [] }; order.push(k); } if (r.d === depts[k].d) depts[k].L.push(r); });
+  var nOld = L.length - on.length;
+  h += '<div class="mini">' + stat('지금 먹는 약', on.length + '개') + stat('진료과', order.length + '곳') + stat('지난 처방', nOld + '개') + '</div>';
+  // 지금 먹는 약 카드
+  var I = rxInfoAll(on.map(function (r) { return r.name; }));
+  h += '<div class="sec">지금 먹는 약</div>' + (on.length ? '<div class="rxg">' + on.map(function (r) { var o = I[r.name] || {}, left = r.end ? Math.round((P(r.end) - P(TODAY)) / 864e5) : null;
+    return '<button class="card rxc" data-rxi="' + r.id + '"><div class="rxh"><b>' + esc(rxShort(r.name)) + '</b>' + (left != null ? '<span class="rxl' + (left <= 7 ? ' soon' : '') + '">' + (left <= 0 ? '오늘까지' : left + '일 남음') + '</span>' : '') + '</div>' +
+      '<div class="rxs">' + esc([r.dept, r.dose, r.how].filter(Boolean).join(' · ')) + '</div>' +
+      (o.use ? '<div class="rxu">' + esc(o.use) + '</div>' : '<div class="rxu mute">' + (o.err ? '약 정보를 못 가져왔어요' : '약 정보를 정리하는 중이에요') + '</div>') +
+      (o.look ? '<div class="rxk"><span>모양</span>' + esc(o.look) + '</div>' : '') +
+      (o.warn && o.warn.length ? '<div class="rxk"><span>주의</span>' + esc(o.warn[0]) + '</div>' : '') + '</button>'; }).join('') + '</div>' : '<div class="card empty">지금 먹는 약이 없어요</div>');
+  // 진료과별 가장 최근 처방
+  h += '<div class="sec">진료과별 최근 처방</div><div class="rxg2">';
+  order.forEach(function (k) { var g = depts[k], hs = []; g.L.forEach(function (r) { if (r.hosp && hs.indexOf(r.hosp) < 0) hs.push(r.hosp); });
+    h += '<div class="card"><div class="ct"><span class="wct"><b>' + esc(k) + '</b> ' + esc(hs.join(', ').replace('병원', '')) + '</span><small>' + bShort(g.d) + ' · ' + g.L.length + '개</small></div><ul class="brow">' + g.L.map(rxRow).join('') + '</ul></div>'; });
+  h += '</div>';
+  if (nOld) h += '<button class="lnk rxmore" id="rxOld">' + (S.rxOld ? '지난 처방 접기' : '지난 처방 ' + nOld + '개 모두 보기') + '</button>' + (S.rxOld ? '<div class="card"><ul class="brow rxoff">' + L.filter(function (r) { return !rxOn(r); }).map(rxRow).join('') + '</ul></div>' : '');
   $('#main').innerHTML = h;
-  $$('[data-rx]').forEach(function (b) { b.onclick = function () { openRx(b.dataset.rx); }; });
+  $$('[data-rx]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rx); }; });
+  $$('[data-rxi]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rxi); }; });
+  if ($('#rxOld')) $('#rxOld').onclick = function () { S.rxOld = !S.rxOld; mdRx(); };
+}
+function rxShort(n) { return String(n || '약').replace(/^\((급|비|본인부담[^)]*)\)\s*/, '').replace(/^\([^)]*\)\s*/, ''); }
+// 약 정보: 기록 서버(appRxInfo)가 AI로 정리해 저장해 둔 것 — 이 기기에도 저장
+var RXI = (function () { try { return JSON.parse(localStorage.getItem('memo:rxi') || '{}'); } catch (e) { return {}; } })();
+function rxInfoAll(names) {
+  var need = names.filter(function (n) { return n && !RXI[n]; }).filter(function (n, i, a) { return a.indexOf(n) === i; });
+  if (need.length && !rxInfoAll.busy) { rxInfoAll.busy = 1;
+    call('appRxInfo', S.pin, need.slice(0, 6)).then(function (o) { Object.keys(o || {}).forEach(function (k) { if (o[k] && !o[k].err) RXI[k] = o[k]; }); try { localStorage.setItem('memo:rxi', JSON.stringify(RXI)); } catch (e) {} })
+      .catch(function () {}).then(function () { rxInfoAll.busy = 0; if ($('#main .rxg')) mdRx(); var b = $('#rxib'); if (b && b.classList.contains('open') && RXB2) openRxInfo(RXB2); }); }
+  return RXI;
+}
+var RXB2 = null;
+(function () { var d = document.createElement('div'); d.className = 'bs'; d.id = 'rxib'; d.innerHTML = '<div id="rxiB"></div>'; document.body.appendChild(d); })();
+function openRxInfo(id) {
+  var r = (S.D.rx || []).filter(function (x) { return x.id === id; })[0]; if (!r) return; RXB2 = id;
+  var o = rxInfoAll([r.name])[r.name] || {}, li = function (a) { return a && a.length ? '<ul class="rxli">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="mute">-</div>'; };
+  var row = function (k, v) { return v ? '<div class="rxr"><small>' + k + '</small><div>' + esc(v) + '</div></div>' : ''; };
+  $('#rxiB').innerHTML = '<h3>' + esc(rxShort(r.name)) + '</h3><div class="rxs" style="margin:-6px 0 14px">' + esc([r.hosp, r.dept, bShort(r.d) + (r.end ? ' ~ ' + bShort(r.end) : '') ].filter(Boolean).join(' · ')) + '</div>' +
+    row('내 복용법', [r.dose, r.how].filter(Boolean).join(' · ')) + row('성분', o.ing) + row('분류', o.cls) + row('효능', o.use) + row('모양', o.look) +
+    (o.side ? '<div class="rxr"><small>흔한 부작용</small>' + li(o.side) + '</div>' : '') + (o.warn ? '<div class="rxr"><small>복용할 때 유의할 점</small>' + li(o.warn) + '</div>' : '') +
+    (o.call ? '<div class="rxr rxcall"><small>바로 병원에 연락할 증상</small><div>' + esc(o.call) + '</div></div>' : '') +
+    (!o.use ? '<div class="mute" style="margin:8px 0">' + (o.err ? '약 정보를 가져오지 못했어요' : '약 정보를 AI로 정리하고 있어요 · 처음 한 번만 10초쯤 걸려요') + '</div>' : '') +
+    '<div class="mute" style="font-size:11px;margin-top:12px">AI가 정리한 참고 정보예요. 약 봉투 · 의사 · 약사 설명이 우선이에요.' + (r.memo ? '<br>메모: ' + esc(r.memo) : '') + '</div>' +
+    '<div class="acts" style="margin-top:14px"><button class="del" id="rxiE" style="background:var(--chip);color:var(--sub)">기록 고치기</button></div>';
+  $('#rxiE').onclick = function () { closeBs(); setTimeout(function () { openRx(id); }, 230); };
+  openBs('#rxib');
 }
 // 약 추가 · 수정 (시트 하나 재사용)
 var RXB = null;
