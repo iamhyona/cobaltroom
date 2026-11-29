@@ -729,7 +729,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .mmtab button.on { background:var(--card); color:var(--txt); }
 .mmcols > .mmcol { display:none; }
 .mmcols[data-tab="todo"] > [data-c="todo"], .mmcols[data-tab="cl"] > [data-c="cl"], .mmcols[data-tab="note"] > [data-c="note"], .mmcols.srch > .mmcol { display:block; }
-@media (min-width:1000px) {
+@media (min-width:700px) {
   .emb .mmtab { display:none; }
   .emb .mmcols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; align-items:start; }
   .emb .mmcols > .mmcol { display:block; min-width:0; }
@@ -744,6 +744,12 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .emb header #nav { order:1; flex:1; min-width:0; margin:0; }
 .emb header .hd { order:2; height:auto !important; flex:none; margin:0 0 0 auto; padding:0; }
 .emb header .hd .hr { gap:6px; }
+/* 2026-11-29 실장님: 메모 PC — 왼쪽 입력 · 오른쪽 할 일/클라이언트/메모, 날짜 줄은 아이콘 줄과 합침 */
+@media (min-width:700px) {
+  .emb .mmcols { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .emb .mmcols > [data-c="note"] { grid-column:1 / -1; }
+}
+@media (min-width:1100px) { .emb .mmcols { grid-template-columns:repeat(3, minmax(0, 1fr)); } .emb .mmcols > [data-c="note"] { grid-column:auto; } }
 </style>
 </head>
 <body>
@@ -972,7 +978,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129d';
+var APP_VER = '20261129e';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
