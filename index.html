@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>코발트룸</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="코발트룸">
+<meta name="theme-color" content="#f2f4f6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>html,body{margin:0;background:#f2f4f6}</style>
+</head>
+<body>
+<script>
+/* 코발트룸 (2026-11-29): 공부방 + hyonanest 생활(기록 · 가계부 · 링크)을 하나로.
+   화면 틀은 공부방과 같음 — PLYSH 화면 파일을 불러와 window.STUDY · window.CR 로 공부 메뉴 + 생활 메뉴만 보이게.
+   기록 · 가계부 화면은 이 저장소의 routine/ · money/ (원본은 구글 시트, 서버 주소는 hyonanest 때와 같음).
+   예전 hyonanest 주소(#memo, #b-hyuna 등)로 들어와도 같은 화면으로 */
+(function () {
+  window.STUDY = 1; window.CR = 1;
+  var me = new URL('./', location.href).href; window.CR_BASE = me;
+  var base = new URL('../plysh/', location.href).href;
+  fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
+    h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_BASE=' + JSON.stringify(me) + '<\/script>')
+      .replace('<title>PLYSH</title>', '<title>코발트룸</title>')
+      .replace('name="apple-mobile-web-app-title" content="PLYSH"', 'name="apple-mobile-web-app-title" content="코발트룸"')
+      .replace('href="manifest.webmanifest"', 'href="' + me + 'manifest.webmanifest"')
+      .replace(/href="favicon\.svg\?v=2"/, 'href="' + me + 'icon-192.png"')
+      .replace(/href="icon-192\.png\?v=2"/, 'href="' + me + 'icon-192.png"')
+      .replace(/href="apple-touch-icon\.png\?v=2"/, 'href="' + me + 'apple-touch-icon.png"')
+      .replace(/<h1>PLYSH<\/h1>/g, '<h1>코발트룸</h1>')
+      .replace('id="brand">PLYSH<', 'id="brand">코발트룸<');
+    document.open(); document.write(h); document.close();
+  }).catch(function () { document.body.innerHTML = '<p style="font-family:sans-serif;padding:40px;color:#4e5968">코발트룸을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>'; });
+})();
+</script>
+</body>
+</html>
