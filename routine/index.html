@@ -780,8 +780,10 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 /* 2026-11-29 처방약 인포그래픽 */
 .rxc.rxv { flex-direction:row !important; align-items:flex-start; gap:14px !important; } .rxv .rxm { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
 .pill { flex:none; width:52px; height:52px; border-radius:14px; background:var(--chip); display:grid; place-items:center; } .pill svg { width:44px; height:44px; }
-.rxt { display:flex; gap:4px; } .rxt span { font-size:11px; font-weight:700; color:var(--mute); background:var(--chip); border-radius:999px; padding:3px 8px; opacity:.55; } .rxt span.on { opacity:1; color:var(--txt); background:rgba(49,130,246,.22); }
+.rxt { display:flex; gap:4px; flex-wrap:wrap; } .rxt span { white-space:nowrap; flex:none; font-size:11px; font-weight:700; color:var(--mute); background:var(--chip); border-radius:999px; padding:3px 8px; opacity:.55; } .rxt span.on { opacity:1; color:var(--txt); background:rgba(49,130,246,.22); }
 .rxbar { height:4px; border-radius:2px; background:var(--chip); overflow:hidden; } .rxbar i { display:block; height:100%; background:#3182f6; border-radius:2px; } .rxbar i.soon { background:#f59e0b; }
+.rxv .rxh b { word-break:keep-all; overflow-wrap:anywhere; } .rxv .rxl { white-space:nowrap; flex:none; } .rxv .rxs { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:380px) { .pill { width:44px; height:44px; } .pill svg { width:36px; height:36px; } .rxc.rxv { gap:10px !important; } }
 .rxv .rxu { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .rxib-pill { display:flex; justify-content:center; margin:0 0 14px; } .rxib-pill .pill { width:96px; height:96px; border-radius:24px; } .rxib-pill .pill svg { width:80px; height:80px; }
 /* 2026-11-29 진료 줄: 진료과 + D-day / 날짜 · 시간 / 병원 · 의사 · 위치 */
@@ -1046,7 +1048,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129w';
+var APP_VER = '20261129x';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
