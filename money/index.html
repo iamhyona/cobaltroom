@@ -336,6 +336,29 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 }
 @container dn (min-width:420px) { .dnw { display:grid; grid-template-columns:180px 1fr; gap:20px; align-items:center; } .dnw .donut { margin:0; } }
 .card.dnc { container:dn / inline-size; }
+/* 2026-11-29 지출·수입 두 칸 · 고정지출 · 수입 구성 */
+.mcd .mcb { border:0; background:none; padding:0; text-align:left; font:inherit; color:inherit; display:block; width:100%; }
+.mcd .mcb small { display:block; color:var(--mute); font-size:13px; margin-bottom:6px; }
+.mcd .mcb b { font-size:26px; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; }
+.mcd > small { display:block; font-size:13px; font-weight:600; margin-top:6px; }
+.mcd .mcl { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; color:var(--sub); }
+.fxt { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px; } .fxt b { font-size:24px; font-weight:800; } .fxt small { font-size:13px; font-weight:600; }
+.fxg { margin-top:16px; }
+.fxr + .fxr { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+.fxh { display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+.fxh span { display:flex; align-items:center; gap:8px; } .fxh i { width:10px; height:10px; border-radius:3px; display:inline-block; } .fxh em { font-style:normal; font-size:12px; color:var(--mute); font-weight:600; }
+.fxr ul { list-style:none; margin:8px 0 0; padding:0 0 0 18px; }
+.fxr li { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--sub); padding:3px 0; }
+.fxr li small { color:var(--faint); margin-left:6px; font-size:12px; }
+.bars li small.ind { display:block; font-size:12px; font-weight:600; margin-top:6px; }
+/* 2026-11-29 월별 수입 · 수입·지출 비교 그래프 */
+.mbar.inb i { background:#bfdbfe; } .mbar.inb div.cur i { background:var(--inc); }
+.mbar.cmpb p { margin:0; display:flex; align-items:flex-end; justify-content:center; gap:2px; width:100%; height:100%; }
+.mbar.cmpb p i { width:45%; max-width:9px; border-radius:3px 3px 0 0; min-height:2px; }
+.mbar.cmpb i.in { background:var(--inc); } .mbar.cmpb i.ex { background:var(--exp); }
+.mbar.cmpb div:not(.cur) i { opacity:.45; }
+.lgi { display:inline-block; width:8px; height:8px; border-radius:2px; margin:0 4px 0 8px; vertical-align:0; } .lgi.in { background:var(--inc); } .lgi.ex { background:var(--exp); }
+.nets { margin-top:14px; } .nets li { padding:6px 0; font-size:14px; }
 </style>
 </head>
 <body>
@@ -461,7 +484,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129e';
+var APP_VER = '20261129g';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -658,6 +681,65 @@ function bindTaps() {
 function bindMore() { $$('[data-more]').forEach(function (b) { b.onclick = function () { S.open[b.dataset.more] = !S.open[b.dataset.more]; render(); }; }); }
 function errCard(d) { return d.err ? '<div class="card"><div class="empty">' + esc(d.err) + '</div></div>' : ''; }
 
+
+/* ───── 2026-11-29 실장님: 이번 달 지출·수입 두 칸 + 지난달 대비, 고정지출 세분화, 수입 세분화 ───── */
+function momCard(k, v, pv, cls, sc) {
+  var d = pv == null ? null : v - pv, pc = pv ? Math.round(d / pv * 100) : null;
+  var good = k === '지출' ? d < 0 : d > 0;
+  var cmp = d == null ? '<small class="mute">지난달 기록 없음</small>' : '<small class="' + (d === 0 ? 'mute' : good ? 'inc' : 'exp') + '">지난달 대비 ' + (d > 0 ? '+' : d < 0 ? '-' : '') + fmt(Math.abs(d)) + '원' + (pc != null ? ' (' + (pc > 0 ? '+' : '') + pc + '%)' : '') + '</small>';
+  return '<div class="card mcd"' + scAttr(sc) + '><button class="tap mcb" data-ty="' + k + '"><small>이번 달 ' + k + '</small><b class="' + cls + '">' + won(v) + '</b></button>' + cmp
+    + (pv != null ? '<div class="mcl"><span>지난달</span><b>' + won(pv) + '</b></div>' : '') + '</div>';
+}
+var FX_ORDER = ['보험료', '저축', '공과금', '관리비', '통신비', '구독료'];
+function fixGrp(r) {
+  var t = String(r.text || ''), c = String(r.cat || '');
+  if (c === '디지털구독료' || /netflix|apple|youtube|멤버십|와우|spotify|구독|웨이브|티빙|쿠팡플레이|chatgpt|openai|claude|adobe/i.test(t)) return '구독료';
+  if (c === '세금·공과금' || /가스|전기|수도|국세|지방세|세금|공과금|한전/.test(t)) return '공과금';
+  if (/관리비|월세/.test(t)) return '관리비';
+  if (/SKT|KT\d|SKB|LGU|유플러스|통신|알뜰/i.test(t)) return '통신비';
+  if (/적금|청약|저축|투자|증권|펀드|연금|ISA/i.test(t)) return '저축';
+  if (c === '보험·저축' || /생명|손해|화재|생\d|화\d|교보|한화|ＤＢ손|DB손|ＫＢ손|KB손|흥국|흥화|현대해상|메리츠|라이나|AIA|보험/i.test(t)) return '보험료';
+  return null;
+}
+function fixedCard(mr, me, prev) {
+  var G = {}, tot = 0, pG = {};
+  mr.forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (!g) return; if (!G[g]) G[g] = { v: 0, it: [] }; G[g].v += sv(r); G[g].it.push(r); tot += sv(r); });
+  (prev || []).forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (g) pG[g] = (pG[g] || 0) + sv(r); });
+  var ks = FX_ORDER.filter(function (k) { return G[k] && G[k].v > 0; });
+  if (!ks.length) return '<div class="card"><div class="ct">고정지출</div><div class="empty">이번 달 고정지출이 없어요</div></div>';
+  var GR = ['#4e5968', '#6b7684', '#8b95a1', '#b0b8c1', '#d1d6db', '#e5e8eb'];
+  var ptot = Object.keys(pG).reduce(function (a, k) { return a + pG[k]; }, 0);
+  var h = '<div class="card fxc"><div class="ct">고정지출<small>지출의 ' + (me > 0 ? Math.round(tot / me * 100) : 0) + '%</small></div>'
+    + '<div class="fxt"><b>' + won(tot) + '</b>' + (prev ? '<small class="' + (tot > ptot ? 'exp' : tot < ptot ? 'inc' : 'mute') + '">지난달 대비 ' + (tot > ptot ? '+' : tot < ptot ? '-' : '') + fmt(Math.abs(tot - ptot)) + '원</small>' : '') + '</div>'
+    + '<div class="stk">' + ks.map(function (k, i) { return '<i style="width:' + (G[k].v / tot * 100) + '%;background:' + GR[i] + '"></i>'; }).join('') + '</div>'
+    + '<div class="fxg">' + ks.map(function (k, i) {
+      var it = G[k].it.slice().sort(function (a, b) { return sv(b) - sv(a); });
+      return '<div class="fxr"><div class="fxh"><span><i style="background:' + GR[i] + '"></i>' + k + '<em>' + Math.round(G[k].v / tot * 100) + '%</em></span><b>' + won(G[k].v) + '</b></div>'
+        + '<ul>' + it.map(function (r) { return '<li><span>' + esc((r.text || r.cat || '-').replace(/\s*\(승인취소\)$/, '')) + '<small>' + Number(r.date.slice(8, 10)) + '일' + (r.type === '취소' ? ' · 취소' : '') + '</small></span><span>' + (r.type === '취소' ? '-' : '') + fmt(r.amt) + '</span></li>'; }).join('') + '</ul></div>';
+    }).join('') + '</div></div>';
+  return h;
+}
+function incGrp(r) {
+  var t = String(r.text || ''), c = String(r.cat || '');
+  if (/급여|월급|상여|사운드|SOUND/i.test(t + c)) return '월급';
+  if (/이자|예금결산|결산/.test(t + c)) return '이자';
+  if (/환급|환불/.test(t + c)) return '환급';
+  return c || '기타';
+}
+function incomeCard(mr, mi, prev) {
+  var G = {}, pG = {};
+  mr.forEach(function (r) { if (r.type !== '수입') return; var g = incGrp(r); if (!G[g]) G[g] = { v: 0, n: 0 }; G[g].v += r.amt; G[g].n++; });
+  (prev || []).forEach(function (r) { if (r.type === '수입') { var g = incGrp(r); pG[g] = (pG[g] || 0) + r.amt; } });
+  var ks = Object.keys(G).sort(function (a, b) { return a === '월급' ? -1 : b === '월급' ? 1 : G[b].v - G[a].v; });
+  if (!ks.length) return '<div class="card"><div class="ct">수입 구성</div><div class="empty">이번 달 수입이 없어요</div></div>';
+  var mx = Math.max.apply(null, ks.map(function (k) { return G[k].v; }));
+  return '<div class="card"><div class="ct">수입 구성<small>' + ks.length + '종류</small></div><ul class="leg bars">' + ks.map(function (k) {
+    var d = prev ? G[k].v - (pG[k] || 0) : null;
+    return '<li><div class="row1"><span class="n">' + esc(k) + '<span class="p">' + (mi > 0 ? Math.round(G[k].v / mi * 100) : 0) + '% · ' + G[k].n + '건</span></span><b>' + won(G[k].v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(G[k].v / mx * 100, 1) + '%"></div></div>'
+      + (d != null ? '<small class="ind ' + (d > 0 ? 'inc' : d < 0 ? 'exp' : 'mute') + '">지난달 대비 ' + (d > 0 ? '+' : d < 0 ? '-' : '') + fmt(Math.abs(d)) + '원</small>' : '') + '</li>';
+  }).join('') + '</ul></div>';
+}
+
 /* ───── 대시보드 ───── */
 // 월평균 지출: 그해 지출이 있는 달의 평균 (아직 진행 중인 이번 달은 빼고)
 function monthAvg(rows, y) {
@@ -687,8 +769,12 @@ function renderDash(d) {
   var mt = totals(mr), yt = totals(d.rows), av = monthAvg(d.rows, S.y);
   var prev = S.m > 1 ? d.rows.filter(function (r) { return r.m === S.m - 1; }) : null;
   var msc = { y: S.y, m: S.m, name: S.m + '월', sub: S.y + '년 ' + S.m + '월' }, ysc = { y: S.y, m: 0, name: S.y + '년', sub: S.y + '년' };
+  if (S.m === 1) { var pyk = S.key + (S.y - 1); if (S.cache[pyk]) prev = S.cache[pyk].rows.filter(function (r) { return r.m === 12; }); else getYear(S.y - 1).then(function () { if (S.view === 'dash' && S.m === 1) render(true); }).catch(function () {}); }
+  var pt = prev ? totals(prev) : null;
   var h = '<div class="sec">월간 요약</div>' + navHead(S.y + '년 ' + S.m + '월', 'dm') + errCard(d)
-    + sumCard(mt, '이번 달 합계', msc, S.m > 1 ? momHtml(mt.e, prev) : '<small class="mom" id="mom"></small>')
+    + momCard('지출', mt.e, pt ? pt.e : null, 'exp', msc) + momCard('수입', mt.i, pt ? pt.i : null, 'inc', msc)
+    + fixedCard(mr, mt.e, prev)
+    + incomeCard(mr, mt.i, prev)
     + avgCard(mt.e, av)
     + donutCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), mt.e, 'mc', msc, 'cat')
     + barCard('결제수단별 지출', sumBy(mr, function (r) { return r.pay; }), 'mp', msc, 'pay')
@@ -698,15 +784,22 @@ function renderDash(d) {
   var mb = '<div class="card"><div class="ct">월별 지출<small>' + S.y + '년' + (av ? ' · 월평균 ' + fmt(av.v) + '원' : '') + '</small></div><div class="mbar">' + bym.map(function (v, i) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><i style="height:calc((100% - 20px) * ' + (v / mx).toFixed(4) + ')"></i><span>' + (i + 1) + '</span></div>';
   }).join('') + (av ? '<b class="avgl" style="bottom:calc(20px + (100% - 20px) * ' + (av.v / mx).toFixed(4) + ')"><em>평균</em></b>' : '') + '</div></div>';
-  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb
+  // 2026-11-29 실장님: 월별 수입 그래프 · 월별 수입·지출 비교(남은 돈)
+  var biy = []; for (var j = 1; j <= 12; j++) biy.push(totals(d.rows.filter(function (r) { return r.m === j; })).i);
+  var ix = Math.max.apply(null, biy.concat([1])), ic = biy.filter(function (v) { return v > 0; }), iav = ic.length ? ic.reduce(function (a, v) { return a + v; }, 0) / ic.length : 0;
+  var mbi = '<div class="card"><div class="ct">월별 수입<small>' + S.y + '년' + (iav ? ' · 월평균 ' + fmt(iav) + '원' : '') + '</small></div><div class="mbar inb">' + biy.map(function (v, i) {
+    return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><i style="height:calc((100% - 20px) * ' + (v / ix).toFixed(4) + ')"></i><span>' + (i + 1) + '</span></div>';
+  }).join('') + '</div></div>';
+  var bx = Math.max.apply(null, bym.concat(biy, [1]));
+  var mbc = '<div class="card"><div class="ct">수입 · 지출 비교<small><i class="lgi in"></i>수입 <i class="lgi ex"></i>지출</small></div><div class="mbar cmpb">' + bym.map(function (v, i) {
+    return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><p><i class="in" style="height:calc((100% - 20px) * ' + (biy[i] / bx).toFixed(4) + ')"></i><i class="ex" style="height:calc((100% - 20px) * ' + (v / bx).toFixed(4) + ')"></i></p><span>' + (i + 1) + '</span></div>';
+  }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
+  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb + mbi + mbc
     + donutCard('카테고리별 지출', sumBy(d.rows, function (r) { return r.cat; }), yt.e, 'yc', ysc, 'cat')
     + barCard('결제수단별 지출', sumBy(d.rows, function (r) { return r.pay; }), 'yp', ysc, 'pay')
     + barCard('카드·현금별 지출', sumBy(d.rows, kindOf), 'yk', ysc, 'kind');
   $('#main').innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
-  if (S.m === 1) getYear(S.y - 1).then(function (p) {   // 1월이면 작년 12월과 비교
-    var el = $('#mom'); if (el && S.view === 'dash') el.outerHTML = momHtml(mt.e, p.rows.filter(function (r) { return r.m === 12; }));
-  }).catch(function () {});
 }
 
 /* ───── 캘린더 ───── */
