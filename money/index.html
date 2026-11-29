@@ -346,7 +346,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .fxg { margin-top:16px; }
 .fxr + .fxr { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
 .fxh { display:flex; justify-content:space-between; align-items:center; font-weight:700; }
-.fxh span { display:flex; align-items:center; gap:8px; } .fxh i { width:10px; height:10px; border-radius:3px; display:inline-block; } .fxh em { font-style:normal; font-size:12px; color:var(--mute); font-weight:600; }
+.fxh > span { display:flex; align-items:center; gap:8px; } .fxh i { width:10px; height:10px; border-radius:3px; display:inline-block; } .fxh em { font-style:normal; font-size:12px; color:var(--mute); font-weight:600; }
 .fxr ul { list-style:none; margin:8px 0 0; padding:0 0 0 18px; }
 .fxr li { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--sub); padding:3px 0; }
 .fxr li small { color:var(--faint); margin-left:6px; font-size:12px; }
@@ -368,12 +368,12 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
   .fxc .fxr { padding:14px 0 0; margin-top:14px; border-top:1px solid var(--line); }
   .mcd .mcb b { font-size:22px; }
 }
-.emb header .hd { margin-left:auto; }
+.emb header .hd { margin-left:auto !important; margin-right:0 !important; }
 .fxh b { white-space:nowrap; }
 /* 2026-11-29 실장님: 고정지출 칸 줄맞춤 · 금액 단위 줄바꿈 금지 */
 .fxc .fxg { row-gap:0; }
 .fxc .fxr, .fxc .fxr + .fxr { margin-top:0 !important; padding:16px 0 !important; border-top:1px solid var(--line); }
-.fxh { gap:12px; } .fxh span { min-width:0; } .fxh b { white-space:nowrap; flex:none; } .fxh b .won, .bars b .won, .mcd b .won { white-space:nowrap; }
+.fxh { gap:12px; } .fxh > span { min-width:0; } .fxh b { white-space:nowrap; flex:none; } .fxh b .won, .bars b .won, .mcd b .won { white-space:nowrap; }
 .fxk { margin:8px 0 6px; height:6px; }
 .fxr ul { padding-left:0; }
 .emb main.one { display:block !important; }
@@ -502,7 +502,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129k';
+var APP_VER = '20261129l';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
