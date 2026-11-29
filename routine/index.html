@@ -795,6 +795,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 .vsw { margin-left:auto; }
 .psel { position:relative; display:inline-flex; align-items:center; flex:none; } .psel select { width:auto; appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 14px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .psel svg { position:absolute; right:10px; width:14px; height:14px; pointer-events:none; color:var(--mute); }
 /* 2026-11-29 처방약: 지금 먹는 약 카드 · 진료과별 최근 처방 · 약 정보 시트 */
+.algl li { display:grid !important; grid-template-columns:minmax(0,1fr) 34% auto; gap:12px; align-items:center; } .algl .n b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; } .algb { height:8px; border-radius:4px; background:rgba(0,0,0,.06); overflow:hidden; } .algb i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#f5a35b,#e5484d); } .algl .d { white-space:nowrap; text-align:right; } .algl .d small { margin-left:6px; color:#8b95a1; } .algn { font-size:13px; line-height:1.6; margin-top:10px; color:#4e5968; } .algn small { color:#8b95a1; margin-right:4px; } .algo { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,.06); } .algo span { display:flex; flex-direction:column; gap:2px; white-space:nowrap; } .algo small { font-size:12px; color:#8b95a1; } .algo b { font-size:14px; } .algo em { font-style:normal; font-size:12px; color:#8b95a1; }
 .rxtab { display:flex; gap:20px; margin:22px 4px 14px; border-bottom:1px solid #e5e8eb; } .rxtab button { height:40px; border:0; background:none; font:inherit; font-size:16px; font-weight:700; color:#8b95a1; padding:0; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; white-space:nowrap; } .rxtab button.on { color:#191f28; border-bottom-color:#191f28; } .rxtab small { font-size:13px; font-weight:600; margin-left:3px; opacity:.7; } .rxpd { font-size:12.5px; color:#8b95a1; white-space:nowrap; } .rxp .pill { opacity:.85; }
 .rxg { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:6px; }
 .rxg2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0 12px; align-items:start; }
@@ -1049,7 +1050,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261130c';
+var APP_VER = '20261130d';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -5132,8 +5133,8 @@ function labTable(ls, sel) {
 var LAB_RANK = ["Creatinine", "eGFR", "Anti-dsDNA", "C3", "C4", "PC ratio", "Total Protein (Urine)", "Protein (Urine)", "Occult Blood (Urine)", "RBC (Urine)", "Dysmorphic RBC", "eGFR (MDRD)", "Urea Nitrogen (BUN)", "Albumin", "Hemoglobin", "Hematocrit", "RBC Count", "WBC Count", "Platelet count", "Lymphocytes", "ESR", "CRP", "Immunoglobulin G", "Uric acid", "Potassium", "Sodium", "Chloride", "Calcium", "Phosphorus", "Total Protein", "Total Cholesterol", "LDL-Cholesterol", "HDL-Cholesterol", "Triglyceride", "Glucose", "HbA1c", "AST (GOT)", "ALT (GPT)", "Alkaline Phosphatase", "γ-GTP", "Total Bilirubin", "LDH", "CPK", "25-OH Vitamin D", "Iron", "TIBC", "Ferritin", "Seg. neutrophils", "ANC", "Monocytes", "Eosinophils", "Basophils", "Creatinine (Urine)", "WBC (Urine)", "Leukocyte esterase", "Nitrite (Urine)", "Bacteria (Urine)", "Specific Gravity", "pH (Urine)", "Glucose (Urine)", "Ketone (Urine)", "Bilirubin (Urine)", "Urobilinogen", "Color (Urine)"];
 function labRank(n) { var i = LAB_RANK.indexOf(n); return i < 0 ? 500 + (LABS.indexOf(labInfo(n)) + 1 || 400) : i; }
 function labSort(a, b) { return labRank(a.item || a) - labRank(b.item || b); }
-function labItems() { var m = {}; (S.D.labs || []).forEach(function (l) { if (!isNaN(labNum(l.val))) m[l.item] = (m[l.item] || 0) + 1; }); return Object.keys(m).sort(labSort); }
-function labSeries(item) { return (S.D.labs || []).filter(function (l) { return l.item === item && !isNaN(labNum(l.val)); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
+function labItems() { var m = {}; (S.D.labs || []).forEach(function (l) { if (l.vid !== 'allergy' && !isNaN(labNum(l.val))) m[l.item] = (m[l.item] || 0) + 1; }); return Object.keys(m).sort(labSort); }
+function labSeries(item) { return (S.D.labs || []).filter(function (l) { return l.vid !== 'allergy' && l.item === item && !isNaN(labNum(l.val)); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
 function bindMd() {
   $$('[data-bd]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); goDaily(b.dataset.bd); }; });
   $$('[data-ve]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openVisit(b.dataset.ve); }; });
@@ -5226,6 +5227,7 @@ function mdWeek() {
   var cp2 = catPick('mlc2', its.map(function (n) { var q = labSeries(n); return { n: n, bad: !!labFlag(q[q.length - 1]) }; }), 'all');
   h += '<div class="card"><div class="ct">검사 항목<small>' + its.length + '개 · 누르면 위 그래프로</small></div>' + cp2.chips + '<div id="mitBox">' + labTable(cp2.list.map(function (o) { var q = labSeries(o.n); return q[q.length - 1]; }), it) + '</div></div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
+  h += algCard('');
   h += '<div class="sec">검사일 · 병원 기록</div>';
   Object.keys(ysA).sort().reverse().forEach(function (y) { h += vListCard(y + '년', ysA[y]); });
   $('#main').innerHTML = h; bindMd(); bindCat('mlc2', 'mitBox');
@@ -5618,6 +5620,20 @@ hdDate();
 window.hnGo = function (x) { var q = String(x || '').split('/'), m = q[0], v = q[1] || 'home'; if (m === 'hub') { S.mode = 'hub'; S.view = v; window.scrollTo(0, 0); render(); return; } if (m !== S.mode) goMode(m, v); else { S.view = v; render(); } };
 // 2026-11-29 실장님: 대메뉴(병원 · 건강기록)를 누르면 하위메뉴를 아우르는 대시보드
 function hubGo(k) { try { if (parent && parent !== window && parent.navGo) return parent.navGo(k); } catch (e) {} }
+// 2026-11-30 실장님: 알러지 검사 (병원 기록 시트 혈액검사 탭, 방문 id = allergy). 양성은 Class 막대, 음성은 한 줄로
+function algCard(go) {
+  var A = (S.D.labs || []).filter(function (l) { return l.vid === 'allergy'; }); if (!A.length) return '';
+  var cls = function (l) { var m = String(l.flag || '').match(/Class\s*(\d)/i); return m ? +m[1] : null; };
+  var pos = A.filter(function (l) { return /양성/.test(l.flag || ''); }).sort(function (a, b) { return (cls(b) || 0) - (cls(a) || 0); });
+  var neg = A.filter(function (l) { return /음성/.test(l.flag || '') && !/MPO|PR3/i.test(l.item); });
+  var oth = A.filter(function (l) { return pos.indexOf(l) < 0 && neg.indexOf(l) < 0; });
+  var d0 = A.filter(function (l) { return pos.indexOf(l) >= 0; }).map(function (l) { return l.d; })[0] || A[0].d;
+  var b = '<div class="mute" style="font-size:12.5px;margin-bottom:10px">' + bYmd(String(d0).slice(0, 10)) + ' 채혈 · 결과지 원본은 아직 확인 전</div>';
+  b += '<ul class="brow algl">' + pos.map(function (l) { var c = cls(l) || 0; return '<li><span class="n"><b>' + esc(l.item) + '</b></span><span class="algb"><i style="width:' + (c / 6 * 100).toFixed(0) + '%"></i></span><span class="d"><b>Class ' + c + '</b><small>' + esc(l.val) + '</small></span></li>'; }).join('') + '</ul>';
+  if (neg.length) b += '<div class="algn"><small>음성</small> ' + neg.map(function (l) { return esc(l.item.replace(/\s*\(.*\)/, '')); }).join(' · ') + '</div>';
+  if (oth.length) b += '<div class="algo">' + oth.map(function (l) { return '<span><small>' + esc(l.item.replace(/\s*\(.*\)/, '')) + '</small><b>' + esc(l.val) + ' ' + esc(l.unit || '') + '</b>' + (l.flag ? '<em>' + esc(l.flag) + '</em>' : l.ref ? '<em>참고 ' + esc(l.ref) + '</em>' : '') + '</span>'; }).join('') + '</div>';
+  return hubCard('알러지 검사', go || '', go ? '검사기록' : '', b, 'wide');
+}
 function hubCard(t, go, gt, body, cls) { return '<div class="card hubc' + (cls ? ' ' + cls : '') + '"><div class="ct">' + t + (go ? '<button class="hgo" data-hub="' + go + '">' + gt + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' + body + '</div>'; }
 function hubBind() { $$('[data-hub]').forEach(function (b) { b.onclick = function () { hubGo(b.dataset.hub); }; }); $$('[data-rxi]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rxi); }; }); }
 function hubLabItem(re) { var its = {}; (S.D.labs || []).forEach(function (l) { if (re.test(l.item)) its[l.item] = (its[l.item] || 0) + 1; }); return Object.keys(its).sort(function (a, b) { return its[b] - its[a]; })[0]; }
@@ -5636,7 +5652,7 @@ function visitLi(v, ddTxt) {
 }
 function hubHos() {
   var vs = vList(), y = TODAY.slice(0, 4), up = vs.filter(function (v) { return v.d >= TODAY; }), yv = vs.filter(function (v) { return v.d.slice(0, 4) === y && v.d <= TODAY && !/예약/.test(v.kind || ''); });
-  var on = rxUniq((S.D.rx || []).filter(rxOn)), LB = S.D.labs || [], ld = LB.reduce(function (a, l) { return l.d > a ? l.d : a; }, ''), lastL = LB.filter(function (l) { return l.d === ld; }), bad = lastL.filter(function (l) { return labFlag(l); });
+  var on = rxUniq((S.D.rx || []).filter(rxOn)), LB = (S.D.labs || []).filter(function (l) { return l.vid !== 'allergy'; }), ld = LB.reduce(function (a, l) { return l.d > a ? l.d : a; }, ''), lastL = LB.filter(function (l) { return l.d === ld; }), bad = lastL.filter(function (l) { return labFlag(l); });
   var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
   var h = '<div class="mini">' + stat('다음 진료', up.length ? dd(up[0].d) : '-', up.length ? esc(up[0].dept || '') : '') + stat(y + '년 진료', yv.length + '회') + stat('지금 먹는 약', on.length + '개') + stat('최근 검사 이상', bad.length + '개', ld ? bShort(ld) : '') + '</div>';
   h += '<div class="hubg">';
@@ -5644,6 +5660,7 @@ function hubHos() {
   var cr = hubLabItem(/^Creatinine$/i), eg = hubLabItem(/eGFR/i);
   var ch = function (it, c) { if (!it) return ''; var q = labSeries(it).slice(-12); if (!q.length) return ''; var last = q[q.length - 1]; return '<div class="hubl"><div class="bsel"><span>' + esc(labKo(it) || it) + '</span><b>' + esc(last.val) + ' ' + esc(last.unit || '') + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' + bChart(q.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), { n: it, u: last.unit || '', dp: 2, c: c }) + '</div>'; };
   h += hubCard('주요 검사 추이 · 최근 12회', 'cr-hos-lab', '검사기록', (ch(cr, '#e5484d') + ch(eg, '#3182f6')) || '<div class="empty">검사 기록이 없어요</div>', 'wide');
+  h += algCard('cr-hos-lab');
   h += hubCard('최근 검사 · 참고치 밖', 'cr-hos-lab', '검사기록', bad.length ? '<div class="mute" style="font-size:12px;margin-bottom:6px">' + bShort(ld) + ' · ' + lastL.length + '개 중 ' + bad.length + '개</div><ul class="brow">' + bad.slice(0, 8).map(function (l) { return '<li><span class="n"><b>' + esc(labKo(l.item) || l.item) + '</b><small>참고치 ' + esc(l.ref || '-') + '</small></span><span class="d ' + (labFlag(l) === 'L' ? 'ml' : 'mh') + '"><b>' + esc(l.val) + '</b></span></li>'; }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">' + (ld ? '모두 참고치 안이에요' : '검사 기록이 없어요') + '</div>');
   var I = rxInfoAll(on.map(function (r) { return r.name; }));
   h += hubCard('지금 먹는 약', 'cr-hos-rx', '처방약', on.length ? '<ul class="brow">' + on.slice(0, 8).map(function (r) { var o = I[r.name] || {}; return '<li class="tap" data-rxi="' + r.id + '"><span class="n"><b>' + esc(rxShort(r.name)) + '</b><small>' + esc([r.dept, o.cls || o.use].filter(Boolean).join(' · ').slice(0, 60)) + '</small></span><span class="d"><span class="mute">' + esc(r.how ? r.how.split(' · ')[0] : '') + '</span></span></li>'; }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">지금 먹는 약이 없어요</div>');
