@@ -768,6 +768,12 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 /* 2026-11-29 실장님: 검사기록 카드 안 2단은 좁아서 그래프가 작아짐 → 그래프는 카드 너비 그대로 위에, 기록은 아래. 신장 기능 단계 막대는 맨 위(최근) 줄에만 */
 #ltc tbody tr:not(:first-child) .crn, #ltc tbody tr:not(:first-child) .gfr { display:none; }
 
+/* 2026-11-29 실장님: 검사 막대는 조각 대신 그라데이션 한 줄(낮음 주황 → 정상 초록 → 높음 빨강), 날짜별 기록은 맨 위 줄만 막대 */
+.lbar { height:6px; border-radius:3px; background:linear-gradient(90deg, rgba(255,138,61,.55) 0%, rgba(47,182,124,.55) var(--a,30%), rgba(47,182,124,.55) var(--b,70%), rgba(240,68,82,.6) 100%) !important; }
+.lbar .lbb, .lbar .lbf { display:none !important; }
+.lbar .lbd { width:12px; height:12px; margin:-6px 0 0 -6px; box-shadow:none; }
+.gseg { height:6px !important; border-radius:3px; } .gseg .lbd { opacity:1; }
+#ltc tr.lbr ~ tr.lbr { display:none; }
 /* 2026-11-29 코발트룸: 보기 전환(요약·하루·달력)은 오른쪽 칩, 기간은 날짜 옆 드롭다운 */
 .vsw { margin-left:auto; }
 .psel { position:relative; display:inline-flex; align-items:center; flex:none; } .psel select { appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 14px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .psel svg { position:absolute; right:10px; width:14px; height:14px; pointer-events:none; color:var(--mute); }
@@ -1025,7 +1031,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129q';
+var APP_VER = '20261129r';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -1207,6 +1213,7 @@ function render() { renderCore(); try { hmSeg(); } catch (e) {} try { datePick()
 function embSeg() {
   if (!document.documentElement.classList.contains('emb')) return;
   var nav = $('#nav'); if (!nav) return;
+  if (S.mode === 'medical' || S.mode === 'hub') { nav.style.display = ''; return; }   // 병원 · 대시보드는 코발트룸 탭이 따로 있음
   var vb = $$('button', nav).filter(function (b) { return !b.classList.contains('hide') && b.style.display !== 'none'; });
   var ag = $('#main .aseg:not(.vsw)'), row = ag ? ag.parentNode : $('#main .hm, #main .nav2');
   if (vb.length < 2 || !row) { nav.style.display = ''; return; }
@@ -5043,7 +5050,8 @@ function labRange(ref) {
 var GFR_ST = [[0, 15, 'G5', '신부전', '#e5484d'], [15, 30, 'G4', '고도 감소', '#f2694f'], [30, 45, 'G3b', '중등도~고도 감소', '#ff8a3d'], [45, 60, 'G3a', '경도~중등도 감소', '#ffb547'], [60, 90, 'G2', '경도 감소', '#9fd66b'], [90, 120, 'G1', '정상', '#2fb67c']];
 function gfrBar(v) {
   var st = GFR_ST.filter(function (g) { return v >= g[0] && (v < g[1] || g[1] === 120); })[0] || (v >= 120 ? GFR_ST[5] : GFR_ST[0]), p = Math.max(1, Math.min(99, v / 120 * 100));
-  return '<div class="gfr"><div class="gseg">' + GFR_ST.map(function (g) { return '<i style="flex:' + (g[1] - g[0]) + ';background:' + g[4] + (g === st ? '' : ';opacity:.3') + '"></i>'; }).join('') + '<b class="lbd" style="left:' + p + '%;border-color:' + st[4] + '"></b></div>' +
+  var gr = GFR_ST.map(function (g) { return g[4] + ' ' + ((g[0] + g[1]) / 2 / 120 * 100).toFixed(1) + '%'; }).join(', ');   // 2026-11-29 실장님: 단계 조각 대신 그라데이션
+  return '<div class="gfr"><div class="gseg" style="background:linear-gradient(90deg, ' + gr + ');opacity:.85"><b class="lbd" style="left:' + p + '%;border-color:' + st[4] + '"></b></div>' +
     '<div class="glb">' + GFR_ST.map(function (g) { return '<span style="flex:' + (g[1] - g[0]) + (g === st ? ';color:' + g[4] + ';font-weight:800' : '') + '">' + g[2] + '</span>'; }).join('') + '</div>' +
     '<div class="gtx"><b style="color:' + st[4] + '">' + st[2] + ' · ' + st[3] + '</b> <small>(' + (st[2] === 'G1' ? '90 이상' : st[2] === 'G5' ? '15 미만' : st[0] + '~' + (st[1] - 1)) + ') · 정상 90 이상</small></div></div>';
 }
@@ -5081,7 +5089,7 @@ function labBar0(l) {
   else return '';
   p = Math.max(2, Math.min(98, p));
   var bad = p < a || p > b, fl = bad ? (p < a ? '<i class="lbf" style="left:' + p + '%;width:' + (a - p) + '%"></i>' : '<i class="lbf" style="left:' + b + '%;width:' + (p - b) + '%"></i>') : '';
-  return '<div class="lbar' + (bad ? (p < a ? ' bad lo' : ' bad') : '') + '"><i class="lbb" style="left:' + a + '%;width:' + (b - a) + '%"></i>' + fl + '<b class="lbd" style="left:' + p + '%"></b></div>';
+  return '<div class="lbar' + (bad ? (p < a ? ' bad lo' : ' bad') : '') + '" style="--a:' + a + '%;--b:' + b + '%"><i class="lbb" style="left:' + a + '%;width:' + (b - a) + '%"></i>' + fl + '<b class="lbd" style="left:' + p + '%"></b></div>';
 }
 function labTable(ls, sel) {
   return '<table class="btab mtab"><tr><th>항목</th><th>참고치</th><th>결과</th></tr>' + ls.slice().sort(labSort).map(function (l) {
