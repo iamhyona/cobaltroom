@@ -412,7 +412,7 @@ var $$ = function (s) { return Array.prototype.slice.call(document.querySelector
 var APP_ID = 'money', BOOKS = ['hyuna', 'share', 'pitch'];   // 이 앱에서 여는 가계부
 var LSP = APP_ID === 'buza' ? '' : APP_ID + ':';   // 앱마다 저장 공간 분리 (PIN 등)
 var ls = { get: function (k) { try { return localStorage.getItem(LSP + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(LSP + k, v); } catch (e) {} } };
-var NAMES = { ddung: '뚠냥', hyuna: '땡깡', share: '공용', pitch: '핏치' };
+var NAMES = { ddung: '뚠냥', hyuna: '개인', share: '공용', pitch: '핏치' };
 // 시트 바로가기 (서버가 주소를 주면 그걸 쓰고, 없으면 아래 파일 → 폴더)
 var SHEETS = { hyuna: { 2026: '1G-69lz0jbHCFD160TYduTvpZygivS5waxpktCx9O5Hc' }, ddung: { 2026: '1MIy0TJbDVJIa4Mz3XPFQXG0R33_tKmr7xLSjmeonP3Q' }, share: { 2026: '1vQ0kWRpH6ObUO9ZlOr4NEhywNcYh5ToZQ5FKRsido80' }, pitch: { 2026: '1jlpjfiuRqjMOL3YmT-CUPiXNpELxw1OVc8ydc9XzfDI' } };
 var FOLDERS = { hyuna: '1EvhrYAMyCMbubEmZldQ97K2PMPJNm97_', ddung: '117BzMluYXxrP1sMmfO3XB_j70pPnnOGH', share: '1VqD--linAxOP2pLxcPO5NrM9BSLkA4tH', pitch: '1Q11v41zGbGgM3MTai6OhIpfGNTgtNzZE' };
@@ -461,7 +461,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129d';
+var APP_VER = '20261129e';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -620,22 +620,22 @@ function donutCard(title, list, total, id, sc, field) {
     svg += '<circle r="' + R + '" cx="100" cy="100" fill="none" stroke="' + s.c + '" stroke-width="34" stroke-dasharray="' + Math.max(len - 1.5, 0.1) + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 100 100)"/>';
     off += len;
   });
-  var showAll = S.open[id];
+  var showAll = true;   // 2026-11-29 실장님: 숨기지 말고 모두 보이게
   var rows = (showAll ? list : list.slice(0, 5)).map(function (x, i) {
     var c = i < 7 ? PAL[i % PAL.length] : OTHER;
     return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><span class="dot" style="background:' + c + '"></span><span class="n">' + esc(x.k) + '<span class="p">' + Math.round(x.v / total * 100) + '%</span></span><span class="v">' + won(x.v) + '</span></li>';
   }).join('');
   return '<div class="card dnc"' + scAttr(sc) + '><div class="ct">' + title + '</div><div class="dnw"><div class="donut"><svg width="180" height="180" viewBox="0 0 200 200">' + svg + '</svg>'
     + '<div class="c"><small>' + esc(segs[0].k) + '</small><b>' + Math.round(segs[0].v / total * 100) + '%</b></div></div>'
-    + '<ul class="leg">' + rows + '</ul></div>' + (list.length > 5 ? '<button class="more" data-more="' + id + '">' + (showAll ? '접기' : '전체 보기') + '</button>' : '') + '</div>';
+    + '<ul class="leg">' + rows + '</ul></div>' + '' + '</div>';
 }
 function barCard(title, list, id, sc, field) {
   if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';
-  var mx = list[0].v, showAll = S.open[id];
+  var mx = list[0].v, showAll = true;   // 2026-11-29 실장님: 모두 보이게
   var rows = (showAll ? list : list.slice(0, 5)).map(function (x) {
     return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><div class="row1"><span class="n">' + esc(x.k) + '</span><b>' + won(x.v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.v / mx * 100, 1) + '%"></div></div></li>';
   }).join('');
-  return '<div class="card"' + scAttr(sc) + '><div class="ct">' + title + '</div><ul class="leg bars">' + rows + '</ul>' + (list.length > 5 ? '<button class="more" data-more="' + id + '">' + (showAll ? '접기' : '전체 보기') + '</button>' : '') + '</div>';
+  return '<div class="card"' + scAttr(sc) + '><div class="ct">' + title + '</div><ul class="leg bars">' + rows + '</ul>' + '' + '</div>';
 }
 function scAttr(sc) { return sc ? ' data-sc="' + esc(JSON.stringify(sc)) + '"' : ''; }
 // sc: 눌렀을 때 보여줄 범위 { y: 연도 또는 'all', m: 월(0=전체), name: 제목 앞부분, sub: 기간 설명 }
