@@ -84,6 +84,8 @@
         for (var i = 0; i < doc.styleSheets.length; i++) fixSheet(doc.styleSheets[i]); }); }
     }).observe(doc.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'fill', 'stroke'] });
     var mt = doc.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', '#101318');
+    // 2026-11-29 가계부처럼 새 버전을 받으면 문서를 통째로 다시 쓰는 앱: 문서가 바뀌면 다시 변환
+    var root0 = doc.documentElement, tk = setInterval(function () { try { if (doc.documentElement && doc.documentElement !== root0) { clearInterval(tk); doc.__crDark = 0; run(doc); } } catch (e) { clearInterval(tk); } }, 700);
   }
   function hookFrame(f) {
     if (f.__crh) return; f.__crh = 1;
