@@ -702,6 +702,12 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
   .emb main { padding-left:0; padding-right:0; }
 }
 html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
+/* 2026-11-29 실장님 UI 검토: 휴대폰에서 아이콘 줄 위 빈 띠 줄이고, + 버튼은 코발트룸 아래 메뉴 막대 위로 (52px) */
+@media (max-width:899px) {
+  .emb header { padding-top:0; }
+  .emb .hd { height:40px; }
+  .emb .fab { bottom:calc(88px + env(safe-area-inset-bottom)); width:52px; height:52px; }
+}
 
 /* 2026-11-29 PC 넓은 화면(코발트룸 안, 1000px 이상): 카드 2단 · 머리글·기간·사진 묶음은 한 줄 전체 · 식단 사진 6칸. 모바일은 그대로 */
 @media (min-width:1000px) {
