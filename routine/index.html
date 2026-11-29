@@ -3687,7 +3687,8 @@ function sumCard(P, tiles, seg, note) {
     '<div class="bc4">' + tiles.map(function (o) { return '<div class="bcd"><small>' + o[0] + '</small><b>' + o[1] + '</b>' + (P.a ? '' : '<em>' + (o[2] || '<span class="mute">-</span>') + '</em>') + '</div>'; }).join('') + '</div>' +
     (P.a ? (note ? '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + note + '</div>' : '') : '<div class="legend" style="justify-content:flex-start;margin-top:10px">' + (note ? note + ' · ' : '') + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> ' + P.pn + (P.cut ? ' 같은 기간' : '') + ' 대비</div>') + '</div>';
 }
-var SSEG = [['d', '일'], ['w', '주'], ['m', '월'], ['h', '반년'], ['y', '한해'], ['a', '전체']];   // HOME: 일 빼고 반년 (2026.10.05)
+var SSEG = [['d', '일'], ['w', '주'], ['m', '월'], ['h', '반년'], ['y', '한해'], ['a', '전체']];
+if (document.documentElement.classList.contains('emb')) SSEG = SSEG.slice(1);   // 2026-11-29 실장님: 코발트룸에선 위 '하루' 탭과 겹치는 '일' 단추 뺌   // HOME: 일 빼고 반년 (2026.10.05)
 function sSeg(attr, cur, list) { return '<div class="aseg">' + (list || SSEG).map(function (o) { return '<button ' + attr + '="' + o[0] + '" class="' + (o[0] === cur ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
 function sDays(f, t, has) { var n = 0; for (var d = f; d <= t && d <= TODAY; d = addD(d, 1)) if (has(d)) n++; return n; }
 // 메뉴별 칸 4개
