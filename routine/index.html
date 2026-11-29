@@ -765,13 +765,8 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 
 /* 2026-11-29 실장님: 그래프 기준선은 다크모드에서 눈에 안 띄게(글자색 10%) · 검사기록 카드는 넓으면 왼쪽 그래프 / 오른쪽 기록 */
 .bch line[stroke="currentColor"], svg line[stroke="currentColor"] { color:var(--txt); }
-@media (min-width:1000px) {
-  #ltc { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:32px; align-items:start; }
-  #ltc > .ct, #ltc > .bsel { grid-column:1 / -1; }
-  #ltc > .bch { grid-column:1; grid-row:3 / span 3; position:sticky; top:16px; }
-  #ltc > .sub2 { grid-column:2; grid-row:3; margin-top:0; }
-  #ltc > table { grid-column:2; grid-row:4; }
-  #ltc > .bmore { grid-column:2; grid-row:5; }
+/* 2026-11-29 실장님: 검사기록 카드 안 2단은 좁아서 그래프가 작아짐 → 그래프는 카드 너비 그대로 위에, 기록은 아래. 신장 기능 단계 막대는 맨 위(최근) 줄에만 */
+#ltc tbody tr:not(:first-child) .crn, #ltc tbody tr:not(:first-child) .gfr { display:none; }
 }
 
 /* 2026-11-29 처방약: 지금 먹는 약 카드 · 진료과별 최근 처방 · 약 정보 시트 */
@@ -1028,7 +1023,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129o';
+var APP_VER = '20261129p';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
