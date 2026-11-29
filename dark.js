@@ -69,6 +69,9 @@
     try { doc.documentElement.style.colorScheme = 'dark'; doc.documentElement.classList.add('crdk'); } catch (e) {}
     var all = function () { for (var i = 0; i < doc.styleSheets.length; i++) fixSheet(doc.styleSheets[i]); fixTree(doc.documentElement); };
     all();
+    // 2026-11-29 알림(토스트)이 밝은 상자로 뜨던 것: 어두운 따뜻한 회색 상자 + 밝은 글자로 고정 (이 스타일은 변환하지 않음)
+    try { var ov = doc.createElement('style'); ov.textContent = '.toast,#toast{background:rgba(58,57,53,.97)!important;color:#f4f3f0!important;border:1px solid #4d4c47!important}';
+      ov.__crt = ov.textContent; (doc.head || doc.documentElement).appendChild(ov); if (ov.sheet) ov.sheet.__crd = 1; } catch (e) {}
     var busy = false, q = [];
     new MutationObserver(function (M) {
       M.forEach(function (m) {
