@@ -878,7 +878,7 @@ function renderAna() {
     var cm = {}, cp = {};
     mr.forEach(function (r) { var k = r.cat || '미분류'; cm[k] = (cm[k] || 0) + sv(r); });
     pr.forEach(function (r) { var k = r.cat || '미분류'; cp[k] = (cp[k] || 0) + sv(r); });
-    var ks = Object.keys(cm).concat(Object.keys(cp)).filter(function (k, i, a) { return a.indexOf(k) === i; });
+    var ks = Object.keys(cm).concat(Object.keys(cp)).filter(function (k, i, a) { return a.indexOf(k) === i && k !== '캐시백'; });   // 캐시백 = 승인취소 묶음이라 변화 목록에서 뺌
     var df = ks.map(function (k) { return { k: k, c: cm[k] || 0, d: (cm[k] || 0) - (cp[k] || 0) }; }).filter(function (x) { return x.d !== 0; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); }).slice(0, 8);
     var dm = df.reduce(function (a, x) { return Math.max(a, Math.abs(x.d)); }, 1);
     h += '<div class="card"><div class="ct">카테고리 변화<small>지난달 대비</small></div>' + (pr.length && df.length ? '<ul class="leg dif">' + df.map(function (x) {
@@ -908,9 +908,9 @@ function renderAna() {
       + (wd[wtop] > 0 ? '<div class="note">' + WN[wtop] + '요일 · ' + HB[htop] + '에 가장 많이 썼어요.</div>' : '') + '</div>';
     // 6. 자주 쓴 곳
     var sh = {};
-    mr.forEach(function (r) { var k = (r.text || '').replace(/\s*\(승인취소\)$/, '').trim() || r.cat || '-'; if (!sh[k]) sh[k] = { n: 0, v: 0 }; sh[k].v += sv(r); if (r.type !== '취소') sh[k].n++; });
+    mr.forEach(function (r) { if (FIXED_CATS.indexOf(r.cat) >= 0) return; var k = (r.text || '').replace(/\s*\(승인취소\)$/, '').trim() || r.cat || '-'; if (!sh[k]) sh[k] = { n: 0, v: 0 }; sh[k].v += sv(r); if (r.type !== '취소') sh[k].n++; });
     var tops = Object.keys(sh).map(function (k) { return { k: k, n: sh[k].n, v: sh[k].v }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 7);
-    h += '<div class="card"><div class="ct">많이 쓴 곳<small>금액순</small></div>' + (tops.length ? '<ul class="leg top">' + tops.map(function (x, i) { return '<li><span class="r">' + (i + 1) + '</span><span class="n">' + esc(x.k) + '<small>' + x.n + '번</small></span><span class="v">' + won(x.v) + '</span></li>'; }).join('') + '</ul>' : '<div class="empty">지출 내역이 없어요</div>') + '</div>';
+    h += '<div class="card"><div class="ct">많이 쓴 곳<small>고정 지출 제외</small></div>' + (tops.length ? '<ul class="leg top">' + tops.map(function (x, i) { return '<li><span class="r">' + (i + 1) + '</span><span class="n">' + esc(x.k) + '<small>' + x.n + '번</small></span><span class="v">' + won(x.v) + '</span></li>'; }).join('') + '</ul>' : '<div class="empty">지출 내역이 없어요</div>') + '</div>';
     // 7. 카테고리 비중 (막대)
     h += barCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), 'anc', { y: y, m: m, name: m + '월', sub: y + '년 ' + m + '월' }, 'cat');
     h += '</div>';

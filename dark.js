@@ -15,7 +15,7 @@
   function rgb(h, s, l) { if (!s) { var v = Math.round(l * 255); return [v, v, v]; } var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
     var f = function (t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
     return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)]; }
-  var memo = {}, OUT = { '16,19,24': 1 };
+  var memo = {}, OUT = { '16,19,24': 1 }, KEEP = { '16,19,24': 1, '26,31,39': 1, '42,49,60': 1 };   // KEEP: 코발트룸 자체 어두운 색은 언제나 그대로
   function conv(r, g, b) {
     var k = r + ',' + g + ',' + b; if (memo[k]) return memo[k];
     var x = hsl(r, g, b), h = x[0], s = x[1], l = x[2], o;
@@ -28,7 +28,7 @@
     OUT[o.join(',')] = 1; return (memo[k] = hex);
   }
   var RX = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)|\b(white|black)\b/g;
-  function fix(v) {
+  function fix(v, once) {   // once: 스타일시트 규칙(한 번만 변환) → '이미 바꾼 색' 검사 안 함 (변환 결과와 원래 색이 겹쳐 #f2f4f6 바탕이 안 바뀌던 문제, 2026-11-29)
     if (!v || v.indexOf('url(') >= 0 && !/#|rgb|white|black/.test(v.replace(/url\([^)]*\)/g, ''))) return v;
     return v.replace(RX, function (m, hx, r, g, b, a, kw) {
       var R, G, B, A = 1;
@@ -39,21 +39,21 @@
         var X = hsl(R, G, B), L = X[2];
         if (A <= .25 && X[1] > .3 && X[0] > .5 && X[0] < .7) return 'rgba(242,244,246,' + Math.min(.08, A * .8).toFixed(3) + ')'; // 옅은 파랑 바탕(선택 · 패널)은 어두운 화면에서 남색이 되니 따뜻한 회색 막으로
         if (A < .6 && L < .8) return m;
-        if (OUT[R + ',' + G + ',' + B]) return m; var c = conv(R, G, B);
+        if (KEEP[R + ',' + G + ',' + B] || (!once && OUT[R + ',' + G + ',' + B])) return m; var c = conv(R, G, B);
         return 'rgba(' + parseInt(c.slice(1, 3), 16) + ',' + parseInt(c.slice(3, 5), 16) + ',' + parseInt(c.slice(5, 7), 16) + ',' + A + ')';
       }
-      if (OUT[R + ',' + G + ',' + B]) return m;                                          // 이미 바꾼 색은 다시 안 바꿈
+      if (KEEP[R + ',' + G + ',' + B] || (!once && OUT[R + ',' + G + ',' + B])) return m;                                          // 이미 바꾼 색은 다시 안 바꿈 (요소 style만)
       return conv(R, G, B);
     });
   }
   var COLOR_PROP = /color|background|border|outline|shadow|fill|stroke|^--|caret|decoration|column-rule/;
-  function fixStyle(st) {
+  function fixStyle(st, once) {
     for (var i = 0; i < st.length; i++) {
       var n = st[i]; if (!COLOR_PROP.test(n)) continue;
-      var v = st.getPropertyValue(n), nv = fix(v); if (nv !== v) st.setProperty(n, nv, st.getPropertyPriority(n));
+      var v = st.getPropertyValue(n), nv = fix(v, once); if (nv !== v) st.setProperty(n, nv, st.getPropertyPriority(n));
     }
   }
-  function fixRules(rules) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (r.style) fixStyle(r.style); if (r.cssRules) fixRules(r.cssRules); } }
+  function fixRules(rules) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (r.style) fixStyle(r.style, 1); if (r.cssRules) fixRules(r.cssRules); } }
   function fixSheet(sh) { if (sh.__crd) return; try { var rr = sh.cssRules; sh.__crd = 1; fixRules(rr); } catch (e) {} }
   function fixEl(el) {
     if (el.nodeType !== 1) return;
