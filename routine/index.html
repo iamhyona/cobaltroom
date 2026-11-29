@@ -768,6 +768,9 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 /* 2026-11-29 실장님: 검사기록 카드 안 2단은 좁아서 그래프가 작아짐 → 그래프는 카드 너비 그대로 위에, 기록은 아래. 신장 기능 단계 막대는 맨 위(최근) 줄에만 */
 #ltc tbody tr:not(:first-child) .crn, #ltc tbody tr:not(:first-child) .gfr { display:none; }
 
+/* 2026-11-29 코발트룸: 보기 전환(요약·하루·달력)은 오른쪽 칩, 기간은 날짜 옆 드롭다운 */
+.vsw { margin-left:auto; }
+.psel { position:relative; display:inline-flex; align-items:center; flex:none; } .psel select { appearance:none; -webkit-appearance:none; height:36px; padding:0 30px 0 14px; border:0; border-radius:999px; background:var(--chip); color:var(--txt); font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .psel svg { position:absolute; right:10px; width:14px; height:14px; pointer-events:none; color:var(--mute); }
 /* 2026-11-29 처방약: 지금 먹는 약 카드 · 진료과별 최근 처방 · 약 정보 시트 */
 .rxg { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-bottom:6px; }
 .rxg2 { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:0 12px; align-items:start; }
@@ -789,8 +792,8 @@ html.hubm #nav, html.hubm #fab, html.hubm header { display:none !important; }
 html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @media (max-width:560px) { html.hubm .mini { grid-template-columns:repeat(2, minmax(0,1fr)) !important; } }
 .hubc .brow .n { display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; } .hubc .brow .n b { white-space:nowrap; } .hubc .brow .n small { white-space:normal; }
 
-.brow li.vrow { display:grid !important; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:12px; }
-.vrow .vdt { display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--chip); border-radius:12px; padding:6px 0; } .vrow .vdt b { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; } .vrow .vdt small { font-size:11px; color:var(--mute); }
+.brow li.vrow { display:grid !important; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:12px; }
+.vrow .vdt { font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; } .vrow .vdt small { font-size:12px; font-weight:600; color:var(--mute); margin-left:4px; }   /* 2026-11-29 실장님 날짜 규칙: 26.11.26 + 작고 연한 요일, 상자 없음 */
 .vrow .vm { display:flex; flex-direction:column; gap:3px; min-width:0; } .vrow .vm b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .vrow .vm small { font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vrow .vr { display:flex; flex-direction:column; align-items:flex-end; gap:4px; white-space:nowrap; } .vrow .vdd { font-size:12px; font-weight:800; background:var(--chip); border-radius:999px; padding:3px 9px; } .vrow .vdd.soon { color:#f59e0b; }
 .vrow .vlb { font-size:12px; color:var(--mute); font-weight:600; } .vrow .vlb i { font-style:normal; color:#e5484d; font-weight:800; margin-left:6px; }
@@ -1022,7 +1025,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) { var e = new Error(o.error || '오류가 났어요'); e.srv = true; throw e; } return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기
-var APP_VER = '20261129p';
+var APP_VER = '20261129q';
 // 2026-11-29 실장님: 검사 막대를 얇게, 지금 위치 동그라미는 흰 테두리로 또렷하게 (다크 변환에서 빼서 흰색 유지)
 (function () { var st = document.createElement('style'); st.textContent = '.emb .gseg{height:6px}.emb .gseg i{border-radius:3px}.emb .gseg .lbd{width:18px;height:18px;margin:-9px 0 0 -9px;background:#ffffff !important;border-width:5px !important;box-shadow:0 0 0 2px #1a1f27,0 2px 6px rgba(0,0,0,.5) !important}' +
   '.emb .lbar{height:6px;border-radius:3px}.emb .lbar .lbd{width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #ffffff !important;box-shadow:0 0 0 2px #1a1f27 !important}';
@@ -1199,7 +1202,26 @@ var VIEWS = { habit: { home: hbHome, daily: hbDaily, week: hbWeek, month: hbMont
   workout: { home: wkHome, daily: wkDaily, week: wkWeek, month: wkMonth, year: wkYear },
   medical: { home: mdHome, daily: mdDaily, week: mdWeek, month: mdMonth, year: mdYear },
   memo: { home: mmView, daily: mmView, week: mmView, month: mmView, year: mmView } };
-function render() { renderCore(); try { hmSeg(); } catch (e) {} try { datePick(); } catch (e) {} hhSet(); }
+function render() { renderCore(); try { hmSeg(); } catch (e) {} try { datePick(); } catch (e) {} hhSet(); try { embSeg(); } catch (e) {} }
+// 2026-11-29 실장님: 코발트룸 안에서는 요약 · 하루 · 달력을 주 · 월 · 반년 · 한해 · 전체 자리(오른쪽)로, 기간은 날짜 옆 '기간' 드롭다운으로 — 모든 화면 같은 방식
+function embSeg() {
+  if (!document.documentElement.classList.contains('emb')) return;
+  var nav = $('#nav'); if (!nav) return;
+  var vb = $$('button', nav).filter(function (b) { return !b.classList.contains('hide') && b.style.display !== 'none'; });
+  var ag = $('#main .aseg:not(.vsw)'), row = ag ? ag.parentNode : $('#main .hm, #main .nav2');
+  if (vb.length < 2 || !row) { nav.style.display = ''; return; }
+  nav.style.display = 'none';
+  var vs = document.createElement('div'); vs.className = 'aseg vsw';
+  vs.innerHTML = vb.map(function (b, i) { return '<button type="button" data-vi="' + i + '" class="' + (b.classList.contains('on') ? 'on' : '') + '">' + esc(b.textContent) + '</button>'; }).join('');
+  $$('button', vs).forEach(function (x) { x.onclick = function () { vb[+x.dataset.vi].click(); }; });
+  if (ag) {
+    var bs = $$('button', ag), sel = document.createElement('label'); sel.className = 'psel';
+    sel.innerHTML = '<select aria-label="기간">' + bs.map(function (b, i) { return '<option value="' + i + '"' + (b.classList.contains('on') ? ' selected' : '') + '>' + esc(b.textContent) + '</option>'; }).join('') + '</select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    $('select', sel).onchange = function () { bs[+this.value].click(); };
+    ag.style.display = 'none'; row.insertBefore(vs, ag);
+    var b0 = $('b', row); if (b0 && b0.parentNode === row) row.insertBefore(sel, b0.nextSibling); else row.insertBefore(sel, vs);
+  } else row.appendChild(vs);
+}
 // HOME: 요약 카드의 기간 단추를 날짜 옆(고정 줄)으로 (2026.10.05)
 // HOME 기준 날짜 (좌우 단추로 이동) — 2026.10.05
 // HOME 기간에 '일'이 남아 있으면 주로
@@ -4938,7 +4960,7 @@ function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구
   var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
   var sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약 · /, ''), v.note].filter(Boolean).join(' · ');
   var dn = Math.round((P(d) - P(TODAY)) / 864e5);
-  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt"><b>' + (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)) + '</b><small>' + W[P(d).getDay()] + (d.slice(0, 4) !== TODAY.slice(0, 4) ? ' · ' + d.slice(2, 4) : '') + '</small></span>' +
+  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' +
     '<span class="vm"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vr">' + (fut || rv ? '<span class="vdd' + (dn <= 7 && dn >= 0 ? ' soon' : '') + '">' + (dn === 0 ? '오늘' : dn > 0 ? 'D-' + dn : '지남') + '</span>' : '') + (ls.length ? '<span class="vlb">검사 ' + ls.length + (bad ? '<i>이상 ' + bad + '</i>' : '') + '</span>' : '') + '</span></li>';
 }
