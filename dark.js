@@ -53,8 +53,9 @@
       var v = st.getPropertyValue(n), nv = fix(v, once); if (nv !== v) st.setProperty(n, nv, st.getPropertyPriority(n));
     }
   }
-  function fixRules(rules) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (r.style) fixStyle(r.style, 1); if (r.cssRules) fixRules(r.cssRules); } }
-  function fixSheet(sh) { if (sh.__crd) return; try { var rr = sh.cssRules; sh.__crd = 1; fixRules(rr); } catch (e) {} }
+  function fixRules(rules, once) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (r.style) fixStyle(r.style, once); if (r.cssRules) fixRules(r.cssRules, once); } }
+  // once: 안에 들어간 앱(가계부·기록 등 iframe)의 시트만 — 원래 밝은 앱이라 모든 색을 한 번씩 바꿈. 코발트룸 바깥 화면은 직접 정한 어두운 색이 있어 예전 방식 유지
+  function fixSheet(sh) { if (sh.__crd) return; try { var rr = sh.cssRules, od = sh.ownerNode && sh.ownerNode.ownerDocument; sh.__crd = 1; fixRules(rr, od && od.__crOnce ? 1 : 0); } catch (e) {} }
   function fixEl(el) {
     if (el.nodeType !== 1) return;
     if (el.style && el.style.length) fixStyle(el.style);
@@ -92,6 +93,7 @@
   function runFrame(d) {
     // 날씨 화면(study/weather)은 자기 다크모드(html.dk)가 있어서, 이미 어두우면 다시 바꾸지 않음 (2026-11-29)
     var own = function () { try { return /\/weather\//.test(d.location.pathname) && d.documentElement.classList.contains('dk'); } catch (e) { return false; } };
+    try { d.__crOnce = 1; } catch (e) {}
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { if (!own()) run(d); }); else if (!own()) run(d);
     if (own()) return;
     // 문서가 처음 그려지기 전 흰 화면 번쩍임을 줄이려고 바탕부터 어둡게
