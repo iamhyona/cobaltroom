@@ -370,6 +370,12 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 }
 .emb header .hd { margin-left:auto; }
 .fxh b { white-space:nowrap; }
+/* 2026-11-29 실장님: 고정지출 칸 줄맞춤 · 금액 단위 줄바꿈 금지 */
+.fxc .fxg { row-gap:0; }
+.fxc .fxr, .fxc .fxr + .fxr { margin-top:0 !important; padding:16px 0 !important; border-top:1px solid var(--line); }
+.fxh { gap:12px; } .fxh span { min-width:0; } .fxh b { white-space:nowrap; flex:none; } .fxh b .won, .bars b .won, .mcd b .won { white-space:nowrap; }
+.fxk { margin:8px 0 6px; height:6px; }
+.fxr ul { padding-left:0; }
 </style>
 </head>
 <body>
@@ -495,7 +501,7 @@ function call(fn) {
   return run(tries).then(function (o) { if (!o.ok) throw new Error(o.error || '오류가 났어요'); return o.data; });
 }
 // 새 버전이 올라오면 자동으로 새로 불러오기 (깃허브 페이지는 브라우저에 최대 10분 저장됨)
-var APP_VER = '20261129i';
+var APP_VER = '20261129j';
 function checkUpdate() {
   fetch('index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = t.match(/var APP_VER = '(\w+)'/);
@@ -643,7 +649,14 @@ function bindMonthNav(id) {
 }
 
 /* ───── 차트 조각 ───── */
-function donutCard(title, list, total, id, sc, field) {
+function donutCard(title, list, total, id, sc, field) {   // 2026-11-29 실장님 규칙(이름 앞 색 점 금지 · 기본 단색): 도넛 대신 비율 막대
+  if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';
+  var mx0 = list[0].v;
+  return '<div class="card"' + scAttr(sc) + '><div class="ct">' + title + '<small>' + list.length + '개</small></div><ul class="leg bars">' + list.map(function (x) {
+    return '<li' + (sc ? ' class="tap" data-f="' + field + '" data-v="' + esc(x.k) + '"' : '') + '><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">' + Math.round(x.v / total * 100) + '%</span></span><b>' + won(x.v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.v / mx0 * 100, 1) + '%"></div></div></li>';
+  }).join('') + '</ul></div>';
+}
+function donutCardOld(title, list, total, id, sc, field) {
   if (!list.length) return '<div class="card"><div class="ct">' + title + '</div><div class="empty">지출 내역이 없어요</div></div>';
   var top = list.slice(0, 7), rest = list.slice(7).reduce(function (a, x) { return a + x.v; }, 0);
   var segs = top.map(function (x, i) { return { k: x.k, v: x.v, c: PAL[i % PAL.length] }; });
@@ -715,7 +728,7 @@ function fixGrp(r) {
 // 2026-11-29 실장님: 고정지출 안에서 서비스별로 (넷플릭스 · 유튜브 · 애플 등)
 function svcName(r) {
   var t = String(r.text || r.cat || '-').replace(/\s*\(승인취소\)$/, '').trim(), u = t.toUpperCase().replace(/[Ａ-Ｚ０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
-  var R = [[/NETFLIX/, '넷플릭스'], [/YOUTUBE|유튜브/, '유튜브 프리미엄'], [/APPLE|애플/, '애플 (iCloud·앱스토어)'], [/와우|WOW/, '쿠팡 와우멤버십'], [/SPOTIFY/, '스포티파이'], [/CHATGPT|OPENAI/, 'ChatGPT'], [/CLAUDE|ANTHROPIC/, 'Claude'], [/ADOBE/, '어도비'], [/티빙|TVING/, '티빙'], [/웨이브|WAVVE/, '웨이브'], [/디즈니|DISNEY/, '디즈니+'], [/네이버.*멤버십|NAVER/, '네이버플러스'],
+  var R = [[/NETFLIX/, '넷플릭스'], [/YOUTUBE|유튜브/, '유튜브 프리미엄'], [/APPLE|애플/, '애플 (iCloud·앱스토어)'], [/GOOGLE|구글/, '구글 (유튜브·구글 원)'], [/와우|WOW/, '쿠팡 와우멤버십'], [/SPOTIFY/, '스포티파이'], [/CHATGPT|OPENAI/, 'ChatGPT'], [/CLAUDE|ANTHROPIC/, 'Claude'], [/ADOBE/, '어도비'], [/티빙|TVING/, '티빙'], [/웨이브|WAVVE/, '웨이브'], [/디즈니|DISNEY/, '디즈니+'], [/네이버.*멤버십|NAVER/, '네이버플러스'],
     [/삼성생/, '삼성생명'], [/삼성화/, '삼성화재'], [/교보/, '교보생명'], [/한화생명|한화/, '한화생명'], [/DB손/, 'DB손해보험'], [/KB손/, 'KB손해보험'], [/흥국|흥화/, '흥국화재'], [/현대해상/, '현대해상'], [/메리츠/, '메리츠'], [/라이나/, '라이나생명'],
     [/SKB/, 'SK브로드밴드'], [/SKT/, 'SKT 휴대폰'], [/KT\d|KT$/, 'KT'], [/LGU|유플러스/, 'LG유플러스'], [/관리비/, '아파트관리비'], [/도시가스|가스/, '도시가스'], [/전기|한전/, '전기요금'], [/수도/, '수도요금']];
   for (var i = 0; i < R.length; i++) if (R[i][0].test(u)) {
@@ -738,10 +751,10 @@ function fixedCard(mr, me, prev) {
   var ptot = Object.keys(pG).reduce(function (a, k) { return a + pG[k]; }, 0);
   var h = '<div class="card fxc"><div class="ct">고정지출<small>지출의 ' + (me > 0 ? Math.round(tot / me * 100) : 0) + '%</small></div>'
     + '<div class="fxt"><b>' + won(tot) + '</b>' + (prev ? '<small class="' + (tot > ptot ? 'exp' : tot < ptot ? 'inc' : 'mute') + '">지난달 대비 ' + (tot > ptot ? '+' : tot < ptot ? '-' : '') + fmt(Math.abs(tot - ptot)) + '원</small>' : '') + '</div>'
-    + '<div class="stk">' + ks.map(function (k, i) { return '<i style="width:' + (G[k].v / tot * 100) + '%;background:' + GR[i] + '"></i>'; }).join('') + '</div>'
+
     + '<div class="fxg">' + ks.map(function (k, i) {
       var it = G[k].it.slice().sort(function (a, b) { return sv(b) - sv(a); });
-      return '<div class="fxr"><div class="fxh"><span><i style="background:' + GR[i] + '"></i>' + k + '<em>' + Math.round(G[k].v / tot * 100) + '%</em></span><b>' + won(G[k].v) + '</b></div>'
+      return '<div class="fxr"><div class="fxh"><span>' + k + '<em>' + Math.round(G[k].v / tot * 100) + '%</em></span><b>' + won(G[k].v) + '</b></div><div class="trk fxk"><div class="fil" style="width:' + Math.max(G[k].v / tot * 100, 1) + '%"></div></div>'
         + '<ul>' + svcGroup(it).map(function (x) { return '<li><span>' + esc(x.k) + (x.n > 1 ? '<small>' + x.n + '건</small>' : '') + '</span><span>' + fmt(x.v) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></div>';
   return h;
