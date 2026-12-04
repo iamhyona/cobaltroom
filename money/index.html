@@ -411,6 +411,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .dnw2 .leg { flex:1; min-width:0; margin:0; }
 @media (max-width:520px) { .dnw2 { flex-direction:column; align-items:stretch; } .dnw2 .donut { margin:0 auto 8px; } }
 @media (min-width:700px) { .emb .fab { position:fixed; top:auto; right:28px; bottom:28px; width:auto; height:48px; padding:0 22px; border-radius:24px; display:flex; align-items:center; gap:6px; z-index:40; } .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; } .emb .fab::after { display:none; } }
+.ct .cnav{float:right;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.ct .cnav button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(127,127,127,.14);color:inherit;font-size:18px;line-height:1;cursor:pointer}.ct .cnav b{min-width:34px;text-align:center}
 </style>
 </head>
 <body>
@@ -844,15 +845,16 @@ function incomeCard(mr, mi, prev) {
 
 
 // 2026-11-29 실장님: 연간 구독료 — 서비스별 올해 낸 돈 · 월 평균 · 1년 예상
-function subYearCard(rows) {
+function subYearCard(rows) {   // 2026-12-05 실장님: '1년 예상'이 10월 한 번 몰린 결제(숏폼 드라마 주간 구독) 때문에 부풀던 것 → 최근 30일 기준
   var sr = rows.filter(function (r) { return isExp(r) && fixGrp(r) === '구독료'; });
   if (!sr.length) return '';
-  var o = {}; sr.forEach(function (r) { var k = svcName(r); if (!o[k]) o[k] = { k: k, v: 0, ms: {} }; o[k].v += sv(r); o[k].ms[r.m] = 1; });
-  var L = Object.keys(o).map(function (k) { var x = o[k], nm = Object.keys(x.ms).length; x.avg = nm ? x.v / nm : 0; x.yr = x.avg * 12; x.nm = nm; return x; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.yr - a.yr; });
-  var tv = L.reduce(function (a, x) { return a + x.v; }, 0), ty = L.reduce(function (a, x) { return a + x.yr; }, 0), mx = Math.max.apply(null, L.map(function (x) { return x.yr; }).concat([1]));
-  return '<div class="card"><div class="ct">연간 구독료<small>' + S.y + '년</small></div><div class="big"><div><small>올해 낸 돈</small><b>' + won(tv) + '</b></div><div><small>1년 예상</small><b>' + won(ty) + '</b></div></div>'
-    + '<ul class="leg bars" style="margin-top:16px">' + L.map(function (x) { return '<li><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">월 ' + fmt(x.avg) + '원 · ' + x.nm + '개월</span></span><b>' + won(x.yr) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.yr / mx * 100, 1) + '%"></div></div></li>'; }).join('') + '</ul>'
-    + '<div class="note">1년 예상 = 낸 달의 평균 × 12</div></div>';
+  var cut = (function () { var d = new Date(); d.setDate(d.getDate() - 30); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); })();
+  var o = {}; sr.forEach(function (r) { var k = svcName(r); if (!o[k]) o[k] = { k: k, v: 0, r30: 0, last: '' }; o[k].v += sv(r); if (String(r.date) >= cut) o[k].r30 += sv(r); if (r.type !== '취소' && String(r.date) > o[k].last) o[k].last = String(r.date); });
+  var L = Object.keys(o).map(function (k) { var x = o[k]; x.yr = Math.max(0, x.r30) * 12; return x; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.yr - a.yr || b.v - a.v; });
+  var tv = L.reduce(function (a, x) { return a + x.v; }, 0), ty = L.reduce(function (a, x) { return a + x.yr; }, 0), mx = Math.max.apply(null, L.map(function (x) { return Math.max(x.yr, x.v); }).concat([1]));
+  return '<div class="card"' + scAttr({ y: S.y, m: 0, name: S.y + '년', sub: S.y + '년 구독료' }) + '><div class="ct">연간 구독료<small>' + S.y + '년</small></div><div class="big"><div><small>올해 낸 돈</small><b>' + won(tv) + '</b></div><div><small>1년 예상</small><b>' + won(ty) + '</b></div></div>'
+    + '<ul class="leg bars" style="margin-top:16px">' + L.map(function (x) { return '<li class="tap" data-f="svc" data-v="' + esc(x.k) + '"><div class="row1"><span class="n">' + esc(x.k) + '<span class="p">' + (x.r30 > 0 ? '최근 30일 ' + fmt(x.r30) + '원' : '최근 30일 결제 없음 · 마지막 ' + (+x.last.slice(5, 7)) + '/' + (+x.last.slice(8, 10))) + ' · 올해 ' + fmt(x.v) + '원</span></span><b>' + (x.yr ? won(x.yr) : '<span class="p">끝남</span>') + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(x.yr / mx * 100, 1) + '%"></div></div></li>'; }).join('') + '</ul>'
+    + '<div class="note">1년 예상 = 최근 30일 낸 돈 × 12 · 30일 동안 결제 없으면 끝난 구독으로 봐요 · 누르면 결제 내역</div></div>';
 }
 /* ───── 대시보드 ───── */
 // 월평균 지출: 그해 지출이 있는 달의 평균 (아직 진행 중인 이번 달은 빼고)
@@ -891,7 +893,7 @@ function renderDash(d) {
     + incomeCard(mr, mt.i, prev)
     + avgCard(mt.e, av)
     + donutCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), mt.e, 'mc', msc, 'cat')
-    + barCard('카드·현금별 지출', sumBy(mr, kindOf), 'mk', msc, 'kind');
+    + barCard('카드별 지출<span class="cnav"><button type="button" data-cm="-1" aria-label="이전 달">‹</button><b>' + S.m + '월</b><button type="button" data-cm="1" aria-label="다음 달">›</button></span>', sumBy(mr, kindOf), 'mk', msc, 'kind');   // 2026-12-05 실장님: 카드별 통계는 카드 안에서 달 넘김
   var bym = []; for (var i = 1; i <= 12; i++) bym.push(totals(d.rows.filter(function (r) { return r.m === i; })).e);
   var mx = Math.max.apply(null, bym.concat([1]));
   var mb = '<div class="card"><div class="ct">월별 지출<small>' + S.y + '년' + (av ? ' · 월평균 ' + fmt(av.v) + '원' : '') + '</small></div><div class="mbar">' + bym.map(function (v, i) {
@@ -907,10 +909,11 @@ function renderDash(d) {
   var mbc = '<div class="card"><div class="ct">수입 · 지출 비교<small><i class="lgi in"></i>수입 <i class="lgi ex"></i>지출</small></div><div class="mbar cmpb">' + bym.map(function (v, i) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><p><i class="in" style="height:calc((100% - 20px) * ' + (biy[i] / bx).toFixed(4) + ')"></i><i class="ex" style="height:calc((100% - 20px) * ' + (v / bx).toFixed(4) + ')"></i></p><span>' + (i + 1) + '</span></div>';
   }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
-  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb + mbi + mbc + subYearCard(d.rows)
+  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mbc + subYearCard(d.rows)   // 2026-12-05 실장님: 월별 지출·월별 수입 그래프는 '수입·지출 비교'와 겹쳐서 뺌
 ;   // 2026-11-29 실장님: 위 달 요약과 겹치던 연간 카테고리·결제수단·카드 표는 뺌 (연별 · 분석 탭에 있음)
   $('#main').innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
+  $$('[data-cm]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var y0 = window.scrollY; shiftMonth(+b.dataset.cm); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }; });
 }
 
 /* ───── 캘린더 ───── */
@@ -1149,7 +1152,7 @@ function lsMatch(o, r) {
   if (o.m && r.m !== o.m) return false;
   if (o.type === '수입' && r.type !== '수입') return false;
   if (o.type === '지출' && !isExp(r)) return false;
-  if (o.field && (o.field === 'kind' ? kindOf(r) : (r[o.field] || '미분류')) !== o.val) return false;
+  if (o.field && (o.field === 'kind' ? kindOf(r) : o.field === 'svc' ? svcName(r) : (r[o.field] || '미분류')) !== o.val) return false;
   return true;
 }
 function renderList() {
