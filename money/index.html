@@ -265,6 +265,7 @@ html.lock { overflow:hidden; }
 .emb .hd, .emb .mode, .emb nav, .emb main, .emb header .mtabs { max-width:none; }
 .emb header { padding-left:0; padding-right:0; }
 .emb main { padding-left:0; padding-right:0; }
+.ct .cnav{float:right;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.ct .cnav button{width:32px;height:32px;border-radius:50%;background:rgba(127,127,127,.12);font-size:18px;line-height:1}.ct .cnav b{min-width:34px;text-align:center}
 </style>
 </head>
 <body>
@@ -619,19 +620,17 @@ function renderDash(d) {
     + sumCard(mt, '이번 달 합계', msc, S.m > 1 ? momHtml(mt.e, prev) : '<small class="mom" id="mom"></small>')
     + avgCard(mt.e, av)
     + donutCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), mt.e, 'mc', msc, 'cat')
-    + barCard('결제수단별 지출', sumBy(mr, function (r) { return r.pay; }), 'mp', msc, 'pay')
-    + barCard('카드·현금별 지출', sumBy(mr, kindOf), 'mk', msc, 'kind');
+    + barCard('카드별 지출<span class="cnav"><button type="button" data-cm="-1" aria-label="이전 달">‹</button><b>' + S.m + '월</b><button type="button" data-cm="1" aria-label="다음 달">›</button></span>', sumBy(mr, kindOf), 'mk', msc, 'kind');   // 2026-12-05 실장님: 결제수단별(카드·현금별과 같은 내용) 뺌, 카드별은 카드 안에서 달 넘김
   var bym = []; for (var i = 1; i <= 12; i++) bym.push(totals(d.rows.filter(function (r) { return r.m === i; })).e);
   var mx = Math.max.apply(null, bym.concat([1]));
   var mb = '<div class="card"><div class="ct">월별 지출<small>' + S.y + '년' + (av ? ' · 월평균 ' + fmt(av.v) + '원' : '') + '</small></div><div class="mbar">' + bym.map(function (v, i) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><i style="height:calc((100% - 20px) * ' + (v / mx).toFixed(4) + ')"></i><span>' + (i + 1) + '</span></div>';
   }).join('') + (av ? '<b class="avgl" style="bottom:calc(20px + (100% - 20px) * ' + (av.v / mx).toFixed(4) + ')"><em>평균</em></b>' : '') + '</div></div>';
   h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mb
-    + donutCard('카테고리별 지출', sumBy(d.rows, function (r) { return r.cat; }), yt.e, 'yc', ysc, 'cat')
-    + barCard('결제수단별 지출', sumBy(d.rows, function (r) { return r.pay; }), 'yp', ysc, 'pay')
-    + barCard('카드·현금별 지출', sumBy(d.rows, kindOf), 'yk', ysc, 'kind');
+   ;   // 2026-12-05 실장님: 연간 요약에서 위 월간과 같은 카테고리·카드 표 반복 뺌 (연별 탭에 있음)
   $('#main').innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
+  $$('[data-cm]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var y0 = window.scrollY; shiftMonth(+b.dataset.cm); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }; });
   if (S.m === 1) getYear(S.y - 1).then(function (p) {   // 1월이면 작년 12월과 비교
     var el = $('#mom'); if (el && S.view === 'dash') el.outerHTML = momHtml(mt.e, p.rows.filter(function (r) { return r.m === 12; }));
   }).catch(function () {});
