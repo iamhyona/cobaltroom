@@ -1283,6 +1283,7 @@ function load() {
   return call('appAll', S.pin).then(function (d) {
     var up = S.D ? S.D.photos.filter(function (p) { return !p.fid && p.src; }) : [];
     d.photos = d.photos.concat(up);
+    if (S.haAuto && S.ha === S.haAuto) { S.ha = ''; S.haAuto = ''; S.bhaAuto = 0; }   // 2026-12-05 실장님: 예전 저장값만 보고 '마지막 측정 기간'(11/29)으로 정한 것 → 새 기록 받으면 다시 판단
     setData(d); S.loadedAt = Date.now(); saveCache(); render(); loadLinks(); obFlush();
   }).catch(function (e) {
     var m = errMsg(e);
@@ -4021,7 +4022,7 @@ function bdHome() {
   var h = '<div class="hm"><small>인바디</small><b>' + mdw(TODAY) + '</b></div>', L = bList();
   if (!L.length) { $('#main').innerHTML = h + '<div class="card empty">오른쪽 아래 + 버튼으로 인바디 결과 사진을 올리면<br>수치를 읽어서 기록해요</div>'; return; }
   // 2026-12-05 실장님: 이번 주에 잰 게 없으면 '-'만 보이던 것 → 처음 열 때는 마지막으로 잰 날이 든 기간을 보여줌
-  if (!S.ha && !S.bhaAuto) { S.bhaAuto = 1; var BP0 = sPer(S.bsp || 'w'), lastD = L.reduce(function (a, r) { return r.d > a ? r.d : a; }, ''); if (lastD && !L.some(function (r) { return r.d >= BP0.f && r.d <= BP0.t; })) S.ha = lastD; }
+  if (!S.ha && !S.bhaAuto) { S.bhaAuto = 1; var BP0 = sPer(S.bsp || 'w'), lastD = L.reduce(function (a, r) { return r.d > a ? r.d : a; }, ''); if (lastD && !L.some(function (r) { return r.d >= BP0.f && r.d <= BP0.t; })) S.ha = S.haAuto = lastD; }
   // 0) 요약: 이번 주 · 이번 달 · 올해 (지난 기간과 비교)
   var BP = sPer(S.bsp || 'w'), spi = BP.a ? 3 : 0, p = [BP.lb, BP.f, BP.t, BP.pf, BP.pt, BP.pn];   // 기간 = HOME 위 단추 + 좌우 이동 (2026.10.05)
   var avgOf = function (k2, f2, t2) { var ss = bSeries(k2, f2, t2); return ss.length ? ss.reduce(function (p, r) { return p + r[k2]; }, 0) / ss.length : null; };
