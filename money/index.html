@@ -426,7 +426,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mbg i { display:block; width:70%; max-width:26px; border-radius:5px 5px 2px 2px; background:var(--exp, #e5484d); opacity:.75; } .mbg .cur i { opacity:1; }
 .mbg em { font-style:normal; font-size:10px; color:var(--sub); white-space:nowrap; } .mbg small { font-size:10.5px; color:var(--mute); }
 .bs, .bs .bsc, #dtB { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; } .mbg em { white-space:nowrap; font-size:10px; letter-spacing:-.3px; }
-.emb nav#nav { display:none !important; } .emb .bks { display:none !important; } #main > section + section { margin-top:28px; } .mxs.one, .mxs { display:block; }</style>
+.emb nav#nav { display:none !important; } .emb .bks { display:none !important; } #main > section + section { margin-top:28px; } .mxs.one, .mxs { display:block; }.smh{padding:22px 20px 20px}.smh>small{display:block;font-size:14px;color:var(--mute);font-weight:600}.smh>b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 16px}.smh .won{font-size:18px;margin-left:2px}.smbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%;border-radius:5px;background:var(--exp)}.smbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:6px 0 16px}.sm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm2 div,.sm3 div{min-width:0}.sm2 small,.sm3 small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}.sm2 b{font-size:20px;font-weight:800}.sm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;text-align:center}.sm3 b{font-size:18px;font-weight:800}.smt{list-style:none;margin:0;padding:0}.smt li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px 10px;padding:10px 0}.smt .r{font-weight:800;color:var(--mute)}.smt .n{font-weight:700}.smt .v{font-weight:800}.smt .tb{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.smt .tb i{display:block;height:100%;background:var(--exp);border-radius:3px;opacity:.8}</style>
 </head>
 <body>
 
@@ -703,9 +703,9 @@ function MXT(k) { return S.view === 'all' ? '#mx_' + k : '#main'; }
 function renderAll() {
   var m = $('#main'); m.className = '';
   // 2026-12-06 실장님: 개인·공용·핏치 가계부마다 하위메뉴 요약 · 달력 · 분석 · 연간(월별+연별) — S.sub가 고름
-  var SEC = { sum: ['dash'], cal: ['cal'], ana: ['ana'], yr: ['month', 'year'] }[S.sub || 'sum'] || ['dash'], key = SEC.join(',');
+  var SEC = { sum: ['sum'], mon: ['dash'], cal: ['cal'], ana: ['ana'], yr: ['month', 'year'] }[S.sub || 'sum'] || ['sum'], key = SEC.join(',');
   if (m.dataset.sec !== key || !$('#mx_' + SEC[0])) { m.dataset.sec = key; m.innerHTML = SEC.map(function (k) { return '<section class="mxs" id="mx_' + k + '"><div class="ld">불러오는 중…</div></section>'; }).join(''); }
-  if (SEC.indexOf('dash') >= 0 || SEC.indexOf('cal') >= 0) getYear(S.y).then(function (d) { if (S.view !== 'all') return; if (SEC.indexOf('dash') >= 0) renderDash(d); if (SEC.indexOf('cal') >= 0) renderCal(d); }).catch(function () {});
+  if (SEC.indexOf('dash') >= 0 || SEC.indexOf('cal') >= 0 || SEC.indexOf('sum') >= 0) getYear(S.y).then(function (d) { if (S.view !== 'all') return; if (SEC.indexOf('sum') >= 0) renderSum(d); if (SEC.indexOf('dash') >= 0) renderDash(d); if (SEC.indexOf('cal') >= 0) renderCal(d); }).catch(function () {});
   if (SEC.indexOf('month') >= 0) getYear(S.my).then(function (d) { if (S.view !== 'all') return; renderMonth(d); }).catch(function () {});
   if (SEC.indexOf('ana') >= 0) renderAna(); if (SEC.indexOf('year') >= 0) renderYear();
 }
@@ -929,6 +929,26 @@ function avgCard(cur, avg) {
   return '<div class="card"><div class="ct">월평균과 비교<small>' + avg.n + '개월 평균</small></div><ul class="leg bars">' + row('이번 달', cur, 'cur') + row('월평균', avg.v, 'avg') + '</ul>'
     + '<div class="cmp ' + (diff > 0 ? 'exp' : diff < 0 ? 'inc' : 'mute') + '">' + (diff === 0 ? '월평균과 같아요' : '월평균보다 ' + fmt(Math.abs(diff)) + '원 ' + (diff > 0 ? '더 썼어요' : '덜 썼어요')) + '</div></div>';
 }
+
+// 2026-12-06 실장님 '요약엔 진짜 핵심만': 이번 달 남은 돈 · 수입/지출 · 오늘/이번 주 · 많이 쓴 곳 3
+function renderSum(d) {
+  var mr = d.rows.filter(function (r) { return r.m === S.m; }), mt = totals(mr), net = mt.i - mt.e;
+  var now = new Date(), cur = S.y === now.getFullYear() && S.m === now.getMonth() + 1, pad2 = function (n) { return ('0' + n).slice(-2); };
+  var td = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  var wk = new Date(now); wk.setDate(now.getDate() - ((now.getDay() + 6) % 7)); var ws = wk.getFullYear() + '-' + pad2(wk.getMonth() + 1) + '-' + pad2(wk.getDate());
+  var ex = function (L) { return L.reduce(function (a, r) { return a + (isExp(r) ? sv(r) : 0); }, 0); };
+  var tdE = ex(mr.filter(function (r) { return String(r.date).slice(0, 10) === td; })), wkE = ex(mr.filter(function (r) { var x = String(r.date).slice(0, 10); return x >= ws && x <= td; }));
+  var days = cur ? now.getDate() : new Date(S.y, S.m, 0).getDate(), avg = mt.e / Math.max(1, days);
+  var top = sumBy(mr, function (r) { return r.cat; }).slice(0, 3), tmax = top.length ? top[0].v : 1;
+  var ratio = mt.i > 0 ? Math.min(100, Math.round(mt.e / mt.i * 100)) : (mt.e > 0 ? 100 : 0);
+  var h = navHead(S.y + '년 ' + S.m + '월', 'sm') + errCard(d);
+  h += '<div class="card smh"><small>' + S.m + '월 남은 돈</small><b class="' + (net < 0 ? 'exp' : 'inc') + '">' + (net < 0 ? '-' : '') + fmt(Math.abs(net)) + '<span class="won">원</span></b>'
+    + '<div class="smbar"><i style="width:' + ratio + '%"></i></div><div class="smbl"><span>지출 ' + ratio + '%</span><span>수입 대비</span></div>'
+    + '<div class="sm2"><div><small>수입</small><b class="inc">' + fmt(mt.i) + '</b></div><div><small>지출</small><b class="exp">' + fmt(mt.e) + '</b></div></div></div>';
+  h += '<div class="card"><div class="sm3">' + (cur ? '<div><small>오늘</small><b>' + fmt(tdE) + '</b></div><div><small>이번 주</small><b>' + fmt(wkE) + '</b></div>' : '') + '<div><small>하루 평균</small><b>' + fmt(avg) + '</b></div></div></div>';
+  if (top.length) h += '<div class="card"><div class="ct">많이 쓴 곳<small>' + S.m + '월</small></div><ul class="smt">' + top.map(function (x, i) { return '<li class="tap" data-f="cat" data-v="' + esc(x.k) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(x.k) + '</span><span class="v">' + fmt(x.v) + '<span class="won">원</span></span><span class="tb"><i style="width:' + (x.v / tmax * 100).toFixed(1) + '%"></i></span></li>'; }).join('') + '</ul></div>';
+  $(MXT('sum')).innerHTML = h; bindMonthNav('sm'); try { bindTaps(); } catch (e) {}
+}
 function renderDash(d) {
   var mr = d.rows.filter(function (r) { return r.m === S.m; });
   var mt = totals(mr), yt = totals(d.rows), av = monthAvg(d.rows, S.y);
@@ -936,7 +956,7 @@ function renderDash(d) {
   var msc = { y: S.y, m: S.m, name: S.m + '월', sub: S.y + '년 ' + S.m + '월' }, ysc = { y: S.y, m: 0, name: S.y + '년', sub: S.y + '년' };
   if (S.m === 1) { var pyk = S.key + (S.y - 1); if (S.cache[pyk]) prev = S.cache[pyk].rows.filter(function (r) { return r.m === 12; }); else getYear(S.y - 1).then(function () { if (S.view === 'dash' && S.m === 1) render(true); }).catch(function () {}); }
   var pt = prev ? totals(prev) : null;
-  var h = '<div class="sec">월간 요약</div>' + navHead(S.y + '년 ' + S.m + '월', 'dm') + errCard(d)
+  var h = navHead(S.y + '년 ' + S.m + '월', 'dm') + errCard(d)
     + momCard('지출', mt.e, pt ? pt.e : null, 'exp', msc) + momCard('수입', mt.i, pt ? pt.i : null, 'inc', msc)
     + fixedCard(mr, mt.e, prev)
     + incomeCard(mr, mt.i, prev)
@@ -958,7 +978,7 @@ function renderDash(d) {
   var mbc = '<div class="card"><div class="ct">수입 · 지출 비교<small><i class="lgi in"></i>수입 <i class="lgi ex"></i>지출</small></div><div class="mbar cmpb">' + bym.map(function (v, i) {
     return '<div class="' + (i + 1 === S.m ? 'cur' : '') + '"><p><i class="in" style="height:calc((100% - 20px) * ' + (biy[i] / bx).toFixed(4) + ')"></i><i class="ex" style="height:calc((100% - 20px) * ' + (v / bx).toFixed(4) + ')"></i></p><span>' + (i + 1) + '</span></div>';
   }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
-  h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mbc + subYearCard(d.rows)   // 2026-12-05 실장님: 월별 지출·월별 수입 그래프는 '수입·지출 비교'와 겹쳐서 뺌
+  if (S.view !== 'all') h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mbc + subYearCard(d.rows)   // 2026-12-06 월간에선 연간 뺌(연간 메뉴로)   // 2026-12-05 실장님: 월별 지출·월별 수입 그래프는 '수입·지출 비교'와 겹쳐서 뺌
 ;   // 2026-11-29 실장님: 위 달 요약과 겹치던 연간 카테고리·결제수단·카드 표는 뺌 (연별 · 분석 탭에 있음)
   $(MXT('dash')).innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
