@@ -876,6 +876,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
 @media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @media (max-width:699px) { .mini:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:14px; } }   /* 2026-12-05 실장님 폰: 4칸이 3칸+1로 엉키던 것 → 2×2 */
+.ltile .tgb { color:#2fb67c; opacity:.85; margin-left:6px; }
 .ltile .thl { display:flex; flex-direction:column; gap:4px; font-size:12px; line-height:1.45; color:var(--mute); }
 .ltile .thl > span { display:block; } .ltile .thl em { font-style:normal; font-weight:700; margin-right:6px; color:var(--sub); }
 .ltile .thl > span.on { color:var(--txt); } .ltile .thl > span.on.h em { color:#e5484d; } .ltile .thl > span.on.l em { color:#ff8a3d; }
@@ -5300,7 +5301,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === last ? 4.5 : 3) + '" fill="' + (i === last ? col(i) : '#12151b') + '" stroke="' + col(i) + '" stroke-width="2"/>';
       if (key) g += '<text x="' + X(i).toFixed(1) + '" y="' + (i === iMn && i !== last && vs.length > 2 ? Y(v) + 15 : Y(v) - 8).toFixed(1) + '" text-anchor="middle" font-size="' + (i === last ? 12 : 10.5) + '" font-weight="' + (i === last ? 800 : 600) + '" fill="' + (i === last ? col(i) : '#8b95a1') + '">' + (Math.round(v * 100) / 100) + '</text>'; });
     [0, last].forEach(function (i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i ? 'end' : 'start') + '" font-size="10.5" fill="#6b7684">' + String(Q[i].d).slice(2, 7).replace('-', '.') + '</text>'; });
-    if (lo != null || hi != null) { var by2 = Y(lo != null ? lo : mn), by1 = Y(hi != null ? hi : mx); g += '<text x="' + (l + 6) + '" y="' + (by2 - by1 > 14 ? by2 - 4 : Math.min(by2 + 12, H - b - 2)).toFixed(1) + '" font-size="10" fill="#2fb67c" fill-opacity=".85">정상 범위</text>'; }
+    // '정상 범위' 글자는 그래프 안에서 점과 겹쳐 아래 참고치 줄로 옮김
     return '<svg class="ltsp" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 검사 추이">' + g + '</svg>'; };
   var hl = function (x, f) { if (!x || (!x[5] && !x[6])) return '';   // 2026-12-05 실장님: 높을 때·낮을 때 어떤 상황인지 — 지금 해당하는 쪽을 진하게
     var qual = !x[6] && x[5] && /양성/.test(x[5]), hiT = qual ? '양성일 때' : '높을 때';
@@ -5310,7 +5311,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
-      '<span class="tf"><span class="tr2">' + spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || '')) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + '</small></span></button>'; };
+      '<span class="tf"><span class="tr2">' + spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || '')) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + (o.q.length > 1 && labRange(l.ref || LAB_DEFREF[l.item] || '') ? ' <span class="tgb">초록 띠 = 정상 범위</span>' : '') + '</small></span></button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
