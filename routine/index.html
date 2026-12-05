@@ -5326,8 +5326,11 @@ function labTable(ls, sel) {
 var LAB_RANK = ["Creatinine", "eGFR", "Anti-dsDNA", "C3", "C4", "PC ratio", "Total Protein (Urine)", "Protein (Urine)", "Occult Blood (Urine)", "RBC (Urine)", "Dysmorphic RBC", "eGFR (MDRD)", "Urea Nitrogen (BUN)", "Albumin", "Hemoglobin", "Hematocrit", "RBC Count", "WBC Count", "Platelet count", "Lymphocytes", "ESR", "CRP", "Immunoglobulin G", "Uric acid", "Potassium", "Sodium", "Chloride", "Calcium", "Phosphorus", "Total Protein", "Total Cholesterol", "LDL-Cholesterol", "HDL-Cholesterol", "Triglyceride", "Glucose", "HbA1c", "AST (GOT)", "ALT (GPT)", "Alkaline Phosphatase", "γ-GTP", "Total Bilirubin", "LDH", "CPK", "25-OH Vitamin D", "Iron", "TIBC", "Ferritin", "Seg. neutrophils", "ANC", "Monocytes", "Eosinophils", "Basophils", "Creatinine (Urine)", "WBC (Urine)", "Leukocyte esterase", "Nitrite (Urine)", "Bacteria (Urine)", "Specific Gravity", "pH (Urine)", "Glucose (Urine)", "Ketone (Urine)", "Bilirubin (Urine)", "Urobilinogen", "Color (Urine)"];
 function labRank(n) { var i = LAB_RANK.indexOf(n); return i < 0 ? 500 + (LABS.indexOf(labInfo(n)) + 1 || 400) : i; }
 function labSort(a, b) { return labRank(a.item || a) - labRank(b.item || b); }
-function labItems() { var m = {}; (S.D.labs || []).forEach(function (l) { if (l.vid !== 'allergy' && !isNaN(labNum(l.val))) m[l.item] = (m[l.item] || 0) + 1; }); return Object.keys(m).sort(labSort); }
-function labSeries(item) { return (S.D.labs || []).filter(function (l) { return l.vid !== 'allergy' && l.item === item && !isNaN(labNum(l.val)); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
+// 2026-12-05: 병원마다 이름이 달라 같은 검사가 두 카드로 나뉘던 것(요소질소 등) → 화면에서만 한 이름으로 묶음 (시트는 그대로)
+var LAB_ALIAS = { 'Urea Nitrogen': 'Urea Nitrogen (BUN)', 'AST(GOT)': 'AST (GOT)', 'ALT(GPT)': 'ALT (GPT)', 'HbA1C': 'HbA1c', 'Seg.-neutrophils': 'Seg. neutrophils', 'eGFR(CKD-EPI)': 'eGFR', 'IDMS-traceable MDRD-eGFR': 'eGFR (MDRD)', 'CRP (C-Reactive Protein), quan.': 'CRP', 'ANC 계산': 'ANC', 'PH': 'pH (Urine)', 'WBC': 'WBC (Urine)', 'RBC': 'RBC (Urine)', 'Color': 'Color (Urine)', 'Glucose': 'Glucose (Urine)', 'Leukocyte': 'Leukocyte esterase', 'Nitrite': 'Nitrite (Urine)', 'Protein': 'Protein (Urine)', 'Ketone': 'Ketone (Urine)', 'Bilirubin': 'Bilirubin (Urine)', 'Occult Blood': 'Occult Blood (Urine)', 'Bacteria': 'Bacteria (Urine)' };
+function labCanon(n) { n = String(n || '').trim(); return LAB_ALIAS[n] || n; }
+function labItems() { var m = {}; (S.D.labs || []).forEach(function (l) { if (l.vid !== 'allergy' && !isNaN(labNum(l.val))) { var k = labCanon(l.item); m[k] = (m[k] || 0) + 1; } }); return Object.keys(m).sort(labSort); }
+function labSeries(item) { var ck = labCanon(item); return (S.D.labs || []).filter(function (l) { return l.vid !== 'allergy' && labCanon(l.item) === ck && !isNaN(labNum(l.val)); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); }
 function bindMd() {
   $$('[data-bd]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); goDaily(b.dataset.bd); }; });
   $$('[data-ve]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); openVisit(b.dataset.ve); }; });
@@ -5434,7 +5437,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var hl = function (x, f, l) { if (!x || (!x[5] && !x[6])) return '';   // 2026-12-05 실장님: 높을 때·낮을 때 어떤 상황인지 — 지금 해당하는 쪽을 진하게 (글자 검사는 양성일 때·음성일 때)
     var q = l && labQual(l), hiT = q ? '양성일 때' : '높을 때', loT = q ? '음성일 때' : '낮을 때', loOn = q ? !f : f === 'L';
     return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (loOn ? 'on ' + (q ? 'g' : 'l') : '') + '"><em>' + loT + '</em>' + esc(labShort(x[6])) + '</span>' : '') + (q && labQIdx(l.val) >= 0 ? '<span class="qn">' + LAB_QNOTE + '</span>' : '') + '</span>'; };
-  var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(l.item, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
+  var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(o.n, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : l.item) + '</b><small>' + esc(l.item) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
@@ -5833,9 +5836,9 @@ function labU(u) { u = String(u || '').trim(); return u.replace(/\/dl$/i, '/dL')
 function labH(h) { h = String(h || '').trim(); return h === '병원' ? '' : h; }   // 병원 이름 없이 '병원'만 적힌 기록은 비움
 function openLab(id) {   // 2026-12-05 실장님: 항목마다 다르던 구성 → 모든 항목 같은 순서(이름·값 → 설명 → 지난 결과 → 지난 기록)
   var l = (S.D.labs || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
-  var x = labInfo(l.item, l.val, l.ref), f = labFlag(l), s = labSeries(l.item), u = labU(l.unit || (x ? x[2] : ''));
+  var x = labInfo(labCanon(l.item), l.val, l.ref), f = labFlag(l), s = labSeries(l.item), u = labU(l.unit || (x ? x[2] : ''));
   var hp = labH(l.hosp);
-  var h = '<div class="lbh"><small>' + esc(l.item) + '</small><h3>' + esc(x ? x[1] : l.item) + '</h3></div>' +
+  var h = '<div class="lbh"><small>' + esc(labCanon(l.item)) + '</small><h3>' + esc(x ? x[1] : l.item) + '</h3></div>' +
     '<div class="lbv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b>' + (isNaN(labNum(l.val)) ? '' : '<span>' + esc(u) + '</span>') + flagHtml(f) + '</div>' +
     '<div class="lbr">참고치 ' + esc(l.ref || '없음') + ' · ' + bShort(l.d) + (hp ? ' · ' + esc(hp) : '') + '</div>';
   h += '<div class="lbd"><div class="sub2">어떤 검사예요?</div><p>' + (x ? x[4] : '설명을 준비 중인 항목이에요. 다음 진료 때 담당 의사에게 무엇을 보는 검사인지 물어보세요.') + '</p>';
