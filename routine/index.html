@@ -926,6 +926,13 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .ltile .tdsc { font-size:12.5px; line-height:1.5; color:var(--sub); font-weight:500; margin-top:-2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
 .rxg2 { display:block !important; columns:3 320px; column-gap:14px; } .rxg2 > .card { break-inside:avoid; margin:0 0 14px !important; display:block; width:100%; }   /* 2026-12-05 진료과별 처방: 높이 제각각 → 벽돌 쌓기로 구멍 없게 */
 .emb main > .hm.hmp { top:0 !important; }   /* 2026-12-05 코발트룸 안에서 날짜 줄이 50px 밀려 첫 카드 제목을 가리던 것 */
+
+.cal .grid .hevs { display:flex; flex-direction:column; gap:2px; width:100%; padding:0 2px; margin-top:2px; }
+.cal .grid .hev { display:flex; align-items:center; gap:3px; min-width:0; border-radius:5px; padding:2px 4px; font-size:11px; line-height:1.25; background:rgba(91,141,239,.22); color:var(--txt); text-align:left; }
+.cal .grid .hev.lb { background:rgba(229,72,77,.22); } .cal .grid .hev.rv { background:transparent; box-shadow:inset 0 0 0 1.5px rgba(91,141,239,.75); } .cal .grid .hev.rv.lb { box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.8); }
+.cal .grid .hev b { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; } .cal .grid .hev small { flex:none; font-size:10px; opacity:.7; } .cal .grid .hev small:empty { display:none; }
+.cal .grid .hev .sh { display:none; } @media (max-width:699px) { .cal .grid .hev small { display:none; } .cal .grid .hev .fl { display:none; } .cal .grid .hev .sh { display:block; } .cal .grid .hev { font-size:10.5px; padding:2px 3px; justify-content:center; } }
+.legend i.lg { display:inline-block; width:12px; height:10px; border-radius:3px; vertical-align:middle; margin:0 2px 0 8px; } .legend i.lg.v { background:rgba(91,141,239,.5); } .legend i.lg.l { background:rgba(229,72,77,.5); } .legend i.lg.r { box-shadow:inset 0 0 0 1.5px rgba(91,141,239,.85); }
 </style>
 </head>
 <body>
@@ -5189,6 +5196,7 @@ function flagHtml(f) { return f === 'H' ? '<i class="mf h">높음</i>' : f === '
 function vTitle(v) { return esc(v.hosp || '병원') + (v.dept ? ' <small>' + esc(v.dept) + '</small>' : ''); }
 function visitRest(loc, dept) { return [].concat(loc || []).join(' ').replace(/([가-힣]*관)?\s*\d+\s*층/, '').replace(dept || '\u0000', '').replace(/\s+/g, ' ').trim(); }   // 층·진료과 빼고 남은 것(검사 이름 등)
 function visitFloor(loc) { var t = [].concat(loc || []).join(' '), m = t.match(/([가-힣]*관)?\s*(\d+)\s*층/); return m ? ((m[1] ? m[1] + ' ' : '') + m[2] + '층') : ''; }   // '본관3층 호흡기내과' → '본관 3층'
+function deptShort(n) { var M = { '정신건강의학과': '정신과', '류마티스내과': '류마티스', '알레르기내과': '알레르기', '호흡기내과': '호흡기', '신장내과': '신장', '마취통증의학과': '통증', '응급의학과': '응급', '안센터': '안과' }; return M[n] || String(n).replace(/내과$/, ''); }
 function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구분 · 의사는 아랫줄, 왼쪽 날짜 칸, 오른쪽 검사 수 · 이상 · 예약 D-day
   var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
   var o = visitParts(v), fl = visitFloor(o.loc), sub = [String(v.hosp || '').replace(/병원$/, ''), fl, /검사/.test(v.kind || '') ? '검사' : '', o.doc, visitRest(o.loc, v.dept)].filter(Boolean).join(' · ');   // 2026-12-05 실장님: 대학병원은 병원 바로 뒤에 몇 층인지   // 2026-12-05 실장님: 시간은 날짜만큼 중요 → 날짜 칸 아래 크게, 아랫줄에서 뺌
@@ -5480,9 +5488,11 @@ function mdMonth() {
   for (i = 0; i < lead; i++) h += '<button class="out"></button>';
   for (d = from; d <= to; d = addD(d, 1)) {
     var dv = vs.filter(function (v) { return v.d === d; }), nx = vList().some(function (v) { return v.next === d; });
-    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td' : '') + '"><span class="dnum">' + P(d).getDate() + '</span><span class="dts">' + dv.map(function (v) { return '<i style="background:' + (labsOf(v.id).length ? '#e5484d' : '#5b8def') + '"></i>'; }).join('') + (nx ? '<i class="nx"></i>' : '') + '</span></button>';
+    h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td' : '') + '"><span class="dnum">' + P(d).getDate() + '</span><span class="hevs">' + dv.filter(function (v) { return !/취소/.test(v.kind || ''); }).map(function (v) {   // 2026-12-05 실장님: 점 말고 스케줄처럼 진료과 칩
+      var rv = /예약/.test(v.kind || '') || d > TODAY, lb = labsOf(v.id).length || /검사/.test(v.kind || ''), o = visitParts(v), nm = v.dept || String(v.hosp || '').replace(/병원$/, '') || '병원';
+      return '<span class="hev' + (rv ? ' rv' : '') + (lb ? ' lb' : '') + '"><small>' + esc(o.time || '') + '</small><b class="fl">' + esc(nm) + '</b><b class="sh">' + esc(deptShort(nm)) + (lb ? ' 검사' : '') + '</b></span>'; }).join('') + '</span></button>';
   }
-  h += '</div><div class="legend"><i style="background:#5b8def;border-radius:50%;width:8px;height:8px"></i> 방문 <i style="background:#e5484d;border-radius:50%;width:8px;height:8px"></i> 혈액검사 <i class="nx"></i> 예약</div></div>';
+  h += '</div><div class="legend"><i class="lg v"></i> 다녀온 진료 <i class="lg l"></i> 검사 <i class="lg r"></i> 예약</div></div>';
   h += vListCard(m + '월 방문', vs);
   $('#main').innerHTML = h; bindMonth(); bindMd();
   $$('.cal .grid button[data-d]').forEach(function (b) { b.onclick = function () { goDaily(b.dataset.d); }; });
