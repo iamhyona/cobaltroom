@@ -952,6 +952,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 #mdyB .mds { display:block; font-size:12.5px; color:var(--mute); margin:4px 0 8px; }
 #mdyB .mdr { display:grid; grid-template-columns:56px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); font-size:14px; } #mdyB .mdr span { color:var(--mute); font-size:13px; } #mdyB .mdr b { font-weight:600; } #mdyB .mdr em { font-style:normal; color:#e5484d; }
 #mdyB .mdya { margin-top:8px; } #mdyB .mdya .save { width:100%; height:52px; border:0; border-radius:14px; font:inherit; font-size:15px; font-weight:700; }
+/* 2026-12-05 실장님: 지난 일정은 전부 흐리게 */ .vrow.past, li.vpast, .cal .grid .hev.past, #mdyB .mdc.past { opacity:.45; }
 </style>
 </head>
 <body>
@@ -5220,7 +5221,7 @@ function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구
   var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
   var o = visitParts(v), fl = visitFloor(o.loc), sub = [String(v.hosp || '').replace(/병원$/, ''), fl, /검사/.test(v.kind || '') ? '검사' : '', o.doc, visitRest(o.loc, v.dept)].filter(Boolean).join(' · ');   // 2026-12-05 실장님: 대학병원은 병원 바로 뒤에 몇 층인지   // 2026-12-05 실장님: 시간은 날짜만큼 중요 → 날짜 칸 아래 크게, 아랫줄에서 뺌
   var dn = Math.round((P(d) - P(TODAY)) / 864e5);
-  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt"><span class="vd1">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' + (o.time ? '<span class="vtm">' + esc(o.time) + '</span>' : (fut || rv ? '<span class="vtm un">시간 미정</span>' : '')) + '</span>' +
+  return '<li class="tap vrow' + (d < TODAY ? ' past' : '') + '" data-bd="' + d + '"><span class="vdt"><span class="vd1">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' + (o.time ? '<span class="vtm">' + esc(o.time) + '</span>' : (fut || rv ? '<span class="vtm un">시간 미정</span>' : '')) + '</span>' +
     '<span class="vm"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vr">' + (fut || rv ? '<span class="vdd' + (dn <= 7 && dn >= 0 ? ' soon' : '') + '">' + (dn === 0 ? '오늘' : dn > 0 ? 'D-' + dn : '지남') + '</span>' : '') + (ls.length ? '<span class="vlb">검사 ' + ls.length + (bad ? '<i>이상 ' + bad + '</i>' : '') + '</span>' : '') + '</span></li>';
 }
@@ -5510,7 +5511,7 @@ function mdMonth() {
     var dv = vs.filter(function (v) { return v.d === d; }), nx = vList().some(function (v) { return v.next === d; });
     h += '<button data-d="' + d + '" class="' + (d === TODAY ? 'td' : '') + '"><span class="dnum">' + P(d).getDate() + '</span><span class="hevs">' + dv.filter(function (v) { return !/취소/.test(v.kind || ''); }).map(function (v) {   // 2026-12-05 실장님: 점 말고 스케줄처럼 진료과 칩
       var rv = /예약/.test(v.kind || '') || d > TODAY, lb = labsOf(v.id).length || /검사/.test(v.kind || ''), o = visitParts(v), nm = v.dept || String(v.hosp || '').replace(/병원$/, '') || '병원';
-      return '<span class="hev' + (rv ? ' rv' : '') + (lb ? ' lb' : '') + '"><small>' + esc(o.time || '') + '</small><b class="fl">' + esc(nm) + '</b><b class="sh">' + esc(deptShort(nm)) + (lb ? ' 검사' : '') + '</b></span>'; }).join('') + '</span></button>';
+      return '<span class="hev' + (rv ? ' rv' : '') + (lb ? ' lb' : '') + (d < TODAY ? ' past' : '') + '"><small>' + esc(o.time || '') + '</small><b class="fl">' + esc(nm) + '</b><b class="sh">' + esc(deptShort(nm)) + (lb ? ' 검사' : '') + '</b></span>'; }).join('') + '</span></button>';
   }
   h += '</div><div class="legend"><i class="lg v"></i> 진료 <i class="lg l"></i> 검사</div></div>';
   h += vListCard(m + '월 방문', vs);
@@ -5525,7 +5526,7 @@ function openMdDay(d) {
   var h = '<h3 class="mdyt">' + d.slice(2).replace(/-/g, '.') + ' <small>' + W[P(d).getDay()] + '</small></h3>';
   h += dv.length ? dv.map(function (v) {
     var o = visitParts(v), ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, lb = ls.length || /검사/.test(v.kind || '');
-    return '<div class="mdc' + (lb ? ' lb' : '') + '"><div class="mdh"><b>' + esc(v.dept || v.hosp || '병원') + '</b><button type="button" class="mde" data-vid="' + esc(v.id) + '">수정</button></div>'
+    return '<div class="mdc' + (lb ? ' lb' : '') + (d < TODAY ? ' past' : '') + '"><div class="mdh"><b>' + esc(v.dept || v.hosp || '병원') + '</b><button type="button" class="mde" data-vid="' + esc(v.id) + '">수정</button></div>'
       + '<small class="mds">' + esc([String(v.hosp || ''), visitFloor(o.loc), o.doc].filter(Boolean).join(' · ')) + '</small>'
       + row('시간', esc(o.time || '')) + row('구분', esc(String(v.kind || '').replace(/^예약 · /, ''))) + row('내용', esc(visitRest(o.loc, v.dept) || ''))
       + row('처방', esc(v.rx || '')) + row('검사', ls.length ? ls.length + '개' + (bad ? ' · <em>참고치 밖 ' + bad + '</em>' : '') : '') + row('메모', esc(/교수|\d{1,2}:\d{2}/.test(v.note || '') ? '' : (v.note || ''))) + '</div>';
@@ -5976,7 +5977,7 @@ function visitParts(v) {
 }
 function visitLi(v, ddTxt) {   // 2026-12-05 실장님: 날짜·시간이 진료과보다 중요 → 1줄 날짜·시간(크게) + D-day / 2줄 진료과 / 3줄 병원·의사·위치(작게), 행간 넉넉히
   var o = visitParts(v), d = String(v.d).slice(0, 10), hosp = String(v.hosp || '').replace(/병원$/, '');
-  return '<li class="tap" data-bd="' + d + '"><div class="u1"><b>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일<small>' + W[P(d).getDay()] + '</small>' + (o.time ? '<span class="uvt">' + esc(o.time) + '</span>' : '<span class="uvt un">시간 미정</span>') + '</b><span class="hdd">' + ddTxt + '</span></div>' +
+  return '<li class="tap' + (d < TODAY ? ' vpast' : '') + '" data-bd="' + d + '"><div class="u1"><b>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일<small>' + W[P(d).getDay()] + '</small>' + (o.time ? '<span class="uvt">' + esc(o.time) + '</span>' : '<span class="uvt un">시간 미정</span>') + '</b><span class="hdd">' + ddTxt + '</span></div>' +
     '<div class="u2">' + esc(v.dept || hosp || '병원') + (o.test ? '<span class="uvg">검사</span>' : o.kind ? '<span class="uvg">' + esc(o.kind) + '</span>' : '') + (d.slice(0, 4) !== TODAY.slice(0, 4) ? '<span class="uyr">' + d.slice(0, 4) + '년</span>' : '') + '</div>' +
     '<div class="u3">' + esc([hosp, visitFloor(o.loc), o.doc, visitRest(o.loc, v.dept)].filter(Boolean).join(' · ')) + '</div></li>';
 }

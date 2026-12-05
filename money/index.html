@@ -425,6 +425,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mbg > div { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; min-width:0; }
 .mbg i { display:block; width:70%; max-width:26px; border-radius:5px 5px 2px 2px; background:var(--exp, #e5484d); opacity:.75; } .mbg .cur i { opacity:1; }
 .mbg em { font-style:normal; font-size:10px; color:var(--sub); white-space:nowrap; } .mbg small { font-size:10.5px; color:var(--mute); }
+.bs, .bs .bsc, #dtB { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; } .mbg em { white-space:nowrap; font-size:10px; letter-spacing:-.3px; }
 </style>
 </head>
 <body>
@@ -1218,7 +1219,7 @@ function renderList(oo) {
       var lastPaid = MB.slice(0, 11).filter(function (x) { return x.v > 0; }).pop(), prevPaid = lastPaid ? MB.slice(0, MB.indexOf(lastPaid)).filter(function (x) { return x.v > 0; }).pop() : null;
       head += '<div class="card mbx"><div class="ct">' + (inc ? '달마다 들어온 돈' : '달마다 낸 돈') + '<small>최근 12개월 · 평균 ' + fmt(cnt ? Math.round(pd / cnt) : 0) + '원</small></div>'
         + (lastPaid ? '<div class="mbs"><div><small>' + lastPaid.m + '월</small><b>' + won(lastPaid.v) + '</b></div>' + (prevPaid ? '<div><small>' + prevPaid.m + '월보다</small><b class="' + (lastPaid.v > prevPaid.v ? 'exp' : lastPaid.v < prevPaid.v ? 'inc' : '') + '">' + (lastPaid.v === prevPaid.v ? '같아요' : (lastPaid.v > prevPaid.v ? '+' : '-') + fmt(Math.abs(lastPaid.v - prevPaid.v)) + '원') + '</b></div>' : '<div></div>') + '<div><small>12개월 합계</small><b>' + won(MB.reduce(function (a2, x) { return a2 + x.v; }, 0)) + '</b></div></div>' : '')
-        + '<div class="mbg">' + MB.map(function (x, i) { return '<div class="' + (i === 11 ? 'cur' : '') + '"><em>' + (x.v ? (x.v >= 10000 ? Math.round(x.v / 1000) / 10 + '만' : fmt(x.v)) : '') + '</em><i style="height:' + (x.v ? Math.max(6, x.v / mx * 100) : 2) + '%"></i><small>' + x.m + '월</small></div>'; }).join('') + '</div>'
+        + '<div class="mbg">' + MB.map(function (x, i) { return '<div class="' + (i === 11 ? 'cur' : '') + '"><em>' + (x.v ? (x.v >= 10000 ? fmt(Math.round(x.v / 10000)) + '만' : fmt(x.v)) : '') + '</em><i style="height:' + (x.v ? Math.max(6, x.v / mx * 100) : 2) + '%"></i><small>' + x.m + '월</small></div>'; }).join('') + '</div>'
         + (!MB[11].v ? '<div class="note">' + (inc ? '이번 달은 아직 안 들어왔어요' : '이번 달은 아직 안 나갔어요') + '</div>' : '') + '</div>';
     }
     if (o.sheet) { $('#dtB').innerHTML = '<h3 class="dth">' + esc(o.title) + '</h3>' + head + (rows.length ? itemsHtml(rows, null) : '<div class="empty">내역이 없어요</div>'); bindItems(); return; }
@@ -1314,11 +1315,11 @@ function openBs(id) {
     var r = fe.getBoundingClientRect(), hd = pw.document.querySelector('header'), vh = pw.visualViewport ? pw.visualViewport.height : pw.innerHeight, hb = hd ? hd.getBoundingClientRect().bottom : 0, sa = (pw.navigator.standalone || pw.matchMedia('(display-mode: standalone)').matches) ? 54 : 14, t = r.top < hb - 1 ? Math.max(0, -r.top) + sa : Math.max(0, hb - r.top), bt = Math.min(r.bottom, vh) - r.top;
     if (bt - t > 200) { $('#dimbg').style.top = '0px'; $('#dimbg').style.height = ''; $('#dimbg').style.bottom = '0px';   /* 2026-12-05 실장님 '위에 바가 생겨': 어두운 판은 화면 전체 */ $(id).style.top = (t + 8) + 'px'; $(id).style.bottom = 'auto'; $(id).style.maxHeight = (bt - t - 8) + 'px'; $(id).style.paddingBottom = '110px'; }
   } } catch (x) {}
-  $(id).scrollTop = 0;
+  $(id).scrollTop = 0; __bsH = window.innerHeight;
   $('#dimbg').classList.add('open'); $(id).classList.add('open');
   document.documentElement.classList.add('lock');   // 시트가 열린 동안 뒤 화면·좌우로 움직이지 않게
 }
-window.addEventListener('resize', function () { var o = document.querySelector('.bs.open'); if (o && o.id) { var tr = o.style.transition; openBsFit(o); } });
+var __bsH = 0; window.addEventListener('resize', function () { var o = document.querySelector('.bs.open'); if (!o || !o.id) return; var h = window.innerHeight; if (Math.abs(h - __bsH) < 140) return; __bsH = h; openBsFit(o); });   /* 2026-12-05 실장님 '스크롤 내려도 자꾸 위로': 주소창이 줄었다 늘었다 할 때마다 창을 다시 잡던 것 — 크게 바뀔 때만 */
 function openBsFit(b) { try { var fe = window.frameElement, pw = window.parent; if (!fe || pw === window) return; var r = fe.getBoundingClientRect(), hd = pw.document.querySelector('header'), vh = pw.visualViewport ? pw.visualViewport.height : pw.innerHeight, hb = hd ? hd.getBoundingClientRect().bottom : 0, sa = (pw.navigator.standalone || pw.matchMedia('(display-mode: standalone)').matches) ? 54 : 14, t = r.top < hb - 1 ? Math.max(0, -r.top) + sa : Math.max(0, hb - r.top), bt = Math.min(r.bottom, vh) - r.top; if (bt - t > 200) { b.style.top = (t + 8) + 'px'; b.style.maxHeight = (bt - t - 8) + 'px'; } } catch (x) {} }
 function bsSwipe(b) {
   var y0 = null, dy = 0;
