@@ -5187,9 +5187,11 @@ function labFlag(l) {
 }
 function flagHtml(f) { return f === 'H' ? '<i class="mf h">높음</i>' : f === 'L' ? '<i class="mf l">낮음</i>' : f === 'A' ? '<i class="mf h">이상</i>' : ''; }
 function vTitle(v) { return esc(v.hosp || '병원') + (v.dept ? ' <small>' + esc(v.dept) + '</small>' : ''); }
+function visitRest(loc, dept) { return [].concat(loc || []).join(' ').replace(/([가-힣]*관)?\s*\d+\s*층/, '').replace(dept || '\u0000', '').replace(/\s+/g, ' ').trim(); }   // 층·진료과 빼고 남은 것(검사 이름 등)
+function visitFloor(loc) { var t = [].concat(loc || []).join(' '), m = t.match(/([가-힣]*관)?\s*(\d+)\s*층/); return m ? ((m[1] ? m[1] + ' ' : '') + m[2] + '층') : ''; }   // '본관3층 호흡기내과' → '본관 3층'
 function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구분 · 의사는 아랫줄, 왼쪽 날짜 칸, 오른쪽 검사 수 · 이상 · 예약 D-day
   var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
-  var o = visitParts(v), sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약 · /, ''), o.doc].concat(o.loc).filter(Boolean).join(' · ');   // 2026-12-05 실장님: 시간은 날짜만큼 중요 → 날짜 칸 아래 크게, 아랫줄에서 뺌
+  var o = visitParts(v), fl = visitFloor(o.loc), sub = [String(v.hosp || '').replace(/병원$/, ''), fl, String(v.kind || '').replace(/^예약 · /, ''), o.doc, visitRest(o.loc, v.dept)].filter(Boolean).join(' · ');   // 2026-12-05 실장님: 대학병원은 병원 바로 뒤에 몇 층인지   // 2026-12-05 실장님: 시간은 날짜만큼 중요 → 날짜 칸 아래 크게, 아랫줄에서 뺌
   var dn = Math.round((P(d) - P(TODAY)) / 864e5);
   return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt"><span class="vd1">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' + (o.time ? '<span class="vtm">' + esc(o.time) + '</span>' : (fut || rv ? '<span class="vtm un">시간 미정</span>' : '')) + '</span>' +
     '<span class="vm"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc(sub) + '</small></span>' +
@@ -5927,7 +5929,7 @@ function visitLi(v, ddTxt) {   // 2026-12-05 실장님: 날짜·시간이 진료
   var o = visitParts(v), d = String(v.d).slice(0, 10), hosp = String(v.hosp || '').replace(/병원$/, '');
   return '<li class="tap" data-bd="' + d + '"><div class="u1"><b>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일<small>' + W[P(d).getDay()] + '</small>' + (o.time ? '<span class="uvt">' + esc(o.time) + '</span>' : '<span class="uvt un">시간 미정</span>') + '</b><span class="hdd">' + ddTxt + '</span></div>' +
     '<div class="u2">' + esc(v.dept || hosp || '병원') + (o.test ? '<span class="uvg">검사</span>' : o.kind ? '<span class="uvg">' + esc(o.kind) + '</span>' : '') + (d.slice(0, 4) !== TODAY.slice(0, 4) ? '<span class="uyr">' + d.slice(0, 4) + '년</span>' : '') + '</div>' +
-    '<div class="u3">' + esc([hosp, o.doc, o.loc.join(' ')].filter(Boolean).join(' · ')) + '</div></li>';
+    '<div class="u3">' + esc([hosp, visitFloor(o.loc), o.doc, visitRest(o.loc, v.dept)].filter(Boolean).join(' · ')) + '</div></li>';
 }
 function hubHos() {
   var vs = vList(), y = TODAY.slice(0, 4), up = vs.filter(function (v) { return v.d >= TODAY; }), yv = vs.filter(function (v) { return v.d.slice(0, 4) === y && v.d <= TODAY && !/예약/.test(v.kind || ''); });
