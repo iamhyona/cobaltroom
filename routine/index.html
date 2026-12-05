@@ -5739,6 +5739,7 @@ function mdRx() {
   } else {
   // 2026-12-05 실장님: 지금 먹는 약 = 먹는 시간별 · 진료과별 · 약 모양·설명 세 가지로 보기
   var vw = S.rxVw || 'time';
+  if (S.rxTab !== 'now') h += '<div class="sec" style="margin-top:4px">지금 먹는 약</div>';
   h += '<div class="rxvw"><span class="rxvl">보기</span><button type="button" data-rxvw="time" class="' + (vw === 'time' ? 'on' : '') + '">먹는 시간별</button><button type="button" data-rxvw="dept" class="' + (vw === 'dept' ? 'on' : '') + '">진료과별</button><button type="button" data-rxvw="card" class="' + (vw === 'card' ? 'on' : '') + '">약 모양·설명</button></div>';
   var mini = function (r) { var o = I[r.name] || {}; return '<button type="button" class="rxmi" data-rxi="' + r.id + '">' + pillSvg(r.name, o.look) + '<span class="t"><b>' + rxNameHtml(r.name) + '</b><small>' + esc([r.dept, r.dose].filter(Boolean).join(' · ')) + '</small></span></button>'; };
   if (vw === 'time' && on.length) {
