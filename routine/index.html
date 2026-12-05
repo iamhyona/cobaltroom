@@ -839,7 +839,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .ltcat { margin-top:20px; } .ltch { font-size:15px; font-weight:800; margin-bottom:10px; display:flex; align-items:baseline; gap:8px; } .ltch small { font-size:12px; color:var(--mute); font-weight:600; }
 .ltgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
 .ltile { text-align:left; border:0; background:var(--bg); color:var(--txt); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; min-width:0; font:inherit; }
-.ltile.bad { box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.45); }
+.ltile.bad { box-shadow:none; }   /* 2026-12-05 실장님: 빨간 테두리 무서움 → 없앰, 값·배지만 색 */
 .ltile .tn { display:flex; flex-direction:column; min-width:0; } .ltile .tn b { font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ltile .tn small { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ltile .tv { display:flex; align-items:baseline; gap:4px; } .ltile .tv > b { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.3px; } .ltile .tv > small { font-size:12px; color:var(--mute); margin-right:4px; }
 .ltile .tb .lbar { margin:2px 0 0; } .ltile .tb .crn, .ltile .tb .lqt { font-size:11px; }
@@ -5259,7 +5259,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var cp = catPick('mlc3', LS.map(function (o) { return { n: o.n, bad: !!labFlag(o.last) }; }), nb ? 'bad' : 'all');
   var pick = {}; cp.list.forEach(function (o) { pick[o.n] = 1; });
   var spk = function (q, bad) { var vs = q.slice(-10).map(function (l) { return labNum(l.val); }); if (vs.length < 2) return ''; var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), r = mx - mn || 1, w = 120, hh = 34;
-    return '<svg class="ltsp" viewBox="0 0 ' + w + ' ' + hh + '" preserveAspectRatio="none"><path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + (3 + (w - 6) * i / (vs.length - 1)).toFixed(1) + ' ' + (4 + (hh - 8) * (1 - (v - mn) / r)).toFixed(1); }).join('') + '" fill="none" stroke="' + (bad ? '#e5484d' : '#5b8def') + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'; };
+    return '<svg class="ltsp" viewBox="0 0 ' + w + ' ' + hh + '" preserveAspectRatio="none"><path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + (3 + (w - 6) * i / (vs.length - 1)).toFixed(1) + ' ' + (4 + (hh - 8) * (1 - (v - mn) / r)).toFixed(1); }).join('') + '" fill="none" stroke="#8b95a1" stroke-width="1.6" opacity=".8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'; };
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(l.item, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : l.item) + '</b><small>' + esc(l.item) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(u) + '</small>' + flagHtml(f) + '</span>' +
