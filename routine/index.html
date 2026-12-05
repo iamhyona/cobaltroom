@@ -866,6 +866,10 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .rxr2 .rc { display:flex; flex-wrap:wrap; gap:6px; } .rxr2 .rc span { font-size:12.5px; font-weight:600; line-height:1.4; padding:4px 10px; border-radius:999px; background:rgba(127,127,127,.12); color:var(--sub, #b0b8c1); }
 .rxr2 .rp { font-size:12.5px; color:var(--mute); font-weight:600; font-variant-numeric:tabular-nums; }
 .rxg2 { grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)) !important; gap:14px !important; }
+
+/* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
+@media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
+@media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
 </style>
 </head>
 <body>
@@ -5740,6 +5744,31 @@ if (S.pin) {
   if (c0) { setData(c0); render(); }
   load();
 } else showPin();
+</script>
+<script>
+/* 2026-12-05 실장님: PC 2단 그리드에서 모듈 사이 빈 공간 없게 — 같은 줄 카드 높이 맞춤(stretch) + 짝 없이 혼자 남는 반폭 카드는 한 줄 전체로 */
+(function () {
+  function fix(box) {
+    if (!box || innerWidth < 900) return;
+    var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
+    var W = box.clientWidth, run = [];
+    var flush = function () { if (run.length % 2 === 1) run[run.length - 1].classList.add('gfill'); run = []; };
+    [].forEach.call(box.children, function (el) {
+      el.classList.remove('gfill');
+      if (getComputedStyle(el).display === 'none' || el.offsetParent === null && el.tagName !== 'SCRIPT') return;
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      var half = el.getBoundingClientRect().width < W * 0.7;
+      if (half) run.push(el); else flush();
+    });
+    flush();
+  }
+  var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
+  var mo = new MutationObserver(all);
+  var start = function () { var m = document.querySelector('main'); if (m) mo.observe(m, { childList: true, subtree: false }); all(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  addEventListener('resize', all);
+  setInterval(all, 1500);
+})();
 </script>
 </body>
 </html>

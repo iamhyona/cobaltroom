@@ -412,6 +412,9 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 @media (max-width:520px) { .dnw2 { flex-direction:column; align-items:stretch; } .dnw2 .donut { margin:0 auto 8px; } }
 @media (min-width:700px) { .emb .fab { position:fixed; top:auto; right:28px; bottom:28px; width:auto; height:48px; padding:0 22px; border-radius:24px; display:flex; align-items:center; gap:6px; z-index:40; } .emb .fab::before { content:'+  작성하기'; position:static; width:auto; height:auto; background:none; color:#fff; font:inherit; font-size:15px; font-weight:700; white-space:nowrap; transform:none; } .emb .fab::after { display:none; } }
 .ct .cnav{float:right;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.ct .cnav button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(127,127,127,.14);color:inherit;font-size:18px;line-height:1;cursor:pointer}.ct .cnav b{min-width:34px;text-align:center}
+
+/* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
+@media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
 </style>
 </head>
 <body>
@@ -1755,6 +1758,31 @@ function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { retu
   S.pin = saved;
   b = bkOk(b); if (b) pickWho(b); else showWho();
   call('appCheck', saved).catch(function () { S.pin = ''; ls.set('pin', ''); showPin(); });
+})();
+</script>
+<script>
+/* 2026-12-05 실장님: PC 2단 그리드에서 모듈 사이 빈 공간 없게 — 같은 줄 카드 높이 맞춤(stretch) + 짝 없이 혼자 남는 반폭 카드는 한 줄 전체로 */
+(function () {
+  function fix(box) {
+    if (!box || innerWidth < 900) return;
+    var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
+    var W = box.clientWidth, run = [];
+    var flush = function () { if (run.length % 2 === 1) run[run.length - 1].classList.add('gfill'); run = []; };
+    [].forEach.call(box.children, function (el) {
+      el.classList.remove('gfill');
+      if (getComputedStyle(el).display === 'none' || el.offsetParent === null && el.tagName !== 'SCRIPT') return;
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      var half = el.getBoundingClientRect().width < W * 0.7;
+      if (half) run.push(el); else flush();
+    });
+    flush();
+  }
+  var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
+  var mo = new MutationObserver(all);
+  var start = function () { var m = document.querySelector('main'); if (m) mo.observe(m, { childList: true, subtree: false }); all(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  addEventListener('resize', all);
+  setInterval(all, 1500);
 })();
 </script>
 </body>
