@@ -852,6 +852,13 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .algl .n { grid-area:n; } .algl .algb { grid-area:b; } .algl .d { grid-area:d; }
 .algl .n b { white-space:normal !important; line-height:1.4; }
 .pill.pld svg{animation:pldp 1.2s ease-in-out infinite}@keyframes pldp{50%{opacity:.4}}
+
+/* 2026-12-05 실장님: 방문 목록 — 날짜 아래 시간 크게 */
+.vrow .vdt { display:flex !important; flex-direction:column; align-items:flex-start; gap:3px; }
+.vrow .vdt .vd1 { white-space:nowrap; }
+.vrow .vdt .vtm { font-size:inherit; font-weight:800; color:var(--txt); font-variant-numeric:tabular-nums; }
+.vrow .vdt .vtm.un { font-size:12px; font-weight:600; color:var(--mute); }
+.brow li.vrow { padding-top:14px !important; padding-bottom:14px !important; }
 </style>
 </head>
 <body>
@@ -5027,9 +5034,9 @@ function flagHtml(f) { return f === 'H' ? '<i class="mf h">높음</i>' : f === '
 function vTitle(v) { return esc(v.hosp || '병원') + (v.dept ? ' <small>' + esc(v.dept) + '</small>' : ''); }
 function vRow(v) {   // 2026-11-29 실장님: 진료과가 크게, 병원 · 구분 · 의사는 아랫줄, 왼쪽 날짜 칸, 오른쪽 검사 수 · 이상 · 예약 D-day
   var ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, d = String(v.d).slice(0, 10), fut = d > TODAY, rv = /예약/.test(v.kind || '');
-  var sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약 · /, ''), v.note].filter(Boolean).join(' · ');
+  var o = visitParts(v), sub = [String(v.hosp || '').replace(/병원$/, ''), String(v.kind || '').replace(/^예약 · /, ''), o.doc].concat(o.loc).filter(Boolean).join(' · ');   // 2026-12-05 실장님: 시간은 날짜만큼 중요 → 날짜 칸 아래 크게, 아랫줄에서 뺌
   var dn = Math.round((P(d) - P(TODAY)) / 864e5);
-  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' +
+  return '<li class="tap vrow" data-bd="' + d + '"><span class="vdt"><span class="vd1">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small></span>' + (o.time ? '<span class="vtm">' + esc(o.time) + '</span>' : (fut || rv ? '<span class="vtm un">시간 미정</span>' : '')) + '</span>' +
     '<span class="vm"><b>' + esc(v.dept || v.hosp || '병원') + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vr">' + (fut || rv ? '<span class="vdd' + (dn <= 7 && dn >= 0 ? ' soon' : '') + '">' + (dn === 0 ? '오늘' : dn > 0 ? 'D-' + dn : '지남') + '</span>' : '') + (ls.length ? '<span class="vlb">검사 ' + ls.length + (bad ? '<i>이상 ' + bad + '</i>' : '') + '</span>' : '') + '</span></li>';
 }
