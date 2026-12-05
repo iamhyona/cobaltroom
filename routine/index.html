@@ -774,7 +774,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 #ltc tbody tr:not(:first-child) .crn, #ltc tbody tr:not(:first-child) .gfr { display:none; }
 
 /* 2026-11-29 실장님: 검사 막대는 조각 대신 그라데이션 한 줄(낮음 주황 → 정상 초록 → 높음 빨강), 날짜별 기록은 맨 위 줄만 막대 */
-.lbar { height:6px; border-radius:3px; background:linear-gradient(90deg, #9775fa 0%, #4dabf7 calc(var(--a,30%) * .4), #38d9a9 calc(var(--a,30%) * .75), #2fb67c var(--a,30%), #2fb67c var(--b,70%), #c0d43a calc(var(--b,70%) + (100% - var(--b,70%)) * .2), #ffd43b calc(var(--b,70%) + (100% - var(--b,70%)) * .4), #ff922b calc(var(--b,70%) + (100% - var(--b,70%)) * .7), #f03e3e 100%) !important; opacity:.8; }   /* 2026-12-05 실장님: 낮은 쪽 연두→민트→하늘, 높은 쪽 노랑→주황→빨강 */
+.lbar { height:6px; border-radius:3px; background:linear-gradient(90deg, #7950f2 0%, #3b5bdb calc(var(--a,30%) * .3), #4dabf7 calc(var(--a,30%) * .62), #20c997 calc(var(--a,30%) * .9), #2fb67c var(--a,30%), #2fb67c var(--b,70%), #fab005 calc(var(--b,70%) + (100% - var(--b,70%)) * .1), #ff922b calc(var(--b,70%) + (100% - var(--b,70%)) * .4), #f76707 calc(var(--b,70%) + (100% - var(--b,70%)) * .7), #e03131 100%) !important; opacity:.85; }   /* 2026-12-05 실장님: 노랑·귤·주황·빨강 / 민트·하늘·파랑·보라 */   /* 2026-12-05 실장님: 낮은 쪽 연두→민트→하늘, 높은 쪽 노랑→주황→빨강 */
 .lbar .lbb, .lbar .lbf { display:none !important; }
 .lbar .lbd { width:12px; height:12px; margin:-6px 0 0 -6px; box-shadow:none; }
 .gseg { height:6px !important; border-radius:3px; } .gseg .lbd { opacity:1; }
@@ -5326,12 +5326,14 @@ function labBar(l) {
   var g = gs.filter(function (q) { return /^egfr$/i.test(q.item); })[0] || gs[0];
   return g ? b + '<div class="crn">같은 날 ' + esc(g.item) + ' ' + esc(String(g.val)) + ' 기준 신장 기능 단계</div>' + gfrBar(labNum(g.val)) : b;
 }
-function labGradCol(p, a, b) {   // 2026-12-05 실장님: 막대 그라데이션에서 값이 놓인 자리의 색 (CSS .lbar 와 같은 정지점)
-  var S = [[0, '#9775fa'], [a * .4, '#4dabf7'], [a * .75, '#38d9a9'], [a, '#2fb67c'], [b, '#2fb67c'], [b + (100 - b) * .2, '#c0d43a'], [b + (100 - b) * .4, '#ffd43b'], [b + (100 - b) * .7, '#ff922b'], [100, '#f03e3e']];
+function labGradCol(p, a, b) {   // 2026-12-05 실장님: 막대 그라데이션에서 값이 놓인 자리의 색 (CSS .lbar 와 같은 정지점) — 참고치 밖이면 최소 노랑·민트부터
+  var S = [[0, '#7950f2'], [a * .3, '#3b5bdb'], [a * .62, '#4dabf7'], [a * .9, '#20c997'], [a, '#2fb67c'], [b, '#2fb67c'], [b + (100 - b) * .1, '#fab005'], [b + (100 - b) * .4, '#ff922b'], [b + (100 - b) * .7, '#f76707'], [100, '#e03131']];
+  if (p > b) p = Math.max(p, b + (100 - b) * .1); else if (p < a) p = Math.min(p, a * .9);
   var h = function (c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; };
   for (var i = 1; i < S.length; i++) if (p <= S[i][0]) { var t = (p - S[i - 1][0]) / Math.max(.001, S[i][0] - S[i - 1][0]), x = h(S[i - 1][1]), y = h(S[i][1]); return 'rgb(' + x.map(function (q, k) { return Math.round(q + (y[k] - q) * t); }).join(',') + ')'; }
-  return '#f03e3e';
+  return '#e03131';
 }
+function labInk(c) { var m = String(c).match(/\d+/g); if (!m) return '#fff'; return (m[0] * .299 + m[1] * .587 + m[2] * .114) > 150 ? '#15181d' : '#fff'; }   // 밝은 배지는 진한 글자
 function labBar0(l) {
   var v = labNum(l.val), g = labRange(l.ref);
   if (/^egfr/i.test(l.item) && !isNaN(v)) return gfrBar(v);
@@ -5477,7 +5479,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (loOn ? 'on ' + (q ? 'g' : 'l') : '') + '"><em>' + loT + '</em>' + esc(labShort(x[6])) + '</span>' : '') + (q && labQIdx(l.val) >= 0 ? '<span class="qn">' + LAB_QNOTE + '</span>' : '') + '</span>'; };
   var tile = function (o) { var l = o.last; l._gc = ''; var bar0 = labBar0(l) || '', gc = l._gc, f = labFlag(l), x = labInfo(o.n, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tdd">' + bShort(l.d) + (o.q.length === 1 ? ' · 처음' : '') + '</span><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
-      '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '"' + (gc ? ' style="color:' + gc + '"' : '') + '>' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + (gc ? flagHtml(f).replace('<i class="mf', '<i style="background:' + gc + '" class="mf') : flagHtml(f)) + '</span>' +
+      '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '"' + (gc ? ' style="color:' + gc + '"' : '') + '>' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + (gc ? flagHtml(f).replace('<i class="mf', '<i style="background:' + gc + ';color:' + labInk(gc) + '" class="mf') : flagHtml(f)) + '</span>' +
       (x && (x[4] || x[5] || x[6]) ? '<span class="tex">' + (x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) + '</span>' : '') +   // 2026-12-05 실장님: 정보를 덩어리로 나눠 구분 — 설명 상자
       (bar0 ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + bar0 + '</span></span>' : '') +
       (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + '</span>' : '') +
