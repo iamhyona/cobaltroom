@@ -944,6 +944,14 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .rxslh { padding-left:8px; } .rxslh .ic { width:40px !important; height:40px !important; border-radius:12px; flex:none; } .rxslh .ic svg { width:20px; height:20px; }
 .rxmi > .pill { overflow:hidden; border-radius:12px; } .rxmi > .pill svg { width:32px !important; height:32px !important; display:block; }
 .ltile { position:relative; } .ltile .tdd { position:absolute; top:16px; right:16px; font-size:12px; font-weight:600; color:var(--mute); font-variant-numeric:tabular-nums; } .ltile .tn { padding-right:96px; }   /* 2026-12-05 실장님: 검사일 카드 오른쪽 위 */
+
+#mdyB .mdyt { font-size:20px; font-weight:800; margin:0 0 14px; } #mdyB .mdyt small { font-size:14px; color:var(--mute); font-weight:600; }
+#mdyB .mdc { background:rgba(91,141,239,.12); border-radius:16px; padding:16px; margin-bottom:12px; } #mdyB .mdc.lb { background:rgba(229,72,77,.12); }
+#mdyB .mdh { display:flex; justify-content:space-between; align-items:center; gap:8px; } #mdyB .mdh b { font-size:17px; font-weight:800; }
+#mdyB .mde { height:32px; padding:0 14px; border-radius:16px; border:0; background:rgba(255,255,255,.08); color:var(--txt); font:inherit; font-size:13px; font-weight:600; }
+#mdyB .mds { display:block; font-size:12.5px; color:var(--mute); margin:4px 0 8px; }
+#mdyB .mdr { display:grid; grid-template-columns:56px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); font-size:14px; } #mdyB .mdr span { color:var(--mute); font-size:13px; } #mdyB .mdr b { font-weight:600; } #mdyB .mdr em { font-style:normal; color:#e5484d; }
+#mdyB .mdya { margin-top:8px; } #mdyB .mdya .save { width:100%; height:52px; border:0; border-radius:14px; font:inherit; font-size:15px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -5507,7 +5515,26 @@ function mdMonth() {
   h += '</div><div class="legend"><i class="lg v"></i> 진료 <i class="lg l"></i> 검사</div></div>';
   h += vListCard(m + '월 방문', vs);
   $('#main').innerHTML = h; bindMonth(); bindMd();
-  $$('.cal .grid button[data-d]').forEach(function (b) { b.onclick = function () { goDaily(b.dataset.d); }; });
+  $$('.cal .grid button[data-d]').forEach(function (b) { b.onclick = function () { openMdDay(b.dataset.d); }; });
+}
+// 2026-12-05 실장님: 병원 달력 날짜 누르면 화면 바뀌지 말고 아래에서 올라오는 창으로 그날 상세
+(function () { var d = document.createElement('div'); d.className = 'bs'; d.id = 'mdy'; d.innerHTML = '<div id="mdyB"></div>'; document.body.appendChild(d); })();
+function openMdDay(d) {
+  var dv = vList().filter(function (v) { return String(v.d).slice(0, 10) === d && !/취소/.test(v.kind || ''); }).sort(function (a, b) { return String(visitParts(a).time || '99').localeCompare(String(visitParts(b).time || '99')); });
+  var row = function (k, v) { return v ? '<div class="mdr"><span>' + k + '</span><b>' + v + '</b></div>' : ''; };
+  var h = '<h3 class="mdyt">' + d.slice(2).replace(/-/g, '.') + ' <small>' + W[P(d).getDay()] + '</small></h3>';
+  h += dv.length ? dv.map(function (v) {
+    var o = visitParts(v), ls = labsOf(v.id), bad = ls.filter(function (l) { return labFlag(l); }).length, lb = ls.length || /검사/.test(v.kind || '');
+    return '<div class="mdc' + (lb ? ' lb' : '') + '"><div class="mdh"><b>' + esc(v.dept || v.hosp || '병원') + '</b><button type="button" class="mde" data-vid="' + esc(v.id) + '">수정</button></div>'
+      + '<small class="mds">' + esc([String(v.hosp || ''), visitFloor(o.loc), o.doc].filter(Boolean).join(' · ')) + '</small>'
+      + row('시간', esc(o.time || '')) + row('구분', esc(String(v.kind || '').replace(/^예약 · /, ''))) + row('내용', esc(visitRest(o.loc, v.dept) || ''))
+      + row('처방', esc(v.rx || '')) + row('검사', ls.length ? ls.length + '개' + (bad ? ' · <em>참고치 밖 ' + bad + '</em>' : '') : '') + row('메모', esc(/교수|\d{1,2}:\d{2}/.test(v.note || '') ? '' : (v.note || ''))) + '</div>';
+  }).join('') : '<div class="empty">이 날은 병원 기록이 없어요</div>';
+  h += '<div class="mdya"><button type="button" class="save" id="mdyAdd">이 날짜에 기록 추가</button></div>';
+  $('#mdyB').innerHTML = h;
+  $$('#mdyB .mde').forEach(function (b) { b.onclick = function () { closeBs(); setTimeout(function () { openVisit(b.dataset.vid); }, 230); }; });
+  $('#mdyAdd').onclick = function () { closeBs(); setTimeout(function () { openVisit(null, d); }, 230); };
+  openBs('#mdy');
 }
 function mdYear() {
   var y = S.yy, vs = vIn(y + '-01-01', y + '-12-31'), h = navMonth(y + '년', true, true), hs = {};
