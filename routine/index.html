@@ -935,7 +935,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 
 .cal .grid .hevs { display:flex; flex-direction:column; gap:2px; width:100%; padding:0 2px; margin-top:2px; }
 .cal .grid .hev { display:flex; align-items:center; gap:3px; min-width:0; border-radius:5px; padding:2px 4px; font-size:11px; line-height:1.25; background:rgba(91,141,239,.22); color:var(--txt); text-align:left; }
-.cal .grid .hev.lb { background:rgba(229,72,77,.22); } .cal .grid .hev.rv { background:transparent; box-shadow:inset 0 0 0 1.5px rgba(91,141,239,.75); } .cal .grid .hev.rv.lb { box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.8); }
+.cal .grid .hev.lb { background:rgba(229,72,77,.22); } 
 .cal .grid .hev b { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; } .cal .grid .hev small { flex:none; font-size:10px; opacity:.7; } .cal .grid .hev small:empty { display:none; }
 .cal .grid .hev .sh { display:none; } @media (max-width:699px) { .cal .grid .hev small { display:none; } .cal .grid .hev .fl { display:none; } .cal .grid .hev .sh { display:block; } .cal .grid .hev { font-size:10.5px; padding:2px 3px; justify-content:center; } }
 .legend i.lg { display:inline-block; width:12px; height:10px; border-radius:3px; vertical-align:middle; margin:0 2px 0 8px; } .legend i.lg.v { background:rgba(91,141,239,.5); } .legend i.lg.l { background:rgba(229,72,77,.5); } .legend i.lg.r { box-shadow:inset 0 0 0 1.5px rgba(91,141,239,.85); }
@@ -5504,7 +5504,7 @@ function mdMonth() {
       var rv = /예약/.test(v.kind || '') || d > TODAY, lb = labsOf(v.id).length || /검사/.test(v.kind || ''), o = visitParts(v), nm = v.dept || String(v.hosp || '').replace(/병원$/, '') || '병원';
       return '<span class="hev' + (rv ? ' rv' : '') + (lb ? ' lb' : '') + '"><small>' + esc(o.time || '') + '</small><b class="fl">' + esc(nm) + '</b><b class="sh">' + esc(deptShort(nm)) + (lb ? ' 검사' : '') + '</b></span>'; }).join('') + '</span></button>';
   }
-  h += '</div><div class="legend"><i class="lg v"></i> 다녀온 진료 <i class="lg l"></i> 검사 <i class="lg r"></i> 예약</div></div>';
+  h += '</div><div class="legend"><i class="lg v"></i> 진료 <i class="lg l"></i> 검사</div></div>';
   h += vListCard(m + '월 방문', vs);
   $('#main').innerHTML = h; bindMonth(); bindMd();
   $$('.cal .grid button[data-d]').forEach(function (b) { b.onclick = function () { goDaily(b.dataset.d); }; });
