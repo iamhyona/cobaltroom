@@ -841,7 +841,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:1024px) { .brow.urow.ugrid { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); column-gap:28px; } .brow.urow.ugrid li { border-top:1px solid var(--line, rgba(127,127,127,.15)); } }
 
 /* 2026-12-05 실장님: 검사기록 분류별 타일 · 누르면 설명 시트 */
-.ltcat { margin-top:10px; border-radius:14px; background:rgba(255,255,255,.035); } .ltcat:first-of-type { margin-top:14px; } .ltch { width:100%; border:0; background:none; color:var(--txt); font:inherit; cursor:pointer; text-align:left; font-size:15.5px; font-weight:800; padding:0 16px; height:52px; display:flex; align-items:center; gap:8px; } .ltch small { font-size:13px; color:var(--mute); font-weight:600; } .ltch .ltb { font-style:normal; font-size:12px; font-weight:800; color:#15181d; background:#ff8787; border-radius:10px; padding:2px 8px; } .ltch .ltcv { margin-left:auto; width:18px; height:18px; color:var(--mute); transition:transform .2s; } .ltcat.open .ltcv { transform:rotate(180deg); } .ltcat .ltgrid { display:none; } .ltcat.open .ltgrid { display:grid; padding:0 12px 14px; }
+.ltdd { margin:0 0 12px; } .card.ltcat { padding:0; margin:0 0 12px; overflow:hidden; } .ltch { width:100%; border:0; background:none; color:var(--txt); font:inherit; cursor:pointer; text-align:left; font-size:16px; font-weight:800; padding:0 20px; height:58px; display:flex; align-items:center; gap:8px; } .ltch small { font-size:13px; color:var(--mute); font-weight:600; } .ltch .ltb { font-style:normal; font-size:12px; font-weight:800; color:#15181d; background:#ff8787; border-radius:10px; padding:2px 8px; } .ltch .ltcv { margin-left:auto; width:18px; height:18px; color:var(--mute); transition:transform .2s; } .ltcat.open .ltcv { transform:rotate(180deg); } .ltcat .ltgrid { display:none; } .ltcat.open .ltgrid { display:grid; padding:0 14px 16px; }
 .ltgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; }
 .ltile { text-align:left; border:0; background:var(--bg); color:var(--txt); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; min-width:0; font:inherit; }
 .ltile.bad { box-shadow:none; }   /* 2026-12-05 실장님: 빨간 테두리 무서움 → 없앰, 값·배지만 색 */
@@ -5547,16 +5547,15 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var lbt = S.lbTab === 'alg' ? 'alg' : 'blood';
   h += '<div class="rxtab"><button data-lbt="blood" class="' + (lbt === 'blood' ? 'on' : '') + '">혈액 · 소변 검사</button><button data-lbt="alg" class="' + (lbt === 'alg' ? 'on' : '') + '">알러지 검사</button></div><div style="height:12px"></div>';
   if (lbt === 'alg') { $('#main').innerHTML = h + algCard(''); bindMd(); $$('[data-lbt]').forEach(function (b) { b.onclick = function () { S.lbTab = b.dataset.lbt; mdWeek(); }; }); return; }
-  h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
+  h += '<div class="ltdd">' + cp.chips + '</div>';   // 2026-12-06 실장님: 드롭다운은 맨 위 따로, 분류마다 카드 상자
   var LTC = {}; window.__ltTile = tile; window.__ltC = LTC;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
     // 2026-12-05 실장님: 분류는 처음엔 접어 두고 눌러서 펼침(펼친 상태 기억) · 분류마다 머리줄로 구분
     var nbad = L.filter(function (o) { return labFlag(o.last); }).length, op = !ltClose()[c[0]];
-    h += '<div class="ltcat' + (op ? ' open' : '') + '" data-ltk="' + c[0] + '"><button type="button" class="ltch" data-ltc="' + c[0] + '"><span class="ltn">' + c[1] + '</span><small>' + L.length + '개</small>' + (nbad ? '<em class="ltb">참고치 밖 ' + nbad + '</em>' : '') + '<svg class="ic ltcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ltgrid">' + (op ? L.map(tile).join('') : '') + '</div></div>';
+    h += '<div class="card ltcat' + (op ? ' open' : '') + '" data-ltk="' + c[0] + '"><button type="button" class="ltch" data-ltc="' + c[0] + '"><span class="ltn">' + c[1] + '</span><small>' + L.length + '개</small>' + (nbad ? '<em class="ltb">참고치 밖 ' + nbad + '</em>' : '') + '<svg class="ic ltcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ltgrid">' + (op ? L.map(tile).join('') : '') + '</div></div>';
     LTC[c[0]] = L;
   });
-  h += '</div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
   // 알러지 검사는 위 '알러지 검사' 단추로
   // 2026-12-05 실장님: 검사일 · 병원 기록 카드 뺌 (병원 일정에 이미 있음)   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
