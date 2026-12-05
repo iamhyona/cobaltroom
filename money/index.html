@@ -702,10 +702,12 @@ function go(v) {
 function MXT(k) { return S.view === 'all' ? '#mx_' + k : '#main'; }
 function renderAll() {
   var m = $('#main'); m.className = '';
-  if (!$('#mx_dash')) m.innerHTML = ['dash', 'cal', 'ana', 'month', 'year'].map(function (k) { return '<section class="mxs" id="mx_' + k + '"><div class="ld">불러오는 중…</div></section>'; }).join('');
-  getYear(S.y).then(function (d) { if (S.view !== 'all') return; renderDash(d); renderCal(d); }).catch(function () {});
-  getYear(S.my).then(function (d) { if (S.view !== 'all') return; renderMonth(d); }).catch(function () {});
-  renderAna(); renderYear();
+  // 2026-12-06 실장님: 개인·공용·핏치 가계부마다 하위메뉴 요약 · 달력 · 분석 · 연간(월별+연별) — S.sub가 고름
+  var SEC = { sum: ['dash'], cal: ['cal'], ana: ['ana'], yr: ['month', 'year'] }[S.sub || 'sum'] || ['dash'], key = SEC.join(',');
+  if (m.dataset.sec !== key || !$('#mx_' + SEC[0])) { m.dataset.sec = key; m.innerHTML = SEC.map(function (k) { return '<section class="mxs" id="mx_' + k + '"><div class="ld">불러오는 중…</div></section>'; }).join(''); }
+  if (SEC.indexOf('dash') >= 0 || SEC.indexOf('cal') >= 0) getYear(S.y).then(function (d) { if (S.view !== 'all') return; if (SEC.indexOf('dash') >= 0) renderDash(d); if (SEC.indexOf('cal') >= 0) renderCal(d); }).catch(function () {});
+  if (SEC.indexOf('month') >= 0) getYear(S.my).then(function (d) { if (S.view !== 'all') return; renderMonth(d); }).catch(function () {});
+  if (SEC.indexOf('ana') >= 0) renderAna(); if (SEC.indexOf('year') >= 0) renderYear();
 }
 function render(quiet) {
   var v = S.view, main = $('#main'); main.className = '';
@@ -1816,6 +1818,7 @@ setInterval(softRefresh, 60000);
 /* 시작 */
 // hyonanest (2026-11-22): 가계부는 왼쪽 메뉴(땡깡·공용·핏치)에서 고름, 로그인은 hyonanest 구글 로그인
 window.hnBook = function (k) {   // 2026-12-05 실장님 '대메뉴 누르면 마지막에 보던 하위 화면 말고 첫 화면': 같은 가계부여도 이번 달 첫 화면(대시보드)으로
+  var kk = String(k || '').split(':'); k = kk[0]; S.sub = kk[1] || 'sum';   // 2026-12-06 'hyuna:cal' = 개인 가계부 · 달력
   if (BOOKS.indexOf(k) < 0) return;
   var n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth() + 1; S.ls = null;
   if (k !== S.key) { ls.set('hnbook', k); pickWho(k); return; }
@@ -1824,6 +1827,7 @@ window.hnBook = function (k) {   // 2026-12-05 실장님 '대메뉴 누르면 �
 function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { return BOOKS.indexOf(x) >= 0; }); return l.length ? BOOKS.filter(function (x) { return l.indexOf(x) >= 0; }).join(',') : ''; }
 (function () {
   var saved = ls.get('pin'), b = (location.search.match(/[?&]b=(\w+)/) || [])[1] || ls.get('hnbook') || 'hyuna'; ls.set('hnbook', b);
+  S.sub = (location.search.match(/[?&]b=\w+:(\w+)/) || [])[1] || 'sum';
   if (!saved) return showPin();
   S.pin = saved;
   b = bkOk(b); if (b) pickWho(b); else showWho();
