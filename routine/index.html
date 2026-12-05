@@ -2875,7 +2875,7 @@ function bsFit(id) {   // 2026-12-05 실장님 아이폰: 코발트룸 안에서
   b.style.top = ''; b.style.bottom = ''; b.style.height = ''; b.classList.remove('bsfit');
   b.style.maxHeight = (window.innerHeight - top - 8) + 'px';
 }
-function bsLockP(on) { try { var pd = window.parent !== window && window.parent.document; if (!pd) return; pd.documentElement.style.overflow = on ? 'hidden' : ''; pd.body.style.overflow = on ? 'hidden' : ''; } catch (x) {} }
+function bsLockP(on) { return; try { var pd = window.parent !== window && window.parent.document; if (!pd) return; pd.documentElement.style.overflow = on ? 'hidden' : ''; pd.body.style.overflow = on ? 'hidden' : ''; } catch (x) {} }
 function openBs(id) {
   bsFit(id);
   $(id).scrollTop = 0; var bc = $(id).querySelector('.bsc'); if (bc) bc.scrollTop = 0;
