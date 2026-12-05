@@ -859,6 +859,13 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .vrow .vdt .vtm { font-size:inherit; font-weight:800; color:var(--txt); font-variant-numeric:tabular-nums; }
 .vrow .vdt .vtm.un { font-size:12px; font-weight:600; color:var(--mute); }
 .brow li.vrow { padding-top:14px !important; padding-bottom:14px !important; }
+
+/* 2026-12-05 실장님: 진료과별 최근 처방 — 세 줄 쌓기, 행간 넉넉히 */
+.brow li.rxr2 { display:flex !important; flex-direction:column; align-items:stretch !important; gap:8px; padding:16px 0 !important; }
+.rxr2 .rn { font-size:16px; font-weight:800; line-height:1.35; } .rxr2 .rn .rxnm { white-space:normal; flex-wrap:wrap; }
+.rxr2 .rc { display:flex; flex-wrap:wrap; gap:6px; } .rxr2 .rc span { font-size:12.5px; font-weight:600; line-height:1.4; padding:4px 10px; border-radius:999px; background:rgba(127,127,127,.12); color:var(--sub, #b0b8c1); }
+.rxr2 .rp { font-size:12.5px; color:var(--mute); font-weight:600; font-variant-numeric:tabular-nums; }
+.rxg2 { grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)) !important; gap:14px !important; }
 </style>
 </head>
 <body>
@@ -5368,10 +5375,13 @@ function rxLeftBar(r) {
   return '<div class="rxbar"><i style="width:' + p.toFixed(0) + '%"' + (left <= 7 ? ' class="soon"' : '') + '></i></div>';
 }
 function rxOn(r) { if (r.end && String(r.end).length > 10) r.end = String(r.end).slice(0, 10); return !r.end || r.end >= TODAY; }   // 종료일에 (요일)이 붙어 와도
-function rxRow(r) {
-  var sub = [r.dose, r.how].filter(Boolean).join(' · ');
-  return '<li class="tap" data-rx="' + r.id + '"><span class="n rxn"><b>' + esc(r.name || '약') + '</b>' + (r.ing ? '<small>' + esc(r.ing) + '</small>' : '') + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</span>' +
-    '<span class="d"><span class="mute">' + (rxOn(r) ? bShort(r.d) + '~' : bShort(r.d) + '~' + bShort(r.end)) + '</span></span></li>';
+function rxRow(r) {   // 2026-12-05 실장님: 행간 좁고 날짜가 글자와 겹침 → 약 이름(크게) / 먹는 법 칩 / 기간(작게) 세 줄로 쌓기
+  var unitK = function (x) { return String(x || '').replace(/^\.(\d)/, '0.$1').replace(/^([\d.]+)\s*T$/i, '$1정').replace(/^([\d.]+)\s*C$/i, '$1캡슐').replace(/^([\d.]+)\s*syr$/i, '$1주사').replace(/^([\d.]+)\s*포$/, '$1포'); };
+  var how = String(r.how || '').replace(/용법\s*입력\s*:?/g, '').replace(/(복용|사용)?하십시오|넣으십시오|바르십시오/g, '').replace(/식후즉시/g, '식후 바로 ').replace(/\s+/g, ' ').trim();
+  var chips = [unitK(r.dose)].concat(how.split(/\s*·\s*/)).filter(function (x) { return x && x.trim(); }).slice(0, 4);
+  return '<li class="tap rxr2" data-rx="' + r.id + '"><div class="rn">' + rxNameHtml(String(r.name || '약').replace(/^\((급|비|본인부담[^)]*)\)\s*/, '')) + '</div>' +
+    (chips.length ? '<div class="rc">' + chips.map(function (c) { return '<span>' + esc(c.trim()) + '</span>'; }).join('') + '</div>' : '') +
+    '<div class="rp">' + (rxOn(r) ? bShort(r.d) + '부터 먹는 중' : bShort(r.d) + ' ~ ' + bShort(r.end)) + '</div></li>';
 }
 function mdRx() {
   // 2026-11-29 실장님: 처방약 = 지금 먹는 약 모음(모양 · 효능 · 부작용 · 유의사항) + 진료과별 가장 최근 처방만. 약을 누르면 수정이 아니라 약 정보
