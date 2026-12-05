@@ -6031,6 +6031,7 @@ function algCard(go) {
   var b = '<div class="mute" style="font-size:12.5px;margin-bottom:10px">' + bYmd(String(d0).slice(0, 10)) + ' 채혈 · 결과지 원본은 아직 확인 전</div>';
   b += '<ul class="brow algl">' + pos.map(function (l) { var c = cls(l) || 0; return '<li><span class="n"><b>' + esc(l.item) + '</b></span><span class="algb"><i style="width:' + (c / 6 * 100).toFixed(0) + '%"></i></span><span class="d"><b>Class ' + c + '</b><small>' + esc(l.val) + '</small></span></li>'; }).join('') + '</ul>';
   if (neg.length) b += '<div class="algn"><small>음성</small> ' + neg.map(function (l) { return esc(l.item.replace(/\s*\(.*\)/, '')); }).join(' · ') + '</div>';
+  var i1 = b.length;
   // 2026-12-05 실장님 '클래스 같은 결과에 대한 안내가 없다': Class 단계표 + 기타 항목 설명
   // 2026-12-05 실장님 '정보가 눈에 안 들어온다': 기타 4개 = 2×2 카드(이름 · 판정 칩 · 큰 값 · 기준 막대 · 한 줄 설명), Class = 계단 막대 + 내 항목 이름
   var AOX = [[/IgE/i, '총 IgE', '전체 알레르기 항체 양', function (v) { return { z: [[0, 158, '정상']], max: 250, v: v, u: 'IU/mL' }; }], [/MPO/i, 'Anti-MPO', '혈관염 자가항체', null], [/PR3/i, 'Anti-PR3', '혈관염 자가항체', null], [/FeNO|산화질소/i, 'FeNO', '기관지 알레르기 염증', function (v) { return { z: [[0, 25, '낮음'], [25, 50, '중간'], [50, 80, '높음']], max: 80, v: v, u: 'ppb' }; }]];
@@ -6041,11 +6042,13 @@ function algCard(go) {
       g = '<div class="akg">' + G.z.map(function (z, i) { return '<i class="z' + i + '" style="left:' + (z[0] / G.max * 100) + '%;width:' + ((z[1] - z[0]) / G.max * 100) + '%"></i>'; }).join('') + '<b style="left:' + pos + '%"></b></div><div class="akl">' + G.z.map(function (z) { return '<span style="left:' + (z[1] / G.max * 100) + '%">' + z[1] + '</span>'; }).join('') + '</div>'; }
     else g = '<div class="akq"><span class="' + (ok ? 'on' : '') + '">음성</span><span class="' + (!ok && st ? 'on bad' : '') + '">양성</span></div>';
     return '<div class="akc"><div class="akh"><small>' + esc(ax ? ax[1] : l.item.replace(/\s*\(.*\)/, '')) + '</small>' + (st ? '<em class="' + (ok ? 'ok' : 'bad') + '">' + esc(st) + '</em>' : '') + '</div><b class="akv">' + esc(l.val) + '<small>' + esc(l.unit || '') + '</small></b>' + g + '<p>' + (ax ? ax[2] : '') + (l.ref ? ' · 참고 ' + esc(l.ref) : '') + '</p></div>'; }).join('') + '</div>';
+  var i2 = b.length;
   var CL = [[0, '0.35 미만', '음성'], [1, '0.35~0.7', '아주 약함'], [2, '0.7~3.5', '약함'], [3, '3.5~17.5', '중간'], [4, '17.5~50', '강함'], [5, '50~100', '아주 강함'], [6, '100 이상', '매우 강함']], who = {};
   pos.forEach(function (l) { var c = cls(l) || 0; (who[c] = who[c] || []).push(l.item.replace(/\s*\(.*\)/, '').replace(/^집먼지진드기\s*/, '진드기 ').replace(/D\.\s*pteronyssinus/i, 'Dp').replace(/D\.\s*farinae/i, 'Df')); });
   b += '<div class="algg"><div class="sub2">Class 읽는 법</div><p class="agp">그 물질에 반응하는 알레르기 항체 양을 <b>0~6단계</b>로 나눈 거예요. 높을수록 증상이 생기기 쉬워요.</p>'
     + '<div class="aglad">' + CL.map(function (c) { var w = who[c[0]]; return '<div class="agc' + (w ? ' on' : '') + '" style="--k:' + c[0] + '"><div class="agt">' + (w ? w.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '') + '</div><i style="height:' + (10 + c[0] * 9) + 'px"></i><b>' + c[0] + '</b><small>' + c[2] + '</small></div>'; }).join('') + '</div>'
     + '<div class="agr"><span>kU/L</span>' + CL.map(function (c) { return '<span>' + c[1].replace(' 미만', '↓').replace(' 이상', '↑') + '</span>'; }).join('') + '</div></div>';
+  if (!go) return hubCard('양성 반응', '', '', b.slice(0, i1), 'wide') + (i2 > i1 ? hubCard('기타 검사 수치', '', '', b.slice(i1, i2), 'wide') : '') + hubCard('Class 읽는 법', '', '', b.slice(i2).replace('<div class="sub2">Class 읽는 법</div>', ''), 'wide');   // 2026-12-06 실장님: 알러지 화면은 박스 3개로
   return hubCard('알러지 검사', go || '', go ? '검사기록' : '', b, 'wide');
 }
 function hubCard(t, go, gt, body, cls) { return '<div class="card hubc' + (cls ? ' ' + cls : '') + '"><div class="ct">' + t + (go ? '<button class="hgo" data-hub="' + go + '">' + gt + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' + body + '</div>'; }
