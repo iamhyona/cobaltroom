@@ -777,6 +777,9 @@ function bindTaps() {
   $$('[data-fxg]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 관리비 같은 분류를 누르면 최근 12개월 달마다
     openList({ title: b.dataset.fxg, sub: '최근 12개월 ' + b.dataset.fxg, y: S.y, m: 0, type: '지출', field: 'fxg', val: b.dataset.fxg, mbar: 1, sheet: 1 });
   }; });
+  $$('[data-incg]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 월급·부수입도 누르면 최근 12개월 들어온 돈 + 내역
+    openList({ title: b.dataset.incg, sub: '최근 12개월 ' + b.dataset.incg, y: S.y, m: 0, type: '수입', field: 'incg', val: b.dataset.incg, mbar: 1, sheet: 1 });
+  }; });
   $$('[data-fx]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 고정지출 줄 누르면 올해 그 곳에 낸 돈 (월별 + 내역)
     openList({ title: b.dataset.fx, sub: '최근 12개월 ' + b.dataset.fx, y: S.y, m: 0, type: '지출', field: 'svc', val: b.dataset.fx, mbar: 1, sheet: 1 });
   }; });
@@ -870,7 +873,7 @@ function incomeCard(mr, mi, prev) {
   var mx = Math.max.apply(null, ks.map(function (k) { return G[k].v; }));
   return '<div class="card"><div class="ct">수입 구성<small>' + ks.length + '종류</small></div><ul class="leg bars">' + ks.map(function (k) {
     var d = prev ? G[k].v - (pG[k] || 0) : null;
-    return '<li><div class="row1"><span class="n">' + esc(k) + '<span class="p">' + (mi > 0 ? Math.round(G[k].v / mi * 100) : 0) + '% · ' + G[k].n + '건</span></span><b>' + won(G[k].v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(G[k].v / mx * 100, 1) + '%"></div></div>'
+    return '<li class="fxtap" data-incg="' + esc(k) + '"><div class="row1"><span class="n">' + esc(k) + '<span class="p">' + (mi > 0 ? Math.round(G[k].v / mi * 100) : 0) + '% · ' + G[k].n + '건</span></span><b>' + won(G[k].v) + '</b></div><div class="trk"><div class="fil" style="width:' + Math.max(G[k].v / mx * 100, 1) + '%"></div></div>'
       + (d != null ? '<small class="ind ' + (d > 0 ? 'inc' : d < 0 ? 'exp' : 'mute') + '">지난달 대비 ' + (d > 0 ? '+' : d < 0 ? '-' : '') + fmt(Math.abs(d)) + '원</small>' : '') + '</li>';
   }).join('') + '</ul></div>';
 }
@@ -1186,7 +1189,7 @@ function lsMatch(o, r) {
   if (o.m && r.m !== o.m) return false;
   if (o.type === '수입' && r.type !== '수입') return false;
   if (o.type === '지출' && !isExp(r)) return false;
-  if (o.field && (o.field === 'kind' ? kindOf(r) : o.field === 'svc' ? svcName(r) : o.field === 'fxg' ? fixGrp(r) : (r[o.field] || '미분류')) !== o.val) return false;
+  if (o.field && (o.field === 'kind' ? kindOf(r) : o.field === 'svc' ? svcName(r) : o.field === 'fxg' ? fixGrp(r) : o.field === 'incg' ? incGrp(r) : (r[o.field] || '미분류')) !== o.val) return false;
   return true;
 }
 function renderList(oo) {
@@ -1213,10 +1216,10 @@ function renderList(oo) {
         var mv = rows.filter(function (r) { return r.m === mm && String(r.date).slice(0, 4) === String(yy); }).reduce(function (a2, r) { return a2 + sv(r); }, 0);
         MB.push({ y: yy, m: mm, v: mv }); mx = Math.max(mx, mv); if (mv > 0 && q > 0) { pd += mv; cnt++; } }
       var lastPaid = MB.slice(0, 11).filter(function (x) { return x.v > 0; }).pop(), prevPaid = lastPaid ? MB.slice(0, MB.indexOf(lastPaid)).filter(function (x) { return x.v > 0; }).pop() : null;
-      head += '<div class="card mbx"><div class="ct">달마다 낸 돈<small>최근 12개월 · 평균 ' + fmt(cnt ? Math.round(pd / cnt) : 0) + '원</small></div>'
+      head += '<div class="card mbx"><div class="ct">' + (inc ? '달마다 들어온 돈' : '달마다 낸 돈') + '<small>최근 12개월 · 평균 ' + fmt(cnt ? Math.round(pd / cnt) : 0) + '원</small></div>'
         + (lastPaid ? '<div class="mbs"><div><small>' + lastPaid.m + '월</small><b>' + won(lastPaid.v) + '</b></div>' + (prevPaid ? '<div><small>' + prevPaid.m + '월보다</small><b class="' + (lastPaid.v > prevPaid.v ? 'exp' : lastPaid.v < prevPaid.v ? 'inc' : '') + '">' + (lastPaid.v === prevPaid.v ? '같아요' : (lastPaid.v > prevPaid.v ? '+' : '-') + fmt(Math.abs(lastPaid.v - prevPaid.v)) + '원') + '</b></div>' : '<div></div>') + '<div><small>12개월 합계</small><b>' + won(MB.reduce(function (a2, x) { return a2 + x.v; }, 0)) + '</b></div></div>' : '')
-        + '<div class="mbg">' + MB.map(function (x, i) { return '<div class="' + (i === 11 ? 'cur' : '') + '"><em>' + (x.v ? (x.v >= 10000 ? Math.round(x.v / 1000) / 10 + '만' : fmt(x.v)) : '') + '</em><i style="height:' + (x.v ? Math.max(6, x.v / mx * 100) : 2) + '%"></i><small>' + (x.m === 1 || i === 0 ? String(x.y).slice(2) + '.' : '') + x.m + '월</small></div>'; }).join('') + '</div>'
-        + (!MB[11].v ? '<div class="note">이번 달은 아직 안 나갔어요</div>' : '') + '</div>';
+        + '<div class="mbg">' + MB.map(function (x, i) { return '<div class="' + (i === 11 ? 'cur' : '') + '"><em>' + (x.v ? (x.v >= 10000 ? Math.round(x.v / 1000) / 10 + '만' : fmt(x.v)) : '') + '</em><i style="height:' + (x.v ? Math.max(6, x.v / mx * 100) : 2) + '%"></i><small>' + x.m + '월</small></div>'; }).join('') + '</div>'
+        + (!MB[11].v ? '<div class="note">' + (inc ? '이번 달은 아직 안 들어왔어요' : '이번 달은 아직 안 나갔어요') + '</div>' : '') + '</div>';
     }
     if (o.sheet) { $('#dtB').innerHTML = '<h3 class="dth">' + esc(o.title) + '</h3>' + head + (rows.length ? itemsHtml(rows, null) : '<div class="empty">내역이 없어요</div>'); bindItems(); return; }
     $('#main').innerHTML = '<div class="nav2"><button class="back" id="lsB">' + esc(o.title) + '</button></div>' + (o.filter ? '' : ds.map(errCard).join('')) + head
