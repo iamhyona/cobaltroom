@@ -1099,6 +1099,7 @@ function renderMonth(d) {
   $(MXT('month')).className = 'one';
   var yt = totals(d.rows), list = '', MS = [], nw = new Date();
   for (var q = 1; q <= 12; q++) { var tq = totals(d.rows.filter(function (r) { return r.m === q; })); MS.push({ k: q + '월', i: tq.i, e: tq.e, v: q, cur: S.my === nw.getFullYear() && q === nw.getMonth() + 1 }); }
+  var fq = MS.findIndex(function (x) { return x.i || x.e; }); MS = fq > 0 ? MS.slice(Math.min(fq, 6)) : MS;   // 기록 있는 달부터 (최소 6달은 보이게)
   for (var i = 1; i <= 12; i++) {
     var rs = d.rows.filter(function (r) { return r.m === i; }), t = totals(rs);
     var has = rs.length || d.months.indexOf(i) >= 0;
