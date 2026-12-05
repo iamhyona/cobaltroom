@@ -5499,12 +5499,12 @@ function mdList() {
   $('#main').innerHTML = h; bindMd();
 }
 // MEDICAL 항목: 검사 항목별 추이 · 기록 · 전체 항목
-function ltOpen() { try { return JSON.parse(localStorage.getItem('memo:ltOpen') || '{}') || {}; } catch (e) { return {}; } }
+function ltClose() { try { return JSON.parse(localStorage.getItem('memo:ltClose') || '{}') || {}; } catch (e) { return {}; } }   // 2026-12-06 실장님: 분류는 열림이 기본, 접은 것만 기억
 document.addEventListener('click', function (e) {   // 2026-12-05 검사 분류 펼치기·접기 (화면 다시 안 그리고 그 분류만)
   var b = e.target.closest && e.target.closest('[data-ltc]'); if (!b) return;
-  var k = b.dataset.ltc, box = b.parentNode, o = ltOpen(), on = !box.classList.contains('open');
-  if (on) { o[k] = 1; var g = box.querySelector('.ltgrid'); if (g && !g.children.length && window.__ltC && window.__ltC[k]) { g.innerHTML = window.__ltC[k].map(window.__ltTile).join(''); try { gfillRun && gfillRun(); } catch (x) {} } } else delete o[k];
-  box.classList.toggle('open', on); try { localStorage.setItem('memo:ltOpen', JSON.stringify(o)); } catch (x) {}
+  var k = b.dataset.ltc, box = b.parentNode, o = ltClose(), on = !box.classList.contains('open');
+  if (on) { delete o[k]; var g = box.querySelector('.ltgrid'); if (g && !g.children.length && window.__ltC && window.__ltC[k]) { g.innerHTML = window.__ltC[k].map(window.__ltTile).join(''); try { gfillRun && gfillRun(); } catch (x) {} } } else o[k] = 1;
+  box.classList.toggle('open', on); try { localStorage.setItem('memo:ltClose', JSON.stringify(o)); } catch (x) {}
 });
 function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(타일)으로, 누르면 설명 + 지난 기록 전부
   var its = labItems();
@@ -5543,20 +5543,25 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       (bar0 ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + bar0 + '</span></span>' : '') +
       (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + '</span>' : '') +
       '</button>'; };
+  // 2026-12-06 실장님: 검사기록 = 혈액·소변 검사 / 알러지 검사 두 메뉴 (처방약과 같은 작은 단추 묶음)
+  var lbt = S.lbTab === 'alg' ? 'alg' : 'blood';
+  h += '<div class="rxtab"><button data-lbt="blood" class="' + (lbt === 'blood' ? 'on' : '') + '">혈액 · 소변 검사</button><button data-lbt="alg" class="' + (lbt === 'alg' ? 'on' : '') + '">알러지 검사</button></div><div style="height:12px"></div>';
+  if (lbt === 'alg') { $('#main').innerHTML = h + algCard(''); bindMd(); $$('[data-lbt]').forEach(function (b) { b.onclick = function () { S.lbTab = b.dataset.lbt; mdWeek(); }; }); return; }
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   var LTC = {}; window.__ltTile = tile; window.__ltC = LTC;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
     // 2026-12-05 실장님: 분류는 처음엔 접어 두고 눌러서 펼침(펼친 상태 기억) · 분류마다 머리줄로 구분
-    var nbad = L.filter(function (o) { return labFlag(o.last); }).length, op = !!ltOpen()[c[0]];
+    var nbad = L.filter(function (o) { return labFlag(o.last); }).length, op = !ltClose()[c[0]];
     h += '<div class="ltcat' + (op ? ' open' : '') + '" data-ltk="' + c[0] + '"><button type="button" class="ltch" data-ltc="' + c[0] + '"><span class="ltn">' + c[1] + '</span><small>' + L.length + '개</small>' + (nbad ? '<em class="ltb">참고치 밖 ' + nbad + '</em>' : '') + '<svg class="ic ltcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ltgrid">' + (op ? L.map(tile).join('') : '') + '</div></div>';
     LTC[c[0]] = L;
   });
   h += '</div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
-  h += algCard('');
+  // 알러지 검사는 위 '알러지 검사' 단추로
   // 2026-12-05 실장님: 검사일 · 병원 기록 카드 뺌 (병원 일정에 이미 있음)   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
   $('#main').innerHTML = h; bindMd(); bindCat('mlc3', '');
+  $$('[data-lbt]').forEach(function (b) { b.onclick = function () { S.lbTab = b.dataset.lbt; mdWeek(); }; });
 }
 function vlDraw() {
   var box = $('#vlBox'); if (!box) return; var vs = vList(), md = S.vlM || 'y';
