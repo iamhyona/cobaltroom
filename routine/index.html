@@ -5463,7 +5463,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && (x[4] || x[5] || x[6]) ? '<span class="tex">' + (x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) + '</span>' : '') +   // 2026-12-05 실장님: 정보를 덩어리로 나눠 구분 — 설명 상자
       (labBar0(l) ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + labBar0(l) + '</span></span>' : '') +
-      (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + (!labQual(l) && labRange(l.ref || LAB_DEFREF[l.item] || '') ? '<small class="tgb">초록 띠 = 정상 범위</small>' : '') + '</span>' : '') +
+      (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + '</span>' : '') +
       '</button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
