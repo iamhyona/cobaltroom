@@ -871,6 +871,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
 @media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
+.rxg2 { display:block !important; columns:3 320px; column-gap:14px; } .rxg2 > .card { break-inside:avoid; margin:0 0 14px !important; display:block; width:100%; }   /* 2026-12-05 진료과별 처방: 높이 제각각 → 벽돌 쌓기로 구멍 없게 */
 </style>
 </head>
 <body>
