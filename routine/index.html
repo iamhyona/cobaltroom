@@ -2900,7 +2900,7 @@ function bsFit(id) {   // 2026-12-05 실장님 아이폰: 코발트룸 안에서
 }
 function bsLockP(on) { return; try { var pd = window.parent !== window && window.parent.document; if (!pd) return; pd.documentElement.style.overflow = on ? 'hidden' : ''; pd.body.style.overflow = on ? 'hidden' : ''; } catch (x) {} }
 function openBs(id) {
-  bsFit(id);
+  bsPrep($(id)); bsFit(id);
   $(id).scrollTop = 0; var bc = $(id).querySelector('.bsc'); if (bc) bc.scrollTop = 0;
   $('#dimbg').classList.add('open'); $(id).classList.add('open');
   document.documentElement.classList.add('lock'); bsLockP(true);
@@ -2928,15 +2928,17 @@ function bsSwipe(b) {
     y0 = null;
   });
 }
-$$('.bs').forEach(function (b) {
-  // 2026-12-05 실장님 '아이폰에서 스크롤 안 되고 닫기 버튼 없어짐': 창 전체가 한 덩어리로 밀리던 것 → 머리(닫기)는 고정, 내용 칸(.bsc)만 스크롤
-  var c = document.createElement('div'); c.className = 'bsc'; while (b.firstChild) c.appendChild(b.firstChild); b.appendChild(c); b.classList.add('bsf');
-  var h = document.createElement('div'); h.className = 'bsh';
-  h.innerHTML = '<i></i><button type="button" class="bsx" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+function bsPrep(b) {   // 2026-12-05 실장님 '약 클릭하면 닫기 버튼도 없고 쓸어내려도 안 닫힌다': 나중에 만들어지는 창(약·영법 등)도 모두 같은 구조 — 고정 머리(손잡이·닫기) + 내용 칸만 스크롤
+  if (!b || b.classList.contains('bsf')) return;
+  var h0 = [].filter.call(b.children, function (x) { return x.classList.contains('bsh'); })[0];
+  var c = document.createElement('div'); c.className = 'bsc'; [].slice.call(b.childNodes).forEach(function (n) { if (n !== h0) c.appendChild(n); }); b.appendChild(c); b.classList.add('bsf');
+  var h = h0 || document.createElement('div');
+  if (!h0) { h.className = 'bsh'; h.innerHTML = '<i></i><button type="button" class="bsx" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; }
   b.insertBefore(h, b.firstChild);
-  h.querySelector('.bsx').onclick = closeBs;
-  bsSwipe(b);
-});
+  var x = h.querySelector('.bsx'); if (x) x.onclick = closeBs;
+  if (!b.__sw) { b.__sw = 1; bsSwipe(b); }
+}
+$$('.bs').forEach(bsPrep);
 function closeBs() { window.__bsOpen = null; bsLockP(false); document.documentElement.classList.remove('lock'); $('#dimbg').classList.remove('open'); $$('.bs').forEach(function (b) { b.classList.remove('open'); }); if (document.activeElement) document.activeElement.blur(); }
 $('#dimbg').onclick = closeBs;
 // 삭제 버튼: 한 번 더 눌러야 삭제
@@ -4853,7 +4855,7 @@ var SRP = null;
 (function () {
   var d = document.createElement('div'); d.className = 'bs srp'; d.id = 'srb';
   d.innerHTML = '<div class="bsh"><i></i><button type="button" class="bsx" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="srh2" id="srH"></div><div id="srBd"></div>';
-  document.body.appendChild(d); d.querySelector('.bsx').onclick = closeBs; bsSwipe(d);   // 닫기 버튼 · 아래로 쓸어 닫기
+  document.body.appendChild(d); d.querySelector('.bsx').onclick = closeBs; d.__sw = 1; bsSwipe(d);   // 닫기 버튼 · 아래로 쓸어 닫기
 })();
 function swPB(kind, s) { var r = null; (S.D.swim || []).forEach(function (x) { if (x.kind === kind && x.stroke === s && (!r || x.d > r.d)) r = x; }); return r; }
 function fmtSec(v) { if (v == null) return '-'; var mn = Math.floor(v / 60), s = v - mn * 60; return (mn ? mn + '분 ' : '') + Math.floor(s) + '초' + pad(Math.round((s % 1) * 100) % 100); }
