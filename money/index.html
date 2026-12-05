@@ -1767,15 +1767,13 @@ function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { retu
     if (!box || innerWidth < 900) return;
     var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
     var W = box.clientWidth, run = [];
-    var flush = function () { if (run.length % 2 === 1) run[run.length - 1].classList.add('gfill'); run = []; };
-    [].forEach.call(box.children, function (el) {
-      el.classList.remove('gfill');
-      if (getComputedStyle(el).display === 'none' || el.offsetParent === null && el.tagName !== 'SCRIPT') return;
-      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
-      var half = el.getBoundingClientRect().width < W * 0.7;
-      if (half) run.push(el); else flush();
-    });
+    var flush = function () { if (run.length % 2 === 1) run[run.length - 1]._gw = true; run = []; };
+    var items = [].filter.call(box.children, function (el) { return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && getComputedStyle(el).display !== 'none'; });
+    var halves = items.map(function (el) { return el.classList.contains('gfill') || el.getBoundingClientRect().width < W * 0.7; });   // gfill = 원래 반폭 (재기 전에 지우면 줄었다 늘었다 함)
+    var want = [];
+    items.forEach(function (el, i) { if (halves[i]) run.push(el); else flush(); });
     flush();
+    items.forEach(function (el) { var g = el.classList.contains('gfill'), w2 = !!el._gw; if (g !== w2) el.classList.toggle('gfill', w2); el._gw = false; });
   }
   var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
   var mo = new MutationObserver(all);

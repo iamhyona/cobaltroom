@@ -837,7 +837,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 
 /* 2026-12-05 실장님: 검사기록 분류별 타일 · 누르면 설명 시트 */
 .ltcat { margin-top:20px; } .ltch { font-size:15px; font-weight:800; margin-bottom:10px; display:flex; align-items:baseline; gap:8px; } .ltch small { font-size:12px; color:var(--mute); font-weight:600; }
-.ltgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+.ltgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; }
 .ltile { text-align:left; border:0; background:var(--bg); color:var(--txt); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; min-width:0; font:inherit; }
 .ltile.bad { box-shadow:none; }   /* 2026-12-05 실장님: 빨간 테두리 무서움 → 없앰, 값·배지만 색 */
 .ltile .tn { display:flex; flex-direction:column; min-width:0; } .ltile .tn b { font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ltile .tn small { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -870,6 +870,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 /* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
 @media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
+@media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
 </style>
 </head>
 <body>
@@ -5276,7 +5277,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(u) + '</small>' + flagHtml(f) + '</span>' +
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
       '<span class="tf"><span class="tr2">' + spk(o.q, !!f) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + '</small></span></button>'; };
-  h += '<div class="card"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
+  h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
     h += '<div class="ltcat"><div class="ltch">' + c[1] + '<small>' + L.length + '개' + (L.filter(function (o) { return labFlag(o.last); }).length ? ' · 참고치 밖 ' + L.filter(function (o) { return labFlag(o.last); }).length : '') + '</small></div><div class="ltgrid">' + L.map(tile).join('') + '</div></div>';
@@ -5752,15 +5753,13 @@ if (S.pin) {
     if (!box || innerWidth < 900) return;
     var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
     var W = box.clientWidth, run = [];
-    var flush = function () { if (run.length % 2 === 1) run[run.length - 1].classList.add('gfill'); run = []; };
-    [].forEach.call(box.children, function (el) {
-      el.classList.remove('gfill');
-      if (getComputedStyle(el).display === 'none' || el.offsetParent === null && el.tagName !== 'SCRIPT') return;
-      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
-      var half = el.getBoundingClientRect().width < W * 0.7;
-      if (half) run.push(el); else flush();
-    });
+    var flush = function () { if (run.length % 2 === 1) run[run.length - 1]._gw = true; run = []; };
+    var items = [].filter.call(box.children, function (el) { return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && getComputedStyle(el).display !== 'none'; });
+    var halves = items.map(function (el) { return el.classList.contains('gfill') || el.getBoundingClientRect().width < W * 0.7; });   // gfill = 원래 반폭 (재기 전에 지우면 줄었다 늘었다 함)
+    var want = [];
+    items.forEach(function (el, i) { if (halves[i]) run.push(el); else flush(); });
     flush();
+    items.forEach(function (el) { var g = el.classList.contains('gfill'), w2 = !!el._gw; if (g !== w2) el.classList.toggle('gfill', w2); el._gw = false; });
   }
   var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
   var mo = new MutationObserver(all);
