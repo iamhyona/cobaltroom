@@ -906,7 +906,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .agc { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; } .agc i { display:block; width:100%; border-radius:6px 6px 2px 2px; background:rgba(255,255,255,.08); }
 .agc.on i { background:rgba(229,72,77,calc(.35 + var(--k) * .1)); } .agc b { font-size:15px; font-weight:800; color:var(--mute); } .agc.on b { color:#e5484d; }
 .agc small { font-size:10.5px; color:var(--mute); white-space:nowrap; } .agc.on small { color:var(--txt); font-weight:700; }
-.agt { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:0; } .agt span { font-size:10px; line-height:1.2; font-weight:700; color:#e5484d; text-align:center; word-break:keep-all; }
+.agt { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:0; } .agt span { overflow-wrap:anywhere; max-width:100%; font-size:10px; line-height:1.2; font-weight:700; color:#e5484d; text-align:center; word-break:keep-all; }
 .agr { display:grid; grid-template-columns:28px repeat(7, minmax(0,1fr)); gap:4px; margin-top:6px; } .agr span { font-size:9.5px; color:var(--faint, #6b7684); text-align:center; white-space:nowrap; overflow:hidden; } .agr span:first-child { text-align:left; }
 .algo .algx { white-space:normal; overflow-wrap:anywhere; display:block; font-style:normal; font-size:11.5px; line-height:1.45; color:var(--mute); margin-top:4px; font-weight:500; }
 .algg { margin-top:18px; } .algg p { font-size:13px; line-height:1.6; color:var(--sub); margin:4px 0 10px; }
@@ -5904,7 +5904,7 @@ function algCard(go) {
     else g = '<div class="akq"><span class="' + (ok ? 'on' : '') + '">음성</span><span class="' + (!ok && st ? 'on bad' : '') + '">양성</span></div>';
     return '<div class="akc"><div class="akh"><small>' + esc(ax ? ax[1] : l.item.replace(/\s*\(.*\)/, '')) + '</small>' + (st ? '<em class="' + (ok ? 'ok' : 'bad') + '">' + esc(st) + '</em>' : '') + '</div><b class="akv">' + esc(l.val) + '<small>' + esc(l.unit || '') + '</small></b>' + g + '<p>' + (ax ? ax[2] : '') + (l.ref ? ' · 참고 ' + esc(l.ref) : '') + '</p></div>'; }).join('') + '</div>';
   var CL = [[0, '0.35 미만', '음성'], [1, '0.35~0.7', '아주 약함'], [2, '0.7~3.5', '약함'], [3, '3.5~17.5', '중간'], [4, '17.5~50', '강함'], [5, '50~100', '아주 강함'], [6, '100 이상', '매우 강함']], who = {};
-  pos.forEach(function (l) { var c = cls(l) || 0; (who[c] = who[c] || []).push(l.item.replace(/\s*\(.*\)/, '').replace(/^집먼지진드기\s*/, '진드기 ')); });
+  pos.forEach(function (l) { var c = cls(l) || 0; (who[c] = who[c] || []).push(l.item.replace(/\s*\(.*\)/, '').replace(/^집먼지진드기\s*/, '진드기 ').replace(/D\.\s*pteronyssinus/i, 'Dp').replace(/D\.\s*farinae/i, 'Df')); });
   b += '<div class="algg"><div class="sub2">Class 읽는 법</div><p class="agp">그 물질에 반응하는 알레르기 항체 양을 <b>0~6단계</b>로 나눈 거예요. 높을수록 증상이 생기기 쉬워요.</p>'
     + '<div class="aglad">' + CL.map(function (c) { var w = who[c[0]]; return '<div class="agc' + (w ? ' on' : '') + '" style="--k:' + c[0] + '"><div class="agt">' + (w ? w.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '') + '</div><i style="height:' + (10 + c[0] * 9) + 'px"></i><b>' + c[0] + '</b><small>' + c[2] + '</small></div>'; }).join('') + '</div>'
     + '<div class="agr"><span>kU/L</span>' + CL.map(function (c) { return '<span>' + c[1].replace(' 미만', '↓').replace(' 이상', '↑') + '</span>'; }).join('') + '</div></div>';
