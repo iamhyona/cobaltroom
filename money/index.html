@@ -699,7 +699,7 @@ function go(v) {
   render();
 }
 // 2026-12-06 실장님: 홈·달력·월별·연별·분석 탭 없이 한 화면에 다 — 각 화면을 한 페이지의 칸(#mx_…)에 차례로 그림
-function MT(k) { return S.view === 'all' ? '#mx_' + k : '#main'; }
+function MXT(k) { return S.view === 'all' ? '#mx_' + k : '#main'; }
 function renderAll() {
   var m = $('#main'); m.className = '';
   if (!$('#mx_dash')) m.innerHTML = ['dash', 'cal', 'ana', 'month', 'year'].map(function (k) { return '<section class="mxs" id="mx_' + k + '"><div class="ld">불러오는 중…</div></section>'; }).join('');
@@ -958,7 +958,7 @@ function renderDash(d) {
   }).join('') + '</div><ul class="leg nets">' + bym.map(function (v, i) { return (v || biy[i]) ? '<li><span class="n">' + (i + 1) + '월 남은 돈</span><span class="v ' + (biy[i] - v < 0 ? 'exp' : 'inc') + '">' + (biy[i] - v < 0 ? '-' : '+') + fmt(Math.abs(biy[i] - v)) + '원</span></li>' : ''; }).join('') + '</ul></div>';
   h += '<div class="sec">연간 요약</div>' + sumCard(yt, S.y + '년 합계', ysc) + mbc + subYearCard(d.rows)   // 2026-12-05 실장님: 월별 지출·월별 수입 그래프는 '수입·지출 비교'와 겹쳐서 뺌
 ;   // 2026-11-29 실장님: 위 달 요약과 겹치던 연간 카테고리·결제수단·카드 표는 뺌 (연별 · 분석 탭에 있음)
-  $(MT('dash')).innerHTML = h;
+  $(MXT('dash')).innerHTML = h;
   bindMonthNav('dm'); bindMore(); bindTaps();
   $$('[data-cm]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var y0 = window.scrollY; shiftMonth(+b.dataset.cm); requestAnimationFrame(function () { window.scrollTo(0, y0); }); }; });
 }
@@ -1048,7 +1048,7 @@ function renderCal(d) {
   }
   var mt = totals(mr);
   var list = S.sel ? mr.filter(function (r) { return r.date === S.sel; }) : mr;
-  $(MT('cal')).innerHTML = navHead(y + '년 ' + m + '월', 'cm') + errCard(d)
+  $(MXT('cal')).innerHTML = navHead(y + '년 ' + m + '월', 'cm') + errCard(d)
     + '<div class="cal"><div class="wk">' + W.map(function (w) { return '<div>' + w + '</div>'; }).join('') + '</div><div class="grid">' + cells + '</div></div>'
     + '<div class="mini"><div><small>지출</small><b class="exp">' + fmt(mt.e) + '</b></div><div><small>수입</small><b class="inc">' + fmt(mt.i) + '</b></div><div><small>남은 돈</small><b>' + fmt(mt.i - mt.e) + '</b></div></div>'
     + '<div class="lh"><div class="t">' + (S.sel ? Number(S.sel.slice(5, 7)) + '월 ' + Number(S.sel.slice(8, 10)) + '일 <button class="all" id="calAll">월 전체 보기</button>' : m + '월 전체') + '</div>' + sortBar() + '</div>'
@@ -1074,7 +1074,7 @@ $('#pkNext').onclick = function () { pkY++; drawPicker(); };
 
 /* ───── MONTH ───── */
 function renderMonth(d) {
-  $(MT('month')).className = 'one';
+  $(MXT('month')).className = 'one';
   var yt = totals(d.rows), list = '';
   for (var i = 1; i <= 12; i++) {
     var rs = d.rows.filter(function (r) { return r.m === i; }), t = totals(rs);
@@ -1082,7 +1082,7 @@ function renderMonth(d) {
     if (!has && !t.e && !t.i) continue;   // 2026-11-29 실장님: 기록 없는 달(-0원 +0원)은 안 보이게
     list += '<button class="' + (has ? '' : 'dim') + '" data-m="' + i + '"><span class="k">' + i + '월</span><span class="vv"><span class="exp tapx" data-ty="지출">-' + fmt(t.e) + '원</span><span class="inc tapx" data-ty="수입">+' + fmt(t.i) + '원</span></span><span class="ch"></span></button>';
   }
-  $(MT('month')).innerHTML = '<div class="nav2"><button class="lbl plain">' + S.my + '년</button><div class="arw"><button id="myP"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="myN"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>' + errCard(d)
+  $(MXT('month')).innerHTML = '<div class="nav2"><button class="lbl plain">' + S.my + '년</button><div class="arw"><button id="myP"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="myN"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>' + errCard(d)
     + sumCard(yt, S.my + '년 합계', { y: S.my, m: 0, name: S.my + '년', sub: S.my + '년' }) + '<div class="ml">' + list + '</div>';
   $('#myP').onclick = function () { S.my--; render(); };
   $('#myN').onclick = function () { S.my++; render(); };
@@ -1096,12 +1096,12 @@ function renderMonth(d) {
 
 /* ───── YEAR ───── */
 function renderYear() {
-  $(MT('year')).className = 'one';
+  $(MXT('year')).className = 'one';
   var p = getYears();
   p.then(function (l) {
     if (S.view !== 'year' && S.view !== 'all') return;
     var all = l.reduce(function (a, x) { return { e: a.e + x.exp, i: a.i + x.inc }; }, { e: 0, i: 0 });
-    $(MT('year')).innerHTML = '<div class="sec">연도별</div>' + sumCard(all, '전체 합계', { y: 'all', m: 0, name: '전체', sub: '전체 기간' }) + '<div class="ml">' + l.slice().reverse().map(function (x) {
+    $(MXT('year')).innerHTML = '<div class="sec">연도별</div>' + sumCard(all, '전체 합계', { y: 'all', m: 0, name: '전체', sub: '전체 기간' }) + '<div class="ml">' + l.slice().reverse().map(function (x) {
       return '<button data-y="' + x.y + '"><span class="k">' + x.y + '년</span><span class="vv"><span class="exp tapx" data-ty="지출">-' + fmt(x.exp) + '원</span><span class="inc tapx" data-ty="수입">+' + fmt(x.inc) + '원</span><small>남은 돈 ' + fmt(x.inc - x.exp) + '원</small></span><span class="ch"></span></button>';
     }).join('') + '</div>';
     $$('.ml button[data-y]').forEach(function (b) { b.onclick = function () { S.my = Number(b.dataset.y); go('month'); }; });
@@ -1110,7 +1110,7 @@ function renderYear() {
       openList({ title: yy + '년 ' + s.dataset.ty, sub: yy + '년', y: yy, m: 0, type: s.dataset.ty });
     }; });
     bindTaps();
-  }).catch(function (e) { $(MT('year')).innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; });
+  }).catch(function (e) { $(MXT('year')).innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; });
 }
 
 
@@ -1188,9 +1188,9 @@ function renderAna() {
     // 7. 카테고리 비중 (막대)
     h += barCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), 'anc', { y: y, m: m, name: m + '월', sub: y + '년 ' + m + '월' }, 'cat');
     h += '</div>';
-    $(MT('ana')).innerHTML = h;
+    $(MXT('ana')).innerHTML = h;
     bindMonthNav('an'); bindTaps(); bindMore();
-  }).catch(function (e) { $(MT('ana')).innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; });
+  }).catch(function (e) { $(MXT('ana')).innerHTML = '<div class="empty">' + esc(errMsg(e)) + '</div>'; });
 }
 
 /* ───── 내역 목록 (합계·카테고리 눌렀을 때) ───── */
