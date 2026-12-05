@@ -426,7 +426,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mbg i { display:block; width:70%; max-width:26px; border-radius:5px 5px 2px 2px; background:var(--exp, #e5484d); opacity:.75; } .mbg .cur i { opacity:1; }
 .mbg em { font-style:normal; font-size:10px; color:var(--sub); white-space:nowrap; } .mbg small { font-size:10.5px; color:var(--mute); }
 .bs, .bs .bsc, #dtB { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; } .mbg em { white-space:nowrap; font-size:10px; letter-spacing:-.3px; }
-.emb nav#nav { display:none !important; } .emb .bks { display:none !important; } #main > section + section { margin-top:28px; } .mxs.one, .mxs { display:block; }.smh{padding:22px 20px 20px}.smh>small{display:block;font-size:14px;color:var(--mute);font-weight:600}.smh>b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 16px}.smh .won{font-size:18px;margin-left:2px}.smbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%;border-radius:5px;background:var(--exp)}.smbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:6px 0 16px}.sm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm2 div,.sm3 div{min-width:0}.sm2 small,.sm3 small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}.sm2 b{font-size:20px;font-weight:800}.sm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;text-align:center}.sm3 b{font-size:18px;font-weight:800}.smt{list-style:none;margin:0;padding:0}.smt li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px 10px;padding:10px 0}.smt .r{font-weight:800;color:var(--mute)}.smt .n{font-weight:700}.smt .v{font-weight:800}.smt .tb{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.smt .tb i{display:block;height:100%;background:var(--exp);border-radius:3px;opacity:.8}</style>
+.emb nav#nav { display:none !important; } .emb .bks { display:none !important; } #main > section + section { margin-top:28px; } .mxs.one, .mxs { display:block; }.smh{padding:22px 20px 20px}.smh>small{display:block;font-size:14px;color:var(--mute);font-weight:600}.smh>b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 16px}.smh .won{font-size:18px;margin-left:2px}.smbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.smbar i{display:block;height:100%;border-radius:5px;background:var(--exp)}.smbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:6px 0 16px}.sm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sm2 div,.sm3 div{min-width:0}.sm2 small,.sm3 small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}.sm2 b{font-size:20px;font-weight:800}.sm3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;text-align:center}.sm3 b{font-size:18px;font-weight:800}.smt{list-style:none;margin:0;padding:0}.smt li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px 10px;padding:10px 0}.smt .r{font-weight:800;color:var(--mute)}.smt .n{font-weight:700}.smt .v{font-weight:800}.smt .tb{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.smt .tb i{display:block;height:100%;background:var(--exp);border-radius:3px;opacity:.8}.anl{width:100%;height:auto;display:block}.ang{width:150px;flex:none}.angw{display:flex;align-items:center;gap:16px}.stl2{display:grid;gap:10px}.stl2 span,.stl3 span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}.stl2 b,.stl3 b{margin-left:6px;color:var(--txt)}.stl2 i,.stl3 i{width:10px;height:10px;border-radius:3px;display:inline-block}.stk2{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}.stk2 i{display:block;height:100%}.stl3{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.hmg{display:grid;grid-template-columns:34px repeat(7,1fr);gap:4px;align-items:center}.hmg .hx{text-align:center;font-size:11.5px;color:var(--mute)}.hmg .hy{font-size:11.5px;color:var(--mute)}.hmg i{display:block;aspect-ratio:1;border-radius:6px}.tmap{display:flex;flex-wrap:wrap;gap:4px}.tmap button{border:0;border-radius:10px;min-height:70px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;color:#0f1115;font:inherit;cursor:pointer;min-width:0}.tmap b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmap small{font-size:11.5px;font-weight:700;opacity:.8}</style>
 </head>
 <body>
 
@@ -1166,10 +1166,16 @@ function renderAna() {
     var mv = [], mx = 1, cnt = 0, tot = 0;
     for (var i = 1; i <= 12; i++) { var v = sum(d.rows.filter(function (r) { return r.m === i && ex(r); })); mv.push(v); if (v > mx) mx = v; if (v > 0 && !(y === now.getFullYear() && i === now.getMonth() + 1)) { cnt++; tot += v; } }
     var avg = cnt ? tot / cnt : 0;
-    h += '<div class="card w2"><div class="ct">' + y + '년 월별 지출<small>' + (cnt ? '월평균 ' + fmt(avg) + '원' : '') + '</small></div><div class="vbar">'
-      + mv.map(function (v, i) { return '<div class="' + (i + 1 === m ? 'cur' : (avg && v > avg * 1.3 ? 'hi' : '')) + '"><i style="height:' + (v ? Math.max(v / mx * 118, 2) : 0) + 'px"></i><span>' + (i + 1) + '월</span></div>'; }).join('')
-      + (avg ? '<b class="avl" style="bottom:' + (20 + avg / mx * 118) + 'px"><small>평균</small></b>' : '')
-      + '</div><div class="note">진한 막대는 ' + m + '월, 빨간 막대는 월평균보다 30% 넘게 쓴 달이에요.</div></div>';
+    // 2026-12-06 실장님 '항목마다 다른 그래프': 월별 = 면적 선그래프(평균 점선 · 이번 달 점)
+    var W = 340, H = 150, L0 = 8, R0 = 8, T0 = 22, B0 = 22, X = function (k) { return L0 + (W - L0 - R0) * k / 11; }, Y = function (v) { return T0 + (H - T0 - B0) * (1 - v / mx); };
+    var pts = mv.map(function (v, k) { return [X(k), Y(v)]; }).slice(0, (y === now.getFullYear() ? now.getMonth() + 1 : 12));
+    var line = pts.map(function (p, k) { return (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+    var svg = '<svg class="anl" viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="anlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".45"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs>'
+      + (pts.length > 1 ? '<path d="' + line + 'L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - B0) + 'L' + pts[0][0].toFixed(1) + ' ' + (H - B0) + 'Z" fill="url(#anlg)"/><path d="' + line + '" fill="none" stroke="#818cf8" stroke-width="2.4" stroke-linejoin="round"/>' : '')
+      + (avg ? '<line x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + Y(avg).toFixed(1) + '" y2="' + Y(avg).toFixed(1) + '" stroke="#a5b4fc" stroke-opacity=".6" stroke-dasharray="4 4"/><text x="' + (W - R0) + '" y="' + (Y(avg) - 5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#a5b4fc">평균 ' + fmt(avg / 10000) + '만</text>' : '')
+      + pts.map(function (p, k) { var c = k + 1 === m; return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (c ? 5 : 2.6) + '" fill="' + (c ? '#818cf8' : '#1e2230') + '" stroke="#818cf8" stroke-width="2"/>' + (c ? '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 9).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#e0e7ff">' + fmt(mv[k] / 10000) + '만</text>' : ''); }).join('')
+      + [0, 3, 6, 9, 11].map(function (k) { return '<text x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? 'start' : k === 11 ? 'end' : 'middle') + '" font-size="10.5" fill="#8b95a1">' + (k + 1) + '월</text>'; }).join('') + '</svg>';
+    h += '<div class="card w2"><div class="ct">' + y + '년 월별 지출<small>' + (cnt ? '월평균 ' + fmt(avg) + '원' : '') + '</small></div>' + svg + '</div>';
     // 3. 카테고리별 지난달 대비
     var cm = {}, cp = {};
     mr.forEach(function (r) { var k = r.cat || '미분류'; cm[k] = (cm[k] || 0) + sv(r); });
@@ -1183,12 +1189,11 @@ function renderAna() {
     }).join('') + '</ul><div class="note">5만 원 넘게 늘면 빨강, 줄면 파랑이에요.</div>' : '<div class="empty">비교할 지난달 기록이 없어요</div>') + '</div>';
     // 4. 고정 vs 변동 + 결제수단
     var pays = sumBy(mr, kindOf).slice(0, 6), pt = pays.reduce(function (a, x) { return a + x.v; }, 0) || 1;
-    var grays = ['#4e5968', '#8b95a1', '#b0b8c1', '#d1d6db', '#e5e8eb', '#f2f4f6'];
-    h += '<div class="card"><div class="ct">돈이 나간 구조</div>'
-      + '<div class="fl" style="margin:0 0 8px">고정 · 변동</div><div class="stk"><i style="width:' + (me > 0 ? fixed / me * 100 : 0) + '%;background:#4e5968"></i><i style="flex:1;background:#d1d6db"></i></div>'
-      + '<div class="stl"><span>고정<b>' + fmt(fixed) + '원</b></span><span>변동<b>' + fmt(me - fixed) + '원</b></span></div>'
-      + '<div class="fl" style="margin:20px 0 8px">카드 · 계좌</div><div class="stk">' + pays.map(function (x, i) { return '<i style="width:' + (x.v / pt * 100) + '%;background:' + grays[i] + '"></i>'; }).join('') + '</div>'
-      + '<div class="stl">' + pays.map(function (x) { return '<span>' + esc(x.k) + '<b>' + Math.round(x.v / pt * 100) + '%</b></span>'; }).join('') + '</div></div>';
+    var fr = me > 0 ? fixed / me : 0, R = 54, Cg = Math.PI * R;
+    var gauge = '<svg class="ang" viewBox="0 0 140 80"><path d="M16 72 A54 54 0 0 1 124 72" fill="none" stroke="#2a3040" stroke-width="14" stroke-linecap="round"/><path d="M16 72 A54 54 0 0 1 124 72" fill="none" stroke="#14b8a6" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (Cg * fr).toFixed(1) + ' ' + Cg.toFixed(1) + '"/><text x="70" y="62" text-anchor="middle" font-size="20" font-weight="800" fill="#f2f4f6">' + Math.round(fr * 100) + '%</text><text x="70" y="76" text-anchor="middle" font-size="9.5" fill="#8b95a1">고정 지출 비율</text></svg>';
+    h += '<div class="card"><div class="ct">돈이 나간 구조</div><div class="angw">' + gauge + '<div class="stl2"><span><i style="background:#14b8a6"></i>고정<b>' + fmt(fixed) + '원</b></span><span><i style="background:#3a4152"></i>변동<b>' + fmt(me - fixed) + '원</b></span></div></div>'
+      + '<div class="fl" style="margin:20px 0 8px">카드 · 계좌</div><div class="stk2">' + pays.map(function (x, k) { return '<i data-nodark style="width:' + (x.v / pt * 100) + '%;background:' + PAL[k % PAL.length] + '"></i>'; }).join('') + '</div>'
+      + '<div class="stl3">' + pays.map(function (x, k) { return '<span><i data-nodark style="background:' + PAL[k % PAL.length] + '"></i>' + esc(x.k) + '<b>' + Math.round(x.v / pt * 100) + '%</b></span>'; }).join('') + '</div></div>';
     // 5. 요일별 · 시간대별
     var wd = [0, 0, 0, 0, 0, 0, 0], hb = [0, 0, 0, 0], HB = ['새벽', '오전', '오후', '저녁'];
     mr.forEach(function (r) {
@@ -1198,17 +1203,20 @@ function renderAna() {
     });
     var wm = Math.max.apply(null, wd.concat([1])), hm = Math.max.apply(null, hb.concat([1])), WN = ['일', '월', '화', '수', '목', '금', '토'];
     var wtop = wd.indexOf(Math.max.apply(null, wd)), htop = hb.indexOf(Math.max.apply(null, hb));
-    h += '<div class="card"><div class="ct">언제 많이 쓰나<small>고정 지출 제외</small></div><div class="vbar" style="height:110px">'
-      + wd.map(function (v, i) { return '<div class="' + (i === wtop && v > 0 ? 'cur' : '') + '"><i style="height:' + (v ? Math.max(v / wm * 88, 2) : 0) + 'px"></i><span>' + WN[i] + '</span></div>'; }).join('')
-      + '</div><ul class="leg bars" style="margin-top:16px">' + hb.map(function (v, i) { return '<li><div class="row1"><span class="n">' + HB[i] + '</span><b>' + won(v) + '</b></div><div class="trk"><div class="fil' + (i === htop && v > 0 ? ' cur2' : '') + '" style="width:' + Math.max(v / hm * 100, 1) + '%"></div></div></li>'; }).join('') + '</ul>'
-      + (wd[wtop] > 0 ? '<div class="note">' + WN[wtop] + '요일 · ' + HB[htop] + '에 가장 많이 썼어요.</div>' : '') + '</div>';
+    var hm2 = {}, hmx = 1; mr.forEach(function (r) { if (FIXED_CATS.indexOf(r.cat) >= 0) return; var dd = new Date(String(r.date).slice(0, 10) + 'T00:00:00'), hh = parseInt(r.time, 10); if (isNaN(dd) || isNaN(hh)) return; var k = dd.getDay() + '_' + (hh < 6 ? 0 : hh < 12 ? 1 : hh < 18 ? 2 : 3); hm2[k] = (hm2[k] || 0) + sv(r); if (hm2[k] > hmx) hmx = hm2[k]; });
+    var ORD = [1, 2, 3, 4, 5, 6, 0];   // 월~일
+    h += '<div class="card"><div class="ct">언제 많이 쓰나<small>요일 × 시간대 · 고정 지출 제외</small></div><div class="hmg"><span></span>' + ORD.map(function (w) { return '<span class="hx">' + WN[w] + '</span>'; }).join('')
+      + HB.map(function (hn, t) { return '<span class="hy">' + hn + '</span>' + ORD.map(function (w) { var v = hm2[w + '_' + t] || 0, a2 = v ? .18 + .82 * v / hmx : 0; return '<i data-nodark title="' + WN[w] + ' ' + hn + ' ' + fmt(v) + '원" style="background:' + (v ? 'rgba(251,146,60,' + a2.toFixed(2) + ')' : 'rgba(255,255,255,.05)') + '"></i>'; }).join(''); }).join('')
+      + '</div>' + (wd[wtop] > 0 ? '<div class="note">' + WN[wtop] + '요일 · ' + HB[htop] + '에 가장 많이 썼어요. 진할수록 많이 쓴 칸이에요.</div>' : '') + '</div>';
     // 6. 자주 쓴 곳
     var sh = {};
     mr.forEach(function (r) { if (FIXED_CATS.indexOf(r.cat) >= 0) return; var k = (r.text || '').replace(/\s*\(승인취소\)$/, '').trim() || r.cat || '-'; if (!sh[k]) sh[k] = { n: 0, v: 0 }; sh[k].v += sv(r); if (r.type !== '취소') sh[k].n++; });
     var tops = Object.keys(sh).map(function (k) { return { k: k, n: sh[k].n, v: sh[k].v }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 7);
     h += '<div class="card"><div class="ct">많이 쓴 곳<small>고정 지출 제외</small></div>' + (tops.length ? '<ul class="leg top">' + tops.map(function (x, i) { return '<li><span class="r">' + (i + 1) + '</span><span class="n">' + esc(x.k) + '<small>' + x.n + '번</small></span><span class="v">' + won(x.v) + '</span></li>'; }).join('') + '</ul>' : '<div class="empty">지출 내역이 없어요</div>') + '</div>';
     // 7. 카테고리 비중 (막대)
-    h += barCard('카테고리별 지출', sumBy(mr, function (r) { return r.cat; }), 'anc', { y: y, m: m, name: m + '월', sub: y + '년 ' + m + '월' }, 'cat');
+    var cl = sumBy(mr, function (r) { return r.cat; }), ct = cl.reduce(function (a2, x) { return a2 + x.v; }, 0) || 1;
+    h += '<div class="card w2"><div class="ct">카테고리별 지출<small>칸 크기 = 쓴 돈</small></div><div class="tmap">' + cl.slice(0, 10).map(function (x, k) { var p = x.v / ct * 100; return '<button type="button" class="tap" data-f="cat" data-v="' + esc(x.k) + '" data-nodark style="flex:' + Math.max(p, 6).toFixed(1) + ' 1 ' + Math.max(p * 2.4, 26).toFixed(0) + '%;background:' + PAL[k % PAL.length] + '"><b>' + esc(x.k) + '</b><small>' + Math.round(p) + '% · ' + fmt(x.v / 10000) + '만</small></button>'; }).join('') + '</div></div>';
+
     h += '</div>';
     $(MXT('ana')).innerHTML = h;
     bindMonthNav('an'); bindTaps(); bindMore();
