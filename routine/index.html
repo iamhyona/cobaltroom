@@ -937,6 +937,10 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .cal .grid .hev b { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; } .cal .grid .hev small { flex:none; font-size:10px; opacity:.7; } .cal .grid .hev small:empty { display:none; }
 .cal .grid .hev .sh { display:none; } @media (max-width:699px) { .cal .grid .hev small { display:none; } .cal .grid .hev .fl { display:none; } .cal .grid .hev .sh { display:block; } .cal .grid .hev { font-size:10.5px; padding:2px 3px; justify-content:center; } }
 .legend i.lg { display:inline-block; width:12px; height:10px; border-radius:3px; vertical-align:middle; margin:0 2px 0 8px; } .legend i.lg.v { background:rgba(91,141,239,.5); } .legend i.lg.l { background:rgba(229,72,77,.5); } .legend i.lg.r { box-shadow:inset 0 0 0 1.5px rgba(91,141,239,.85); }
+
+/* 2026-12-05 실장님: 처방약 시간대 머리 아이콘과 약 아이콘 세로축·크기 맞춤(둘 다 40, 왼쪽 같은 위치), 주사기 칸 안으로 */
+.rxslh { padding-left:8px; } .rxslh .ic { width:40px !important; height:40px !important; border-radius:12px; flex:none; } .rxslh .ic svg { width:20px; height:20px; }
+.rxmi > .pill { overflow:hidden; border-radius:12px; } .rxmi > .pill svg { width:32px !important; height:32px !important; display:block; }
 </style>
 </head>
 <body>
