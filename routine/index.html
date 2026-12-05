@@ -5220,7 +5220,7 @@ function mdHome() {
 function vCard(v) {
   var ls = labsOf(v.id), row = function (n, t) { return t ? '<li><span class="n">' + n + '</span><span class="mv">' + esc(t).replace(/\n/g, '<br>') + '</span></li>' : ''; };
   return '<div class="card"><div class="ct"><span class="wct"><span class="mk2">' + esc(v.kind || '진료') + '</span>' + vTitle(v) + '</span><a href="#" data-ve="' + v.id + '">수정 <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a></div>' +
-    '<ul class="brow mrows">' + row('내용', v.note) + row('처방', v.rx) + (v.next ? row('다음 예약', mdw(v.next)) : '') + '</ul>' +
+    '<ul class="brow mrows">' + (visitParts(v).time ? '<li><span class="n">시간</span><span class="mv" style="font-size:18px;font-weight:800">' + esc(visitParts(v).time) + '</span></li>' : '') + row('내용', v.note) + row('처방', v.rx) + (v.next ? row('다음 예약', mdw(v.next)) : '') + '</ul>' +
     (ls.length ? '<div class="sub2">혈액검사 ' + ls.length + '개 항목 · 누르면 설명</div>' + labTable(ls) : '') + '</div>';
 }
 // MEDICAL 기록: 전체 목록 → 누르면 그 날 상세 (2026.10.04)
