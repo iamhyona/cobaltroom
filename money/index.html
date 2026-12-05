@@ -835,7 +835,7 @@ function fixedCard(mr, me, prev) {   // 2026-12-05 실장님: 이번 달은 아�
       var x = G[k], gv = x.v + x.pv;
       return '<div class="fxr"><div class="fxh"><span>' + k + '<em>' + Math.round(gv / all * 100) + '%</em></span><b>' + won(gv) + '</b></div><div class="trk fxk"><div class="fil" style="width:' + Math.max(x.v / Math.max(gv, 1) * 100, x.v > 0 ? 1 : 0) + '%"></div></div>'
         + '<ul>' + svcGroup(x.it).map(function (y) { return '<li><span>' + esc(y.k) + (y.n > 1 ? '<small>' + y.n + '건</small>' : '') + '</span><span>' + fmt(y.v) + '</span></li>'; }).join('')
-        + x.pd.sort(function (a, b) { return a.d - b.d; }).map(function (y) { return '<li class="due"><span>' + esc(y.k) + '<small>' + S.m + '/' + y.d + '쯤 예정</small></span><span>' + fmt(y.v) + '</span></li>'; }).join('') + '</ul></div>';
+        + (function () { var o = {}, L = []; x.pd.forEach(function (y) { if (!o[y.k]) { o[y.k] = { k: y.k, v: 0, n: 0, d: y.d }; L.push(o[y.k]); } o[y.k].v += y.v; o[y.k].n++; o[y.k].d = Math.min(o[y.k].d, y.d); }); return L; })().sort(function (a, b) { return a.d - b.d; }).map(function (y) { return '<li class="due"><span>' + esc(y.k) + '<small>' + (y.n > 1 ? y.n + '건 · ' : '') + S.m + '/' + y.d + '쯤 예정</small></span><span>' + fmt(y.v) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></div>';
   return h;
 }
