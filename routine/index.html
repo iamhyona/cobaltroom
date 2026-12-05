@@ -823,6 +823,17 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .vrow .vm { display:flex; flex-direction:column; gap:3px; min-width:0; } .vrow .vm b { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .vrow .vm small { font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vrow .vr { display:flex; flex-direction:column; align-items:flex-end; gap:4px; white-space:nowrap; } .vrow .vdd { font-size:12px; font-weight:800; background:var(--chip); border-radius:999px; padding:3px 9px; } .vrow .vdd.soon { color:#f59e0b; }
 .vrow .vlb { font-size:12px; color:var(--mute); font-weight:600; } .vrow .vlb i { font-style:normal; color:#e5484d; font-weight:800; margin-left:6px; }
+
+/* 2026-12-05 실장님: 진료 줄 — 날짜·시간 크게, 행간 넉넉히, PC는 여러 칸 */
+.brow.urow li { padding:18px 0 !important; }
+.urow .u1 b { font-size:19px !important; font-weight:800; letter-spacing:-.2px; font-variant-numeric:tabular-nums; }
+.urow .u1 b small { font-size:13px; font-weight:600; color:var(--mute); margin-left:5px; }
+.urow .u1 .uvt { margin-left:12px; font-size:19px; font-weight:800; }
+.urow .u1 .uvt.un { font-size:14px; color:var(--mute); font-weight:600; }
+.urow .u2 { margin-top:8px !important; font-size:15px !important; font-weight:700; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.urow .u2 .uyr { font-size:12px; color:var(--mute); font-weight:600; }
+.urow .u3 { margin-top:6px !important; font-size:12.5px !important; line-height:1.5; }
+@media (min-width:1024px) { .brow.urow.ugrid { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); column-gap:28px; } .brow.urow.ugrid li { border-top:1px solid var(--line, rgba(127,127,127,.15)); } }
 </style>
 </head>
 <body>
@@ -5650,10 +5661,10 @@ function visitParts(v) {
   o.test = /검사/.test((v.kind || '') + ' ' + (v.note || ''));
   return o;
 }
-function visitLi(v, ddTxt) {
+function visitLi(v, ddTxt) {   // 2026-12-05 실장님: 날짜·시간이 진료과보다 중요 → 1줄 날짜·시간(크게) + D-day / 2줄 진료과 / 3줄 병원·의사·위치(작게), 행간 넉넉히
   var o = visitParts(v), d = String(v.d).slice(0, 10), hosp = String(v.hosp || '').replace(/병원$/, '');
-  return '<li class="tap" data-bd="' + d + '"><div class="u1"><b>' + esc(v.dept || hosp || '병원') + '</b>' + (o.test ? '<span class="utg">검사</span>' : o.kind ? '<span class="uvg">' + esc(o.kind) + '</span>' : '') + '<span class="hdd">' + ddTxt + '</span></div>' +
-    '<div class="u2">' + d.slice(2).replace(/-/g, '.') + '<small>' + W[P(d).getDay()] + '</small>' + (o.time ? '<span class="uvt">' + esc(o.time) + '</span>' : '') + '</div>' +
+  return '<li class="tap" data-bd="' + d + '"><div class="u1"><b>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8, 10)) + '일<small>' + W[P(d).getDay()] + '</small>' + (o.time ? '<span class="uvt">' + esc(o.time) + '</span>' : '<span class="uvt un">시간 미정</span>') + '</b><span class="hdd">' + ddTxt + '</span></div>' +
+    '<div class="u2">' + esc(v.dept || hosp || '병원') + (o.test ? '<span class="uvg">검사</span>' : o.kind ? '<span class="uvg">' + esc(o.kind) + '</span>' : '') + (d.slice(0, 4) !== TODAY.slice(0, 4) ? '<span class="uyr">' + d.slice(0, 4) + '년</span>' : '') + '</div>' +
     '<div class="u3">' + esc([hosp, o.doc, o.loc.join(' ')].filter(Boolean).join(' · ')) + '</div></li>';
 }
 function hubHos() {
@@ -5662,7 +5673,7 @@ function hubHos() {
   var dd = function (d) { var n = Math.round((P(d) - P(TODAY)) / 864e5); return n === 0 ? '오늘' : 'D-' + n; };
   var h = '<div class="mini">' + stat('다음 진료', up.length ? dd(up[0].d) : '-', up.length ? esc(up[0].dept || '') : '') + stat(y + '년 진료', yv.length + '회') + stat('지금 먹는 약', on.length + '개') + stat('최근 검사 이상', bad.length + '개', ld ? bShort(ld) : '') + '</div>';
   h += '<div class="hubg">';
-  h += hubCard('다가오는 진료 · 검사', 'cr-hos-cal', '일정', up.length ? '<ul class="brow urow">' + up.slice(0, 6).map(function (v) { return visitLi(v, dd(v.d)); }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">잡힌 예약이 없어요</div>');
+  h += hubCard('다가오는 진료 · 검사', 'cr-hos-cal', '일정', up.length ? '<ul class="brow urow ugrid">' + up.slice(0, 8).map(function (v) { return visitLi(v, dd(v.d)); }).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">잡힌 예약이 없어요</div>', 'wide');   // 2026-12-05 PC는 넓게, 예약을 여러 칸으로
   var cr = hubLabItem(/^Creatinine$/i), eg = hubLabItem(/eGFR/i);
   var ch = function (it, c) { if (!it) return ''; var q = labSeries(it).slice(-12); if (!q.length) return ''; var last = q[q.length - 1]; return '<div class="hubl"><div class="bsel"><span>' + esc(labKo(it) || it) + '</span><b>' + esc(last.val) + ' ' + esc(last.unit || '') + '</b>' + flagHtml(labFlag(last)) + '<small>참고치 ' + esc(last.ref || '-') + '</small></div>' + bChart(q.map(function (l) { return { v: labNum(l.val), l: bShort(l.d) }; }), { n: it, u: last.unit || '', dp: 2, c: c }) + '</div>'; };
   h += hubCard('주요 검사 추이 · 최근 12회', 'cr-hos-lab', '검사기록', (ch(cr, '#e5484d') + ch(eg, '#3182f6')) || '<div class="empty">검사 기록이 없어요</div>', 'wide');
