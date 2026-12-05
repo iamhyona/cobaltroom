@@ -2897,7 +2897,7 @@ function bsFit(id) {   // 2026-12-05 실장님 아이폰: 코발트룸 안에서
     var r = fe.getBoundingClientRect(), pd = pw.document, hd = pd.querySelector('header'), vv = pw.visualViewport, vh = vv ? vv.height : pw.innerHeight;
     var hb = hd ? hd.getBoundingClientRect().bottom : 0, t = Math.max(0, hb - r.top), bt = Math.min(r.bottom, vh) - r.top;
     if (bt - t > 200) {
-      d.style.top = t + 'px'; d.style.bottom = 'auto'; d.style.height = (bt - t) + 'px';
+      d.style.top = '0px'; d.style.bottom = '0px'; d.style.height = '';   // 2026-12-05 실장님 '위에 바가 생겨': 어두운 판은 화면 전체
       b.style.top = (t + 8) + 'px'; b.style.bottom = 'auto'; b.style.height = (bt - t - 8) + 'px'; b.style.maxHeight = 'none';
       b.classList.add('bsfit'); return;
     }

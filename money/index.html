@@ -1309,7 +1309,7 @@ function openBs(id) {
   $(id).style.maxHeight = (window.innerHeight - top - 8) + 'px';
   try { var fe = window.frameElement, pw = window.parent; if (fe && pw !== window) {   // 2026-12-05 코발트룸 안(아이폰): 바깥 화면에서 실제 보이는 영역에 맞춰 열기
     var r = fe.getBoundingClientRect(), hd = pw.document.querySelector('header'), vh = pw.visualViewport ? pw.visualViewport.height : pw.innerHeight, t = Math.max(0, (hd ? hd.getBoundingClientRect().bottom : 0) - r.top), bt = Math.min(r.bottom, vh) - r.top;
-    if (bt - t > 200) { $('#dimbg').style.top = t + 'px'; $('#dimbg').style.height = (bt - t) + 'px'; $('#dimbg').style.bottom = 'auto'; $(id).style.top = (t + 8) + 'px'; $(id).style.bottom = 'auto'; $(id).style.maxHeight = (bt - t - 8) + 'px'; $(id).style.paddingBottom = '110px'; }
+    if (bt - t > 200) { $('#dimbg').style.top = '0px'; $('#dimbg').style.height = ''; $('#dimbg').style.bottom = '0px';   /* 2026-12-05 실장님 '위에 바가 생겨': 어두운 판은 화면 전체 */ $(id).style.top = (t + 8) + 'px'; $(id).style.bottom = 'auto'; $(id).style.maxHeight = (bt - t - 8) + 'px'; $(id).style.paddingBottom = '110px'; }
   } } catch (x) {}
   $(id).scrollTop = 0;
   $('#dimbg').classList.add('open'); $(id).classList.add('open');
