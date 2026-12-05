@@ -841,7 +841,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:1024px) { .brow.urow.ugrid { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); column-gap:28px; } .brow.urow.ugrid li { border-top:1px solid var(--line, rgba(127,127,127,.15)); } }
 
 /* 2026-12-05 실장님: 검사기록 분류별 타일 · 누르면 설명 시트 */
-.ltcat { margin-top:20px; } .ltch { font-size:15px; font-weight:800; margin-bottom:10px; display:flex; align-items:baseline; gap:8px; } .ltch small { font-size:12px; color:var(--mute); font-weight:600; }
+.ltcat { margin-top:10px; border-radius:14px; background:rgba(255,255,255,.035); } .ltcat:first-of-type { margin-top:14px; } .ltch { width:100%; border:0; background:none; color:var(--txt); font:inherit; cursor:pointer; text-align:left; font-size:15.5px; font-weight:800; padding:0 16px; height:52px; display:flex; align-items:center; gap:8px; } .ltch small { font-size:13px; color:var(--mute); font-weight:600; } .ltch .ltb { font-style:normal; font-size:12px; font-weight:800; color:#15181d; background:#ff8787; border-radius:10px; padding:2px 8px; } .ltch .ltcv { margin-left:auto; width:18px; height:18px; color:var(--mute); transition:transform .2s; } .ltcat.open .ltcv { transform:rotate(180deg); } .ltcat .ltgrid { display:none; } .ltcat.open .ltgrid { display:grid; padding:0 12px 14px; }
 .ltgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; }
 .ltile { text-align:left; border:0; background:var(--bg); color:var(--txt); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; cursor:pointer; min-width:0; font:inherit; }
 .ltile.bad { box-shadow:none; }   /* 2026-12-05 실장님: 빨간 테두리 무서움 → 없앰, 값·배지만 색 */
@@ -5499,6 +5499,13 @@ function mdList() {
   $('#main').innerHTML = h; bindMd();
 }
 // MEDICAL 항목: 검사 항목별 추이 · 기록 · 전체 항목
+function ltOpen() { try { return JSON.parse(localStorage.getItem('memo:ltOpen') || '{}') || {}; } catch (e) { return {}; } }
+document.addEventListener('click', function (e) {   // 2026-12-05 검사 분류 펼치기·접기 (화면 다시 안 그리고 그 분류만)
+  var b = e.target.closest && e.target.closest('[data-ltc]'); if (!b) return;
+  var k = b.dataset.ltc, box = b.parentNode, o = ltOpen(), on = !box.classList.contains('open');
+  if (on) { o[k] = 1; var g = box.querySelector('.ltgrid'); if (g && !g.children.length && window.__ltC && window.__ltC[k]) { g.innerHTML = window.__ltC[k].map(window.__ltTile).join(''); try { gfillRun && gfillRun(); } catch (x) {} } } else delete o[k];
+  box.classList.toggle('open', on); try { localStorage.setItem('memo:ltOpen', JSON.stringify(o)); } catch (x) {}
+});
 function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(타일)으로, 누르면 설명 + 지난 기록 전부
   var its = labItems();
   if (!its.length) { $('#main').innerHTML = '<div class="card empty">혈액검사 결과를 넣으면<br>항목별로 변화를 볼 수 있어요</div>'; return; }
@@ -5537,9 +5544,13 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + '</span>' : '') +
       '</button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
+  var LTC = {}; window.__ltTile = tile; window.__ltC = LTC;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
-    h += '<div class="ltcat"><div class="ltch">' + c[1] + '<small>' + L.length + '개' + (L.filter(function (o) { return labFlag(o.last); }).length ? ' · 참고치 밖 ' + L.filter(function (o) { return labFlag(o.last); }).length : '') + '</small></div><div class="ltgrid">' + L.map(tile).join('') + '</div></div>';
+    // 2026-12-05 실장님: 분류는 처음엔 접어 두고 눌러서 펼침(펼친 상태 기억) · 분류마다 머리줄로 구분
+    var nbad = L.filter(function (o) { return labFlag(o.last); }).length, op = !!ltOpen()[c[0]];
+    h += '<div class="ltcat' + (op ? ' open' : '') + '" data-ltk="' + c[0] + '"><button type="button" class="ltch" data-ltc="' + c[0] + '"><span class="ltn">' + c[1] + '</span><small>' + L.length + '개</small>' + (nbad ? '<em class="ltb">참고치 밖 ' + nbad + '</em>' : '') + '<svg class="ic ltcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ltgrid">' + (op ? L.map(tile).join('') : '') + '</div></div>';
+    LTC[c[0]] = L;
   });
   h += '</div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
