@@ -955,7 +955,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 /* 2026-12-05 실장님: 지난 일정은 전부 흐리게 */ .vrow.past, li.vpast, .cal .grid .hev.past, #mdyB .mdc.past { opacity:.45; }
 .ltile .tv > .mf { align-self:center; line-height:1.45; margin-left:2px; }   /* 2026-12-05 실장님: 배지는 글자 밑줄이 아니라 값 높이의 가운데에 */
 .ltile .thl > span em { color:var(--mute) !important; } .ltile .thl > span.on em { color:var(--txt) !important; }   /* 해당하지 않는 쪽은 굵은 제목도 흐리게 */   /* 2026-12-05 실장님: 높을 때·낮을 때 글자는 그라데이션 색 말고 흰색 */
-</style>
+[data-obk]{cursor:pointer}</style>
 </head>
 <body>
 
@@ -3871,7 +3871,7 @@ document.addEventListener('click', function (e) {
 function bSum(s, k, x) {
   if (!s.length) return '';
   var vs = s.map(function (r) { return r[k]; }), avg = vs.reduce(function (a, b) { return a + b; }, 0) / vs.length;
-  return '<div class="st3" style="margin-top:14px;grid-template-columns:.9fr .9fr 1.4fr">' + stat('변화', s.length > 1 ? bDelta(x, vs[vs.length - 1], vs[0]) : '<span class="mute">-</span>', s.length > 1 ? bfmt(x, vs[0]) + ' → ' + bfmt(x, vs[vs.length - 1]) : '측정 1회') +
+  return '<div class="st3" data-obk="' + k + '|' + s[s.length - 1].id + '" style="margin-top:14px;grid-template-columns:.9fr .9fr 1.4fr">' + stat('변화', s.length > 1 ? bDelta(x, vs[vs.length - 1], vs[0]) : '<span class="mute">-</span>', s.length > 1 ? bfmt(x, vs[0]) + ' → ' + bfmt(x, vs[vs.length - 1]) : '측정 1회') +
     stat('평균', bfmt(x, avg) + '<small class="bu">' + x.u + '</small>', s.length + '회 측정') +
     stat('최저 / 최고', '<span class="mm"><span class="lo">' + bfmt(x, Math.min.apply(null, vs)) + bU2(x) + '</span><span class="sl">/</span><span class="hi">' + bfmt(x, Math.max.apply(null, vs)) + bU2(x) + '</span></span>') + '</div>';
 }
@@ -3881,6 +3881,8 @@ function bCur(keys) { return keys.indexOf(S.bk) >= 0 ? S.bk : keys[0] || S.bk; }
 function bChips(keys, cur) {
   return keys.length ? '<div class="chips bkc">' + keys.map(function (k) { return '<button data-bk="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + bkOf(k).n + '</button>'; }).join('') + '</div>' : '';
 }
+// 2026-12-05 실장님 '값 누르면 어떻게 하랬지': 인바디 화면 값(최저·최고·평균·기간별 변화·변화/평균 줄) 누르면 항목 설명 + 지난 측정 아래 창
+document.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('[data-obk]'); if (!c) return; var a = c.dataset.obk.split('|'); if (a[1]) openBk(a[0], a[1]); });
 function bindBody() {
   $$('[data-bk]').forEach(function (b) { b.onclick = function () { var y0 = window.scrollY; S.bk = b.dataset.bk; ls.set('memo:bk', S.bk); render(); window.scrollTo(0, y0); }; });
   $$('[data-bd]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); goDaily(b.dataset.bd); }; });
@@ -4045,12 +4047,12 @@ function bdHome() {
   // 1) 최저 · 최고
   var y = TODAY.slice(0, 4), rg = BP.a ? [null, null, '전체'] : [BP.f, BP.te, BP.lb];   // 기간 = 위 고정 단추 (2026.10.05)
   var cnt = bList().filter(function (r) { return (!rg[0] || r.d >= rg[0]) && (!rg[1] || r.d <= rg[1]); }).length;
-  var cell = function (xx, r) { return r ? '<b>' + bfmt(xx, r[xx.k]) + bU(xx) + '</b><small>' + bShort(r.d) + '</small>' : '<span class="mute">-</span>'; };
+  var cell = function (xx, r) { return r ? '<b data-obk="' + xx.k + '|' + r.id + '">' + bfmt(xx, r[xx.k]) + bU(xx) + '</b><small>' + bShort(r.d) + '</small>' : '<span class="mute">-</span>'; };
   h += '<div class="card"><div class="ct">최저 · 최고<small>' + rg[2] + ' · 측정 ' + cnt + '회</small></div>' +
     '<table class="btab bmm"><tr><th></th><th>최저</th><th>최고</th><th>평균</th></tr>' + BMK.map(function (kk) {
       var xx = bkOf(kk), ss = bSeries(kk, rg[0], rg[1]), lo = null, hi = null, sum = 0;
       ss.forEach(function (r) { if (!lo || r[kk] < lo[kk]) lo = r; if (!hi || r[kk] > hi[kk]) hi = r; sum += r[kk]; });
-      return '<tr><td>' + xx.n + '</td><td>' + cell(xx, lo) + '</td><td>' + cell(xx, hi) + '</td><td>' + (ss.length ? '<b>' + bfmt(xx, sum / ss.length) + bU(xx) + '</b>' : '<span class="mute">-</span>') + '</td></tr>';
+      return '<tr><td>' + xx.n + '</td><td>' + cell(xx, lo) + '</td><td>' + cell(xx, hi) + '</td><td>' + (ss.length ? '<b data-obk="' + kk + '|' + ss[ss.length - 1].id + '">' + bfmt(xx, sum / ss.length) + bU(xx) + '</b>' : '<span class="mute">-</span>') + '</td></tr>';
     }).join('') + '</table></div>';
   // 3) 기간별 변화 (최근 기록 기준)
   var per = [['1주', 7], ['1개월', 30], ['3개월', 91], ['1년', 365], ['첫 기록', 99999]], ks = ['w', 'smm', 'bfm', 'pbf', 'vfl'], KSN = { w: '체중', smm: '골격근량', bfm: '체지방량', pbf: '체지방률', vfl: '내장지방' };
@@ -4058,7 +4060,7 @@ function bdHome() {
     per.map(function (p) {
       return '<tr><td>' + p[0] + (p[1] > 9999 ? '' : ' 전') + '</td>' + ks.map(function (kk) {
         var lr2 = bLast(kk), base = lr2 && (p[1] > 9999 ? bSeries(kk)[0] : bAt(kk, addD(lr2.d, -p[1])));
-        return '<td>' + (lr2 && base && base.id !== lr2.id ? bDeltaU(bkOf(kk), lr2[kk], base[kk]) : '<span class="mute">-</span>') + '</td>';
+        return '<td' + (lr2 ? ' data-obk="' + kk + '|' + lr2.id + '"' : '') + '>' + (lr2 && base && base.id !== lr2.id ? bDeltaU(bkOf(kk), lr2[kk], base[kk]) : '<span class="mute">-</span>') + '</td>';
       }).join('') + '</tr>';
     }).join('') + '</table></div>';
   h += '<p class="mnote" style="margin:0 6px 16px">판정은 여성 표준 범위 기준이에요 (BMI 18.5~25 · 체지방률 18~28% · 내장지방 10 미만 · 체중은 키로 계산한 표준체중의 85~115%). 그래프의 점선은 기간 평균이에요.</p>';
