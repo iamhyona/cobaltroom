@@ -943,6 +943,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 /* 2026-12-05 실장님: 처방약 시간대 머리 아이콘과 약 아이콘 세로축·크기 맞춤(둘 다 40, 왼쪽 같은 위치), 주사기 칸 안으로 */
 .rxslh { padding-left:8px; } .rxslh .ic { width:40px !important; height:40px !important; border-radius:12px; flex:none; } .rxslh .ic svg { width:20px; height:20px; }
 .rxmi > .pill { overflow:hidden; border-radius:12px; } .rxmi > .pill svg { width:32px !important; height:32px !important; display:block; }
+.ltile { position:relative; } .ltile .tdd { position:absolute; top:16px; right:16px; font-size:12px; font-weight:600; color:var(--mute); font-variant-numeric:tabular-nums; } .ltile .tn { padding-right:96px; }   /* 2026-12-05 실장님: 검사일 카드 오른쪽 위 */
 </style>
 </head>
 <body>
@@ -5458,12 +5459,12 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     var q = l && labQual(l), hiT = q ? '양성일 때' : '높을 때', loT = q ? '음성일 때' : '낮을 때', loOn = q ? !f : f === 'L';
     return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (loOn ? 'on ' + (q ? 'g' : 'l') : '') + '"><em>' + loT + '</em>' + esc(labShort(x[6])) + '</span>' : '') + (q && labQIdx(l.val) >= 0 ? '<span class="qn">' + LAB_QNOTE + '</span>' : '') + '</span>'; };
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(o.n, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
-    return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
+    return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tdd">' + bShort(l.d) + (o.q.length === 1 ? ' · 처음' : '') + '</span><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && (x[4] || x[5] || x[6]) ? '<span class="tex">' + (x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) + '</span>' : '') +   // 2026-12-05 실장님: 정보를 덩어리로 나눠 구분 — 설명 상자
       (labBar0(l) ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + labBar0(l) + '</span></span>' : '') +
       (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + (!labQual(l) && labRange(l.ref || LAB_DEFREF[l.item] || '') ? '<small class="tgb">초록 띠 = 정상 범위</small>' : '') + '</span>' : '') +
-      '<span class="tdt">' + bShort(l.d) + ' 검사' + (o.q.length === 1 ? ' · 처음 검사' : '') + '</span></button>'; };
+      '</button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
