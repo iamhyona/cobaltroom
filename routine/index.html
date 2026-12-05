@@ -634,7 +634,7 @@ small.wi { font-size:.82em; color:#b0b8c1; font-weight:500; margin-left:3px; let
 .lbar.bad .lbd { background:#f0506e; }
 .mlst li { align-items:center; } .mlst .n { padding-right:10px; } .mlst .mv { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; } .mlst .d2 { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; }
 /* 참고치 밖: 높음 빨강 · 낮음 오렌지 (2026.10.05) */
-.mf.l { background:#ff8a3d; } .mtab td.ml, .lbv b.ml, b.ml { color:#4dabf7; } b.mh { color:#e5484d; }
+.mf.l { background:#4dabf7; color:#fff; } .mtab td.ml, .lbv b.ml, b.ml { color:#4dabf7; } b.mh { color:#e5484d; }
 .lbar.lo .lbf { background:#ffd3b4; } .lbar.lo .lbd { background:#4dabf7; }
 .lbar.q { background:#c9ecd9; } .lbar.q.bad { background:#f8b4c0; } .lqt { font-size:11px; font-weight:700; color:#2fb67c; margin:0 0 4px 2px; } .lqt.bad { color:#e5484d; }
 .gfr { margin:2px 4px 0; } .gseg { position:relative; display:flex; gap:2px; height:10px; }
@@ -774,7 +774,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 #ltc tbody tr:not(:first-child) .crn, #ltc tbody tr:not(:first-child) .gfr { display:none; }
 
 /* 2026-11-29 실장님: 검사 막대는 조각 대신 그라데이션 한 줄(낮음 주황 → 정상 초록 → 높음 빨강), 날짜별 기록은 맨 위 줄만 막대 */
-.lbar { height:6px; border-radius:3px; background:linear-gradient(90deg, #4dabf7 0%, #38d9a9 calc(var(--a,30%) * .5), #a9e34b calc(var(--a,30%) - 1%), #2fb67c var(--a,30%), #2fb67c var(--b,70%), #ffd43b calc(var(--b,70%) + 1%), #ff922b calc(var(--b,70%) + (100% - var(--b,70%)) * .5), #f03e3e 100%) !important; opacity:.75; }   /* 2026-12-05 실장님: 낮은 쪽 연두→민트→하늘, 높은 쪽 노랑→주황→빨강 */
+.lbar { height:6px; border-radius:3px; background:linear-gradient(90deg, #9775fa 0%, #4dabf7 calc(var(--a,30%) * .4), #38d9a9 calc(var(--a,30%) * .75), #2fb67c var(--a,30%), #2fb67c var(--b,70%), #c0d43a calc(var(--b,70%) + (100% - var(--b,70%)) * .2), #ffd43b calc(var(--b,70%) + (100% - var(--b,70%)) * .4), #ff922b calc(var(--b,70%) + (100% - var(--b,70%)) * .7), #f03e3e 100%) !important; opacity:.8; }   /* 2026-12-05 실장님: 낮은 쪽 연두→민트→하늘, 높은 쪽 노랑→주황→빨강 */
 .lbar .lbb, .lbar .lbf { display:none !important; }
 .lbar .lbd { width:12px; height:12px; margin:-6px 0 0 -6px; box-shadow:none; }
 .gseg { height:6px !important; border-radius:3px; } .gseg .lbd { opacity:1; }
