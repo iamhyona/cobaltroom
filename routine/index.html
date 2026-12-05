@@ -882,6 +882,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .algcl { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; } .algcl span { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; border-radius:10px; background:rgba(255,255,255,.04); text-align:center; }
 .algcl b { font-size:15px; font-weight:800; color:var(--mute); } .algcl small { font-size:11px; color:var(--mute); white-space:nowrap; } .algcl em { font-style:normal; font-size:10px; color:var(--faint, #6b7684); white-space:nowrap; }
 .algcl span.on { background:color-mix(in srgb, #e5484d calc(var(--k) * 12%), transparent); } .algcl span.on b, .algcl span.on small { color:#fff; }
+.lqh { display:flex; gap:4px; margin:4px 0 6px; } .lqh span { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0; border-radius:8px; background:rgba(47,182,124,.10); } .lqh span.bad { background:rgba(229,72,77,.14); } .lqh b { font-size:13px; font-weight:800; color:#2fb67c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; } .lqh span.bad b { color:#e5484d; } .lqh small { font-size:10.5px; color:var(--mute); }
 .lqs { display:flex; gap:4px; margin:2px 0; } .lqs span { flex:1; text-align:center; font-size:12px; font-weight:700; padding:6px 0; border-radius:8px; background:rgba(255,255,255,.05); color:var(--mute); }
 .lqs span.on { background:rgba(47,182,124,.18); color:#2fb67c; } .lqs span.on.bad { background:rgba(229,72,77,.18); color:#e5484d; }
 .lqs.t { align-items:center; gap:10px; } .lqs.t span { flex:none; padding:6px 12px; } .lqs.t small { font-size:12px; color:var(--mute); }
@@ -5396,6 +5397,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     [0, last].forEach(function (i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i ? 'end' : 'start') + '" font-size="10.5" fill="#6b7684">' + String(Q[i].d).slice(2, 7).replace('-', '.') + '</text>'; });
     // '정상 범위' 글자는 그래프 안에서 점과 겹쳐 아래 참고치 줄로 옮김
     return '<svg class="ltsp" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 검사 추이">' + g + '</svg>'; };
+  var qh = function (q) { if (q.length < 2) return ''; return '<span class="lqh">' + q.slice(-6).map(function (x) { var b = !!labFlag(x); return '<span class="' + (b ? 'bad' : '') + '"><b>' + esc(String(x.val)) + '</b><small>' + String(x.d).slice(2, 7).replace('-', '.') + '</small></span>'; }).join('') + '</span>'; };   // 글자 검사: 지난 결과를 날짜별 단계로
   var hl = function (x, f, l) { if (!x || (!x[5] && !x[6])) return '';   // 2026-12-05 실장님: 높을 때·낮을 때 어떤 상황인지 — 지금 해당하는 쪽을 진하게 (글자 검사는 양성일 때·음성일 때)
     var q = l && labQual(l), hiT = q ? '양성일 때' : '높을 때', loT = q ? '음성일 때' : '낮을 때', loOn = q ? !f : f === 'L';
     return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (loOn ? 'on ' + (q ? 'g' : 'l') : '') + '"><em>' + loT + '</em>' + esc(labShort(x[6])) + '</span>' : '') + (q && labQIdx(l.val) >= 0 ? '<span class="qn">' + LAB_QNOTE + '</span>' : '') + '</span>'; };
@@ -5404,7 +5406,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
-      '<span class="tf"><span class="tr2">' + spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || '')) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + (o.q.length > 1 && labRange(l.ref || LAB_DEFREF[l.item] || '') ? ' <span class="tgb">초록 띠 = 정상 범위</span>' : '') + '</small></span></button>'; };
+      '<span class="tf"><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + (o.q.length > 1 && labRange(l.ref || LAB_DEFREF[l.item] || '') ? ' <span class="tgb">초록 띠 = 정상 범위</span>' : '') + '</small></span></button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
