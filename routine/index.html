@@ -5438,7 +5438,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     var q = l && labQual(l), hiT = q ? '양성일 때' : '높을 때', loT = q ? '음성일 때' : '낮을 때', loOn = q ? !f : f === 'L';
     return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (loOn ? 'on ' + (q ? 'g' : 'l') : '') + '"><em>' + loT + '</em>' + esc(labShort(x[6])) + '</span>' : '') + (q && labQIdx(l.val) >= 0 ? '<span class="qn">' + LAB_QNOTE + '</span>' : '') + '</span>'; };
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(o.n, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
-    return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : l.item) + '</b><small>' + esc(l.item) + '</small></span>' +
+    return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
       (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
