@@ -1792,7 +1792,12 @@ setInterval(softRefresh, 60000);
 
 /* 시작 */
 // hyonanest (2026-11-22): 가계부는 왼쪽 메뉴(땡깡·공용·핏치)에서 고름, 로그인은 hyonanest 구글 로그인
-window.hnBook = function (k) { if (BOOKS.indexOf(k) >= 0 && k !== S.key) { ls.set('hnbook', k); pickWho(k); } };
+window.hnBook = function (k) {   // 2026-12-05 실장님 '대메뉴 누르면 마지막에 보던 하위 화면 말고 첫 화면': 같은 가계부여도 이번 달 첫 화면(대시보드)으로
+  if (BOOKS.indexOf(k) < 0) return;
+  var n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth() + 1; S.ls = null;
+  if (k !== S.key) { ls.set('hnbook', k); pickWho(k); return; }
+  go('dash');
+};
 function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { return BOOKS.indexOf(x) >= 0; }); return l.length ? BOOKS.filter(function (x) { return l.indexOf(x) >= 0; }).join(',') : ''; }
 (function () {
   var saved = ls.get('pin'), b = (location.search.match(/[?&]b=(\w+)/) || [])[1] || ls.get('hnbook') || 'hyuna'; ls.set('hnbook', b);
