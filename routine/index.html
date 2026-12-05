@@ -918,6 +918,10 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .lqs span.on { background:rgba(47,182,124,.18); color:#2fb67c; } .lqs span.on.bad { background:rgba(229,72,77,.18); color:#e5484d; }
 .lqs.t { align-items:center; gap:10px; } .lqs.t span { flex:none; padding:6px 12px; } .lqs.t small { font-size:12px; color:var(--mute); }
 .ltile .thl .qn { font-size:11.5px; color:var(--mute); } .ltile .thl > span.on.g em { color:#2fb67c; }
+.ltile .tex { display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.045); border-radius:12px; padding:10px 12px; margin:2px 0; }
+.ltile .tsec { display:flex; flex-direction:column; gap:6px; border-top:1px solid rgba(255,255,255,.07); padding-top:10px; margin-top:2px; }
+.ltile .tst { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; font-weight:700; color:var(--sub); } .ltile .tst em { font-style:normal; font-weight:500; color:var(--mute); font-size:11.5px; }
+.ltile .tdt { font-size:11.5px; color:var(--mute); } .ltile .tgb { margin-left:0 !important; font-size:11px; }
 .ltile .tgb { color:#2fb67c; opacity:.85; margin-left:6px; }
 .ltile .thl { display:flex; flex-direction:column; gap:4px; font-size:12px; line-height:1.45; color:var(--mute); }
 .ltile .thl > span { display:block; } .ltile .thl em { font-style:normal; font-weight:700; margin-right:6px; color:var(--sub); }
@@ -5450,9 +5454,10 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(o.n, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
-      (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
-      '<span class="tb">' + (labBar0(l) || '') + '</span>' +
-      '<span class="tf"><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + (o.q.length > 1 && labRange(l.ref || LAB_DEFREF[l.item] || '') ? ' <span class="tgb">초록 띠 = 정상 범위</span>' : '') + '</small></span></button>'; };
+      (x && (x[4] || x[5] || x[6]) ? '<span class="tex">' + (x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) + '</span>' : '') +   // 2026-12-05 실장님: 정보를 덩어리로 나눠 구분 — 설명 상자
+      (labBar0(l) ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + labBar0(l) + '</span></span>' : '') +
+      (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + (!labQual(l) && labRange(l.ref || LAB_DEFREF[l.item] || '') ? '<small class="tgb">초록 띠 = 정상 범위</small>' : '') + '</span>' : '') +
+      '<span class="tdt">' + bShort(l.d) + ' 검사' + (o.q.length === 1 ? ' · 처음 검사' : '') + '</span></button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
