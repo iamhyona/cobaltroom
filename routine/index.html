@@ -876,6 +876,10 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
 @media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @media (max-width:699px) { .mini:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:14px; } }   /* 2026-12-05 실장님 폰: 4칸이 3칸+1로 엉키던 것 → 2×2 */
+.ltile .thl { display:flex; flex-direction:column; gap:4px; font-size:12px; line-height:1.45; color:var(--mute); }
+.ltile .thl > span { display:block; } .ltile .thl em { font-style:normal; font-weight:700; margin-right:6px; color:var(--sub); }
+.ltile .thl > span.on { color:var(--txt); } .ltile .thl > span.on.h em { color:#e5484d; } .ltile .thl > span.on.l em { color:#ff8a3d; }
+.ltile .ltsp { width:100%; height:auto; aspect-ratio:300/112; display:block; margin:2px 0 4px; }
 .ltile .tdsc { font-size:12.5px; line-height:1.5; color:var(--sub); font-weight:500; margin-top:-2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
 .rxg2 { display:block !important; columns:3 320px; column-gap:14px; } .rxg2 > .card { break-inside:avoid; margin:0 0 14px !important; display:block; width:100%; }   /* 2026-12-05 진료과별 처방: 높이 제각각 → 벽돌 쌓기로 구멍 없게 */
 .emb main > .hm.hmp { top:0 !important; }   /* 2026-12-05 코발트룸 안에서 날짜 줄이 50px 밀려 첫 카드 제목을 가리던 것 */
@@ -5280,14 +5284,33 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var h = '<div class="mini">' + stat('검사 항목', its.length + '개') + stat('최근 검사', bShort(ld)) + stat('지금 참고치 밖', '<span class="' + (nb ? 'dn' : '') + '">' + nb + '개</span>') + stat('검사 기록', (S.D.labs || []).filter(function (l) { return l.vid !== 'allergy'; }).length + '건') + '</div>';
   var cp = catPick('mlc3', LS.map(function (o) { return { n: o.n, bad: !!labFlag(o.last) }; }), nb ? 'bad' : 'all');
   var pick = {}; cp.list.forEach(function (o) { pick[o.n] = 1; });
-  var spk = function (q, bad) { var vs = q.slice(-10).map(function (l) { return labNum(l.val); }); if (vs.length < 2) return ''; var mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), r = mx - mn || 1, w = 120, hh = 34;
-    return '<svg class="ltsp" viewBox="0 0 ' + w + ' ' + hh + '" preserveAspectRatio="none"><path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + (3 + (w - 6) * i / (vs.length - 1)).toFixed(1) + ' ' + (4 + (hh - 8) * (1 - (v - mn) / r)).toFixed(1); }).join('') + '" fill="none" stroke="#8b95a1" stroke-width="1.6" opacity=".8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'; };
+  var spk = function (q, bad, ref) {   // 2026-12-05 실장님: 손으로 그은 선 같다 → 참고범위 띠 + 점 + 값 + 날짜가 있는 진짜 그래프
+    var Q = q.slice(-8), vs = Q.map(function (l) { return labNum(l.val); }); if (vs.length < 2) return '';
+    var rg = labRange(ref), lo = rg && rg.lo != null ? rg.lo : null, hi = rg && rg.hi != null ? rg.hi : null;
+    var all = vs.concat([lo, hi].filter(function (v) { return v != null; })), mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn || Math.abs(mx) || 1) * .18; mn -= pad; mx += pad;
+    var W = 300, H = 112, l = 8, r = 8, t = 20, b = 20, iw = W - l - r, ih = H - t - b;
+    var X = function (i) { return l + 10 + (iw - 20) * i / (vs.length - 1); }, Y = function (v) { return t + ih * (1 - (v - mn) / (mx - mn)); }, g = '';
+    if (lo != null || hi != null) { var y1 = Y(hi != null ? hi : mx), y2 = Y(lo != null ? lo : mn); g += '<rect x="' + l + '" y="' + y1.toFixed(1) + '" width="' + iw + '" height="' + Math.max(y2 - y1, 1).toFixed(1) + '" rx="4" fill="#2fb67c" fill-opacity=".10"/>';
+      [lo, hi].forEach(function (v) { if (v != null) g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#2fb67c" stroke-opacity=".45" stroke-dasharray="3 3"/>'; }); }
+    g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + (H - b) + '" y2="' + (H - b) + '" stroke="rgba(255,255,255,.08)"/>';
+    var fl = function (i) { return labFlag(Q[i]); }, col = function (i) { var f = fl(i); return f === 'L' ? '#ff8a3d' : f ? '#e5484d' : '#2fb67c'; };
+    g += '<path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join('') + '" fill="none" stroke="#8b95a1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+    var last = vs.length - 1, iMx = vs.indexOf(Math.max.apply(null, vs)), iMn = vs.indexOf(Math.min.apply(null, vs));
+    vs.forEach(function (v, i) { var key = i === last || i === 0 || i === iMx || i === iMn || vs.length <= 5;
+      g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === last ? 4.5 : 3) + '" fill="' + (i === last ? col(i) : '#12151b') + '" stroke="' + col(i) + '" stroke-width="2"/>';
+      if (key) g += '<text x="' + X(i).toFixed(1) + '" y="' + (i === iMn && i !== last && vs.length > 2 ? Y(v) + 15 : Y(v) - 8).toFixed(1) + '" text-anchor="middle" font-size="' + (i === last ? 12 : 10.5) + '" font-weight="' + (i === last ? 800 : 600) + '" fill="' + (i === last ? col(i) : '#8b95a1') + '">' + (Math.round(v * 100) / 100) + '</text>'; });
+    [0, last].forEach(function (i) { g += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i ? 'end' : 'start') + '" font-size="10.5" fill="#6b7684">' + String(Q[i].d).slice(2, 7).replace('-', '.') + '</text>'; });
+    if (lo != null || hi != null) g += '<text x="' + (W - r - 2) + '" y="' + (t - 6) + '" text-anchor="end" font-size="10" fill="#2fb67c" fill-opacity=".8">정상 범위</text>';
+    return '<svg class="ltsp" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 검사 추이">' + g + '</svg>'; };
+  var hl = function (x, f) { if (!x || (!x[5] && !x[6])) return '';   // 2026-12-05 실장님: 높을 때·낮을 때 어떤 상황인지 — 지금 해당하는 쪽을 진하게
+    var qual = !x[6] && x[5] && /양성/.test(x[5]), hiT = qual ? '양성일 때' : '높을 때';
+    return '<span class="thl">' + (x[5] ? '<span class="' + (f && f !== 'L' ? 'on h' : '') + '"><em>' + hiT + '</em>' + esc(labShort(x[5])) + '</span>' : '') + (x[6] ? '<span class="' + (f === 'L' ? 'on l' : '') + '"><em>낮을 때</em>' + esc(labShort(x[6])) + '</span>' : '') + '</span>'; };
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(l.item, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : l.item) + '</b><small>' + esc(l.item) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
-      (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
+      (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f) +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
-      '<span class="tf"><span class="tr2">' + spk(o.q, !!f) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + '</small></span></button>'; };
+      '<span class="tf"><span class="tr2">' + spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || '')) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + '</small></span></button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
     var L = LS.filter(function (o) { return pick[o.n] && labCat(o.n) === c[0]; }); if (!L.length) return;
