@@ -877,6 +877,28 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
 @media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @media (max-width:699px) { .mini:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:14px; } }   /* 2026-12-05 실장님 폰: 4칸이 3칸+1로 엉키던 것 → 2×2 */
+.vlt { display:flex; gap:4px; background:rgba(255,255,255,.05); border-radius:12px; padding:4px; }
+.vlt button { flex:1; height:36px; border:0; border-radius:9px; background:none; color:var(--mute); font:inherit; font-size:14px; font-weight:700; cursor:pointer; } .vlt button.on { background:var(--txt); color:var(--bg); }
+.vlk { display:flex; gap:6px; overflow-x:auto; margin:12px -4px 0; padding:0 4px 2px; scrollbar-width:none; } .vlk::-webkit-scrollbar { display:none; }
+.vlk button { flex:none; height:32px; padding:0 12px; border:0; border-radius:16px; background:rgba(255,255,255,.06); color:var(--sub); font:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; } .vlk button small { margin-left:5px; font-size:11px; color:var(--mute); }
+.vlk button.on { background:rgba(255,255,255,.18); color:var(--txt); } .vlk button.on small { color:var(--sub); }
+.algk { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:16px; }
+.akc { background:rgba(255,255,255,.04); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+.akh { display:flex; justify-content:space-between; align-items:center; gap:6px; } .akh small { font-size:13px; font-weight:700; color:var(--sub); }
+.akh em { font-style:normal; font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:999px; } .akh em.ok { background:rgba(47,182,124,.16); color:#2fb67c; } .akh em.bad { background:rgba(229,72,77,.16); color:#e5484d; }
+.akv { font-size:24px; font-weight:800; letter-spacing:-.3px; color:var(--txt); } .akv small { font-size:12px; font-weight:600; color:var(--mute); margin-left:4px; }
+.akg { position:relative; height:8px; border-radius:4px; background:rgba(255,255,255,.07); margin-top:4px; } .akg i { position:absolute; top:0; bottom:0; border-radius:4px; } .akg i.z0 { background:rgba(47,182,124,.55); } .akg i.z1 { background:rgba(255,181,71,.55); } .akg i.z2 { background:rgba(229,72,77,.55); }
+.akg b { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--txt); box-shadow:0 0 0 3px var(--card, #1a1f27); }
+.akl { position:relative; height:14px; } .akl span { position:absolute; transform:translateX(-50%); font-size:10.5px; color:var(--mute); }
+.akq { display:flex; gap:4px; } .akq span { flex:1; text-align:center; font-size:12px; font-weight:700; padding:6px 0; border-radius:8px; background:rgba(255,255,255,.05); color:var(--mute); } .akq span.on { background:rgba(47,182,124,.18); color:#2fb67c; } .akq span.on.bad { background:rgba(229,72,77,.18); color:#e5484d; }
+.akc p { font-size:12px; line-height:1.45; color:var(--mute); margin:0; }
+.agp { font-size:13px !important; } .agp b { color:var(--txt); }
+.aglad { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; align-items:end; margin-top:8px; }
+.agc { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; } .agc i { display:block; width:100%; border-radius:6px 6px 2px 2px; background:rgba(255,255,255,.08); }
+.agc.on i { background:rgba(229,72,77,calc(.35 + var(--k) * .1)); } .agc b { font-size:15px; font-weight:800; color:var(--mute); } .agc.on b { color:#e5484d; }
+.agc small { font-size:10.5px; color:var(--mute); white-space:nowrap; } .agc.on small { color:var(--txt); font-weight:700; }
+.agt { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:0; } .agt span { font-size:10px; line-height:1.2; font-weight:700; color:#e5484d; text-align:center; word-break:keep-all; }
+.agr { display:grid; grid-template-columns:28px repeat(7, minmax(0,1fr)); gap:4px; margin-top:6px; } .agr span { font-size:9.5px; color:var(--faint, #6b7684); text-align:center; white-space:nowrap; overflow:hidden; } .agr span:first-child { text-align:left; }
 .algo .algx { white-space:normal; overflow-wrap:anywhere; display:block; font-style:normal; font-size:11.5px; line-height:1.45; color:var(--mute); margin-top:4px; font-weight:500; }
 .algg { margin-top:18px; } .algg p { font-size:13px; line-height:1.6; color:var(--sub); margin:4px 0 10px; }
 .algcl { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; } .algcl span { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; border-radius:10px; background:rgba(255,255,255,.04); text-align:center; }
@@ -5415,9 +5437,23 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   h += '</div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
   h += algCard('');
-  h += '<div class="sec">검사일 · 병원 기록</div>';
-  Object.keys(ysA).sort().reverse().forEach(function (y) { h += vListCard(y + '년', ysA[y]); });
-  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', '');
+  h += '<div class="sec">검사일 · 병원 기록</div><div id="vlBox"></div>';   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
+  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', ''); vlDraw();
+}
+function vlDraw() {
+  var box = $('#vlBox'); if (!box) return; var vs = vList(), md = S.vlM || 'y';
+  var dept = function (v) { return v.dept || String(v.hosp || '').replace(/병원$/, '') || '기타'; };
+  var G = {}; vs.forEach(function (v) { var k = md === 'y' ? v.d.slice(0, 4) : dept(v); (G[k] = G[k] || []).push(v); });
+  var ks = Object.keys(G).sort(function (a, b) { return md === 'y' ? (a < b ? 1 : -1) : G[b].length - G[a].length; });
+  var k = S.vlK && G[S.vlK] ? S.vlK : (md === 'y' ? (G[TODAY.slice(0, 4)] ? TODAY.slice(0, 4) : ks[0]) : ks[0]);
+  var L = G[k] || [];
+  box.innerHTML = '<div class="card vlc"><div class="vlt"><button type="button" data-vlm="y" class="' + (md === 'y' ? 'on' : '') + '">연도별</button><button type="button" data-vlm="d" class="' + (md === 'd' ? 'on' : '') + '">과별</button></div>'
+    + '<div class="vlk">' + ks.map(function (x) { return '<button type="button" data-vlk="' + esc(x) + '" class="' + (x === k ? 'on' : '') + '">' + esc(md === 'y' ? x + '년' : x) + '<small>' + G[x].length + '</small></button>'; }).join('') + '</div>'
+    + '<div class="ct" style="margin-top:14px">' + esc(md === 'y' ? k + '년' : k) + '<small>' + L.length + '회</small></div>'
+    + (L.length ? '<ul class="brow">' + L.slice().reverse().map(vRow).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">기록이 없어요</div>') + '</div>';
+  $$('[data-vlm]', box).forEach(function (b) { b.onclick = function () { S.vlM = b.dataset.vlm; S.vlK = null; vlDraw(); }; });
+  $$('[data-vlk]', box).forEach(function (b) { b.onclick = function () { S.vlK = b.dataset.vlk; vlDraw(); }; });
+  if (typeof bindMd === 'function') try { bindMd(box); } catch (x) {}
 }
 function vListCard(title, vs) { return '<div class="card"><div class="ct">' + title + '<small>' + vs.length + '회</small></div>' + (vs.length ? '<ul class="brow">' + vs.slice().reverse().map(vRow).join('') + '</ul>' : '<div class="empty" style="padding:14px 0">기록이 없어요</div>') + '</div>'; }
 function mdMonth() {
@@ -5825,10 +5861,20 @@ function algCard(go) {
   b += '<ul class="brow algl">' + pos.map(function (l) { var c = cls(l) || 0; return '<li><span class="n"><b>' + esc(l.item) + '</b></span><span class="algb"><i style="width:' + (c / 6 * 100).toFixed(0) + '%"></i></span><span class="d"><b>Class ' + c + '</b><small>' + esc(l.val) + '</small></span></li>'; }).join('') + '</ul>';
   if (neg.length) b += '<div class="algn"><small>음성</small> ' + neg.map(function (l) { return esc(l.item.replace(/\s*\(.*\)/, '')); }).join(' · ') + '</div>';
   // 2026-12-05 실장님 '클래스 같은 결과에 대한 안내가 없다': Class 단계표 + 기타 항목 설명
-  var AOX = [[/IgE/i, '총 IgE', '몸 전체의 알레르기 항체 양이에요. 참고치 안이면 전체 알레르기 체질 정도는 보통이에요.'], [/MPO/i, 'Anti-MPO', '혈관염(ANCA 관련)을 볼 때 쓰는 자가항체예요. 음성이면 정상이에요.'], [/PR3/i, 'Anti-PR3', '혈관염(ANCA 관련)을 볼 때 쓰는 자가항체예요. 음성이면 정상이에요.'], [/FeNO|산화질소/i, 'FeNO', '내쉰 숨 속 산화질소예요. 기관지의 알레르기 염증 정도를 봐요. 25 ppb 미만이면 낮음 = 염증이 적다는 뜻이에요.']];
-  if (oth.length) b += '<div class="algo">' + oth.map(function (l) { var ax = AOX.filter(function (a) { return a[0].test(l.item); })[0]; return '<span><small>' + esc(ax ? ax[1] : l.item.replace(/\s*\(.*\)/, '')) + '</small><b>' + esc(l.val) + ' ' + esc(l.unit || '') + '</b>' + (l.flag ? '<em>' + esc(l.flag) + '</em>' : l.ref ? '<em>참고 ' + esc(l.ref) + '</em>' : '') + (ax ? '<i class="algx">' + ax[2] + '</i>' : '') + '</span>'; }).join('') + '</div>';
-  var CL = [[0, '0.35 미만', '음성'], [1, '0.35~0.7', '아주 약함'], [2, '0.7~3.5', '약함'], [3, '3.5~17.5', '중간'], [4, '17.5~50', '강함'], [5, '50~100', '아주 강함'], [6, '100 이상', '매우 강함']], have = {}; pos.forEach(function (l) { have[cls(l) || 0] = 1; });
-  b += '<div class="algg"><div class="sub2">결과 읽는 법</div><p>Class는 그 물질에 반응하는 알레르기 항체(특이 IgE)가 얼마나 많은지를 0~6 단계로 나눈 거예요. 숫자(kU/L)가 클수록 단계가 높아요. 단계가 높을수록 그 물질에 노출됐을 때 증상이 생길 가능성이 커지지만, 실제로 증상이 있는지는 진료 때 함께 판단해요.</p><div class="algcl">' + CL.map(function (c) { return '<span class="' + (have[c[0]] ? 'on' : '') + '" style="--k:' + c[0] + '"><b>' + c[0] + '</b><small>' + c[2] + '</small><em>' + c[1] + '</em></span>'; }).join('') + '</div></div>';
+  // 2026-12-05 실장님 '정보가 눈에 안 들어온다': 기타 4개 = 2×2 카드(이름 · 판정 칩 · 큰 값 · 기준 막대 · 한 줄 설명), Class = 계단 막대 + 내 항목 이름
+  var AOX = [[/IgE/i, '총 IgE', '전체 알레르기 항체 양', function (v) { return { z: [[0, 158, '정상']], max: 250, v: v, u: 'IU/mL' }; }], [/MPO/i, 'Anti-MPO', '혈관염 자가항체', null], [/PR3/i, 'Anti-PR3', '혈관염 자가항체', null], [/FeNO|산화질소/i, 'FeNO', '기관지 알레르기 염증', function (v) { return { z: [[0, 25, '낮음'], [25, 50, '중간'], [50, 80, '높음']], max: 80, v: v, u: 'ppb' }; }]];
+  if (oth.length) b += '<div class="algk">' + oth.map(function (l) {
+    var ax = AOX.filter(function (a) { return a[0].test(l.item); })[0], v = labNum(l.val), st = l.flag || (l.ref && !isNaN(v) && labRange(l.ref) && v <= labRange(l.ref).hi ? '정상' : ''), ok = /음성|정상|낮음/.test(st);
+    var g = '';
+    if (ax && ax[3] && !isNaN(v)) { var G = ax[3](v), pos = Math.max(2, Math.min(98, v / G.max * 100));
+      g = '<div class="akg">' + G.z.map(function (z, i) { return '<i class="z' + i + '" style="left:' + (z[0] / G.max * 100) + '%;width:' + ((z[1] - z[0]) / G.max * 100) + '%"></i>'; }).join('') + '<b style="left:' + pos + '%"></b></div><div class="akl">' + G.z.map(function (z) { return '<span style="left:' + (z[1] / G.max * 100) + '%">' + z[1] + '</span>'; }).join('') + '</div>'; }
+    else g = '<div class="akq"><span class="' + (ok ? 'on' : '') + '">음성</span><span class="' + (!ok && st ? 'on bad' : '') + '">양성</span></div>';
+    return '<div class="akc"><div class="akh"><small>' + esc(ax ? ax[1] : l.item.replace(/\s*\(.*\)/, '')) + '</small>' + (st ? '<em class="' + (ok ? 'ok' : 'bad') + '">' + esc(st) + '</em>' : '') + '</div><b class="akv">' + esc(l.val) + '<small>' + esc(l.unit || '') + '</small></b>' + g + '<p>' + (ax ? ax[2] : '') + (l.ref ? ' · 참고 ' + esc(l.ref) : '') + '</p></div>'; }).join('') + '</div>';
+  var CL = [[0, '0.35 미만', '음성'], [1, '0.35~0.7', '아주 약함'], [2, '0.7~3.5', '약함'], [3, '3.5~17.5', '중간'], [4, '17.5~50', '강함'], [5, '50~100', '아주 강함'], [6, '100 이상', '매우 강함']], who = {};
+  pos.forEach(function (l) { var c = cls(l) || 0; (who[c] = who[c] || []).push(l.item.replace(/\s*\(.*\)/, '').replace(/^집먼지진드기\s*/, '진드기 ')); });
+  b += '<div class="algg"><div class="sub2">Class 읽는 법</div><p class="agp">그 물질에 반응하는 알레르기 항체 양을 <b>0~6단계</b>로 나눈 거예요. 높을수록 증상이 생기기 쉬워요.</p>'
+    + '<div class="aglad">' + CL.map(function (c) { var w = who[c[0]]; return '<div class="agc' + (w ? ' on' : '') + '" style="--k:' + c[0] + '"><div class="agt">' + (w ? w.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '') + '</div><i style="height:' + (10 + c[0] * 9) + 'px"></i><b>' + c[0] + '</b><small>' + c[2] + '</small></div>'; }).join('') + '</div>'
+    + '<div class="agr"><span>kU/L</span>' + CL.map(function (c) { return '<span>' + c[1].replace(' 미만', '↓').replace(' 이상', '↑') + '</span>'; }).join('') + '</div></div>';
   return hubCard('알러지 검사', go || '', go ? '검사기록' : '', b, 'wide');
 }
 function hubCard(t, go, gt, body, cls) { return '<div class="card hubc' + (cls ? ' ' + cls : '') + '"><div class="ct">' + t + (go ? '<button class="hgo" data-hub="' + go + '">' + gt + ' <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</div>' + body + '</div>'; }
