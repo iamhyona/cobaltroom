@@ -5544,8 +5544,8 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   h += '</div>';
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
   h += algCard('');
-  h += '<div class="sec">검사일 · 병원 기록</div><div id="vlBox"></div>';   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
-  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', ''); vlDraw();
+  // 2026-12-05 실장님: 검사일 · 병원 기록 카드 뺌 (병원 일정에 이미 있음)   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
+  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', '');
 }
 function vlDraw() {
   var box = $('#vlBox'); if (!box) return; var vs = vList(), md = S.vlM || 'y';
