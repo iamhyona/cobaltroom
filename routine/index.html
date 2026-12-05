@@ -361,6 +361,7 @@ html.lock { overflow:hidden; }
 .bs.bsf { display:flex; flex-direction:column; overflow:hidden; padding:0 0 env(safe-area-inset-bottom); }
 .bs.bsf > .bsh { background:inherit; position:relative; top:auto; flex:none; margin:0; height:52px; border-radius:24px 24px 0 0; }
 .bs.bsf > .bsx, .bs.bsf > .bsh .bsx { width:40px; height:40px; margin-top:4px; }
+.bs.bsf.bsfit > .bsc { padding-bottom:110px; }
 .bs.bsf > .bsc { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; padding:2px 20px 24px; }
 .fl { font-size:13px; color:var(--mute); margin:16px 2px 8px; font-weight:600; }
 .frow { display:flex; gap:8px; margin-bottom:10px; }
@@ -2857,18 +2858,37 @@ sure($('#tdDel'), function () {
 });
 
 /* ───── 바텀시트 ───── */
-function openBs(id) {
+function bsFit(id) {   // 2026-12-05 실장님 아이폰: 코발트룸 안에서 열면 창이 화면보다 길게 그려져 위(닫기)가 안 보이고 중간부터 보이던 것 → 바깥 화면에서 실제 보이는 영역에 딱 맞춤
+  var b = $(id), d = $('#dimbg'); if (!b) return;
+  var fe = null, pw = null; try { fe = window.frameElement; pw = window.parent; } catch (x) {}
+  if (fe && pw && pw !== window) {
+    var r = fe.getBoundingClientRect(), pd = pw.document, hd = pd.querySelector('header'), vv = pw.visualViewport, vh = vv ? vv.height : pw.innerHeight;
+    var hb = hd ? hd.getBoundingClientRect().bottom : 0, t = Math.max(0, hb - r.top), bt = Math.min(r.bottom, vh) - r.top;
+    if (bt - t > 200) {
+      d.style.top = t + 'px'; d.style.bottom = 'auto'; d.style.height = (bt - t) + 'px';
+      b.style.top = (t + 8) + 'px'; b.style.bottom = 'auto'; b.style.height = (bt - t - 8) + 'px'; b.style.maxHeight = 'none';
+      b.classList.add('bsfit'); return;
+    }
+  }
   var top = Math.round($('header').getBoundingClientRect().bottom);
-  $('#dimbg').style.top = top + 'px';
-  $(id).style.maxHeight = (window.innerHeight - top - 8) + 'px';
+  d.style.top = top + 'px'; d.style.height = ''; d.style.bottom = '';
+  b.style.top = ''; b.style.bottom = ''; b.style.height = ''; b.classList.remove('bsfit');
+  b.style.maxHeight = (window.innerHeight - top - 8) + 'px';
+}
+function bsLockP(on) { try { var pd = window.parent !== window && window.parent.document; if (!pd) return; pd.documentElement.style.overflow = on ? 'hidden' : ''; pd.body.style.overflow = on ? 'hidden' : ''; } catch (x) {} }
+function openBs(id) {
+  bsFit(id);
   $(id).scrollTop = 0; var bc = $(id).querySelector('.bsc'); if (bc) bc.scrollTop = 0;
   $('#dimbg').classList.add('open'); $(id).classList.add('open');
-  document.documentElement.classList.add('lock');
+  document.documentElement.classList.add('lock'); bsLockP(true);
+  window.__bsOpen = id;
 }
+window.addEventListener('resize', function () { if (window.__bsOpen && $(window.__bsOpen).classList.contains('open')) bsFit(window.__bsOpen); });
+try { if (window.parent !== window && window.parent.visualViewport) window.parent.visualViewport.addEventListener('resize', function () { if (window.__bsOpen && $(window.__bsOpen) && $(window.__bsOpen).classList.contains('open')) bsFit(window.__bsOpen); }); } catch (x) {}
 function bsSwipe(b) {
   var y0 = null, dy = 0;
   b.addEventListener('touchstart', function (e) {
-    var sc = b.querySelector('.bsc') || b; if (sc.scrollTop > 0 && !e.target.closest('.bsh')) { y0 = null; return; }
+    if (!e.target.closest('.bsh')) { y0 = null; return; }   // 2026-12-05 실장님: 내용을 위아래로 밀다 닫히던 것 → 내려서 닫기는 맨 위 손잡이 줄에서만
     if (e.target.closest('textarea')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
@@ -2894,7 +2914,7 @@ $$('.bs').forEach(function (b) {
   h.querySelector('.bsx').onclick = closeBs;
   bsSwipe(b);
 });
-function closeBs() { document.documentElement.classList.remove('lock'); $('#dimbg').classList.remove('open'); $$('.bs').forEach(function (b) { b.classList.remove('open'); }); if (document.activeElement) document.activeElement.blur(); }
+function closeBs() { window.__bsOpen = null; bsLockP(false); document.documentElement.classList.remove('lock'); $('#dimbg').classList.remove('open'); $$('.bs').forEach(function (b) { b.classList.remove('open'); }); if (document.activeElement) document.activeElement.blur(); }
 $('#dimbg').onclick = closeBs;
 // 삭제 버튼: 한 번 더 눌러야 삭제
 function sure(btn, fn) {
