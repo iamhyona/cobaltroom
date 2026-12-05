@@ -376,6 +376,8 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .fxh { gap:12px; } .fxh > span { min-width:0; } .fxh b { white-space:nowrap; flex:none; } .fxh b .won, .bars b .won, .mcd b .won { white-space:nowrap; }
 .fxk { margin:8px 0 6px; height:6px; }
 .fxr ul { padding-left:0; }
+.fxs { margin:4px 0 4px; } .fxl { display:flex; justify-content:space-between; gap:12px; margin-top:8px; font-size:13px; color:var(--sub); } .fxl b { color:var(--txt); font-weight:700; margin-left:4px; }
+.fxr li.due, .fxr li.due span { color:var(--faint); } .fxr li.due small { margin-left:6px; }
 .emb main.one { display:block !important; }
 
 /* 2026-11-29 가계부 고르기 (여러 개 함께) · 시트 · 설정 단추는 코발트룸 맨 위로 */
@@ -807,21 +809,33 @@ function svcGroup(rows) {
   var o = {}; rows.forEach(function (r) { var k = svcName(r); if (!o[k]) o[k] = { k: k, v: 0, n: 0 }; o[k].v += sv(r); if (r.type !== '취소') o[k].n++; });
   return Object.keys(o).map(function (k) { return o[k]; }).filter(function (x) { return x.v !== 0; }).sort(function (a, b) { return b.v - a.v; });
 }
-function fixedCard(mr, me, prev) {
-  var G = {}, tot = 0, pG = {};
-  mr.forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (!g) return; if (!G[g]) G[g] = { v: 0, it: [] }; G[g].v += sv(r); G[g].it.push(r); tot += sv(r); });
+function fixedCard(mr, me, prev) {   // 2026-12-05 실장님: 이번 달은 아직 안 빠져나간 고정지출도 '예정'으로 (지난달 기준)
+  var now = new Date(), isCur = S.y === now.getFullYear() && S.m === now.getMonth() + 1;
+  var G = {}, tot = 0, pG = {}, due = 0;
+  mr.forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (!g) return; if (!G[g]) G[g] = { v: 0, it: [], pd: [], pv: 0 }; G[g].v += sv(r); G[g].it.push(r); tot += sv(r); });
   (prev || []).forEach(function (r) { if (!isExp(r)) return; var g = fixGrp(r); if (g) pG[g] = (pG[g] || 0) + sv(r); });
-  var ks = FX_ORDER.filter(function (k) { return G[k] && G[k].v > 0; });
+  if (isCur && prev) {   // 지난달에 나갔는데 이번 달엔 아직 안 나간 것 = 예정 (서비스·금액이 같은 건 나간 것으로 봄)
+    var used = mr.map(function () { return false; });
+    prev.forEach(function (r) {
+      if (r.type === '취소' || !isExp(r)) return; var g = fixGrp(r); if (!g) return; var k = svcName(r);
+      for (var i = 0; i < mr.length; i++) if (!used[i] && mr[i].type !== '취소' && isExp(mr[i]) && fixGrp(mr[i]) === g && svcName(mr[i]) === k && mr[i].amt === r.amt) { used[i] = true; return; }
+      if (!G[g]) G[g] = { v: 0, it: [], pd: [], pv: 0 }; G[g].pd.push({ k: k, v: r.amt, d: +String(r.date).slice(8, 10) }); G[g].pv += r.amt; due += r.amt;
+    });
+    // 같은 서비스가 이번 달에 금액만 바뀌어 나간 경우(예: 애플)는 예정에서 1건 뺌
+    Object.keys(G).forEach(function (g) { var paid = svcGroup(G[g].it).map(function (x) { return x.k; }); var seen = {};
+      G[g].pd = G[g].pd.filter(function (x) { if (paid.indexOf(x.k) >= 0 && !seen[x.k]) { seen[x.k] = 1; G[g].pv -= x.v; due -= x.v; return false; } return true; }); });
+  }
+  var ks = FX_ORDER.filter(function (k) { return G[k] && (G[k].v > 0 || G[k].pv > 0); });
   if (!ks.length) return '<div class="card"><div class="ct">고정지출</div><div class="empty">이번 달 고정지출이 없어요</div></div>';
-  var GR = ['#4e5968', '#6b7684', '#8b95a1', '#b0b8c1', '#d1d6db', '#e5e8eb'];
-  var ptot = Object.keys(pG).reduce(function (a, k) { return a + pG[k]; }, 0);
-  var h = '<div class="card fxc"><div class="ct">고정지출<small>지출의 ' + (me > 0 ? Math.round(tot / me * 100) : 0) + '%</small></div>'
-    + '<div class="fxt"><b>' + won(tot) + '</b>' + (prev ? '<small class="' + (tot > ptot ? 'exp' : tot < ptot ? 'inc' : 'mute') + '">지난달 대비 ' + (tot > ptot ? '+' : tot < ptot ? '-' : '') + fmt(Math.abs(tot - ptot)) + '원</small>' : '') + '</div>'
-
-    + '<div class="fxg">' + ks.map(function (k, i) {
-      var it = G[k].it.slice().sort(function (a, b) { return sv(b) - sv(a); });
-      return '<div class="fxr"><div class="fxh"><span>' + k + '<em>' + Math.round(G[k].v / tot * 100) + '%</em></span><b>' + won(G[k].v) + '</b></div><div class="trk fxk"><div class="fil" style="width:' + Math.max(G[k].v / tot * 100, 1) + '%"></div></div>'
-        + '<ul>' + svcGroup(it).map(function (x) { return '<li><span>' + esc(x.k) + (x.n > 1 ? '<small>' + x.n + '건</small>' : '') + '</span><span>' + fmt(x.v) + '</span></li>'; }).join('') + '</ul></div>';
+  var ptot = Object.keys(pG).reduce(function (a, k) { return a + pG[k]; }, 0), all = tot + due;
+  var h = '<div class="card fxc"><div class="ct">고정지출<small>' + (due > 0 ? '지난달 기준 예정 포함' : '지출의 ' + (me > 0 ? Math.round(tot / me * 100) : 0) + '%') + '</small></div>'
+    + '<div class="fxt"><b>' + won(all) + '</b>' + (prev ? '<small class="' + (all > ptot ? 'exp' : all < ptot ? 'inc' : 'mute') + '">지난달 대비 ' + (all > ptot ? '+' : all < ptot ? '-' : '') + fmt(Math.abs(all - ptot)) + '원</small>' : '') + '</div>'
+    + (due > 0 ? '<div class="fxs"><div class="trk fxk"><div class="fil" style="width:' + Math.max(tot / all * 100, 1) + '%"></div></div><div class="fxl"><span>나간 돈 <b>' + fmt(tot) + '원</b></span><span>남은 예정 <b>' + fmt(due) + '원</b></span></div></div>' : '')
+    + '<div class="fxg">' + ks.map(function (k) {
+      var x = G[k], gv = x.v + x.pv;
+      return '<div class="fxr"><div class="fxh"><span>' + k + '<em>' + Math.round(gv / all * 100) + '%</em></span><b>' + won(gv) + '</b></div><div class="trk fxk"><div class="fil" style="width:' + Math.max(x.v / Math.max(gv, 1) * 100, x.v > 0 ? 1 : 0) + '%"></div></div>'
+        + '<ul>' + svcGroup(x.it).map(function (y) { return '<li><span>' + esc(y.k) + (y.n > 1 ? '<small>' + y.n + '건</small>' : '') + '</span><span>' + fmt(y.v) + '</span></li>'; }).join('')
+        + x.pd.sort(function (a, b) { return a.d - b.d; }).map(function (y) { return '<li class="due"><span>' + esc(y.k) + '<small>' + S.m + '/' + y.d + '쯤 예정</small></span><span>' + fmt(y.v) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></div>';
   return h;
 }

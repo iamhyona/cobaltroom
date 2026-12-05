@@ -358,6 +358,10 @@ html.lock { overflow:hidden; }
 .bsh i { position:absolute; left:50%; top:9px; width:40px; height:5px; margin-left:-20px; border-radius:3px; background:#d1d6db; }
 .bsx { width:32px; height:32px; border:0; border-radius:50%; background:var(--chip); color:var(--sub); display:flex; align-items:center; justify-content:center; padding:0; margin-top:6px; }
 .bsx svg { width:16px; height:16px; }
+.bs.bsf { display:flex; flex-direction:column; overflow:hidden; padding:0 0 env(safe-area-inset-bottom); }
+.bs.bsf > .bsh { background:inherit; position:relative; top:auto; flex:none; margin:0; height:52px; border-radius:24px 24px 0 0; }
+.bs.bsf > .bsx, .bs.bsf > .bsh .bsx { width:40px; height:40px; margin-top:4px; }
+.bs.bsf > .bsc { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; padding:2px 20px 24px; }
 .fl { font-size:13px; color:var(--mute); margin:16px 2px 8px; font-weight:600; }
 .frow { display:flex; gap:8px; margin-bottom:10px; }
 .f { flex:1; min-width:0; } .f label { display:block; font-size:12px; color:var(--mute); margin:0 0 5px 2px; font-weight:600; }
@@ -845,7 +849,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .ltile .tb .lbar { margin:2px 0 0; } .ltile .tb .crn, .ltile .tb .lqt { font-size:11px; }
 .ltile .tf { display:flex; flex-direction:column; gap:2px; } .ltile .tf small { font-size:11px; color:var(--mute); } .ltsp { width:100%; height:34px; display:block; }
 .lbhist { list-style:none; margin:0; padding:0; } .lbhist li { display:flex; align-items:center; gap:8px; padding:11px 0; border-top:1px solid var(--line, rgba(127,127,127,.15)); } .lbhist li:first-child { border-top:0; }
-.lbhist li > span { flex:1; display:flex; flex-direction:column; font-weight:700; font-size:14px; } .lbhist li > span small { font-size:11.5px; color:var(--mute); font-weight:600; } .lbhist li > b { font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; } .lbhist li.on { background:rgba(127,127,127,.08); border-radius:10px; padding-left:8px; padding-right:8px; }
+.lbhist li > span { flex:1; display:flex; flex-direction:column; font-weight:700; font-size:14px; } .lbhist li > span small { font-size:11.5px; color:var(--mute); font-weight:600; } .lbhist li > b { font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; } .lbhist .lbok { display:inline-block; width:38px; flex:none; } .lbhist li.on { background:rgba(127,127,127,.08); border-radius:10px; padding-left:8px; padding-right:8px; }
 .lbd p { line-height:1.65; }
 /* 알러지: 좁은 화면에서 글자·막대 겹침 → 이름 위, 막대·Class 아래 */
 .algl li { grid-template-columns:minmax(0,1fr) auto !important; grid-template-areas:"n d" "b b"; row-gap:8px !important; padding:12px 0 !important; cursor:pointer; }
@@ -870,7 +874,9 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 /* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
 @media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
 @media (min-width:900px) { .emb main > .card.sumc, .emb main > .card:has(.bc4) { grid-column:1 / -1 !important; } .emb main > .card.sumc .bc4, .emb main > .card:has(.bc4) .bc4 { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 4칸 요약은 한 줄 전체 — 옆 카드와 높이 차이로 빈 공간 생기던 것 */
-@media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
+@media (min-width:700px) { .mini:has(> :nth-child(4)) { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@media (max-width:699px) { .mini:has(> :nth-child(4)):not(:has(> :nth-child(5))) { grid-template-columns:repeat(2, minmax(0,1fr)); row-gap:14px; } }   /* 2026-12-05 실장님 폰: 4칸이 3칸+1로 엉키던 것 → 2×2 */
+.ltile .tdsc { font-size:12.5px; line-height:1.5; color:var(--sub); font-weight:500; margin-top:-2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }   /* 2026-12-05 요약 4칸이 3칸+1로 쌓이던 것 */
 .rxg2 { display:block !important; columns:3 320px; column-gap:14px; } .rxg2 > .card { break-inside:avoid; margin:0 0 14px !important; display:block; width:100%; }   /* 2026-12-05 진료과별 처방: 높이 제각각 → 벽돌 쌓기로 구멍 없게 */
 .emb main > .hm.hmp { top:0 !important; }   /* 2026-12-05 코발트룸 안에서 날짜 줄이 50px 밀려 첫 카드 제목을 가리던 것 */
 </style>
@@ -2841,14 +2847,14 @@ function openBs(id) {
   var top = Math.round($('header').getBoundingClientRect().bottom);
   $('#dimbg').style.top = top + 'px';
   $(id).style.maxHeight = (window.innerHeight - top - 8) + 'px';
-  $(id).scrollTop = 0;
+  $(id).scrollTop = 0; var bc = $(id).querySelector('.bsc'); if (bc) bc.scrollTop = 0;
   $('#dimbg').classList.add('open'); $(id).classList.add('open');
   document.documentElement.classList.add('lock');
 }
 function bsSwipe(b) {
   var y0 = null, dy = 0;
   b.addEventListener('touchstart', function (e) {
-    if (b.scrollTop > 0 && !e.target.closest('.bsh')) { y0 = null; return; }
+    var sc = b.querySelector('.bsc') || b; if (sc.scrollTop > 0 && !e.target.closest('.bsh')) { y0 = null; return; }
     if (e.target.closest('textarea')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, { passive: true });
@@ -2866,6 +2872,8 @@ function bsSwipe(b) {
   });
 }
 $$('.bs').forEach(function (b) {
+  // 2026-12-05 실장님 '아이폰에서 스크롤 안 되고 닫기 버튼 없어짐': 창 전체가 한 덩어리로 밀리던 것 → 머리(닫기)는 고정, 내용 칸(.bsc)만 스크롤
+  var c = document.createElement('div'); c.className = 'bsc'; while (b.firstChild) c.appendChild(b.firstChild); b.appendChild(c); b.classList.add('bsf');
   var h = document.createElement('div'); h.className = 'bsh';
   h.innerHTML = '<i></i><button type="button" class="bsx" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   b.insertBefore(h, b.firstChild);
@@ -5276,7 +5284,8 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     return '<svg class="ltsp" viewBox="0 0 ' + w + ' ' + hh + '" preserveAspectRatio="none"><path d="' + vs.map(function (v, i) { return (i ? 'L' : 'M') + (3 + (w - 6) * i / (vs.length - 1)).toFixed(1) + ' ' + (4 + (hh - 8) * (1 - (v - mn) / r)).toFixed(1); }).join('') + '" fill="none" stroke="#8b95a1" stroke-width="1.6" opacity=".8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'; };
   var tile = function (o) { var l = o.last, f = labFlag(l), x = labInfo(l.item, l.val, l.ref), u = l.unit || (x ? x[2] : ''), dv = o.prev ? labNum(l.val) - labNum(o.prev.val) : null;
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tn"><b>' + esc(x ? x[1] : l.item) + '</b><small>' + esc(l.item) + '</small></span>' +
-      '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(u) + '</small>' + flagHtml(f) + '</span>' +
+      '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + flagHtml(f) + '</span>' +
+      (x && x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') +   // 2026-12-05 실장님: 값에서 어떤 검사인지 간결하게
       '<span class="tb">' + (labBar0(l) || '') + '</span>' +
       '<span class="tf"><span class="tr2">' + spk(o.q, !!f) + '</span><small>' + bShort(l.d) + ' · ' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</small><small>참고치 ' + esc(l.ref || '-') + '</small></span></button>'; };
   h += '<div class="card mmin"><div class="ct">검사 항목<small>누르면 설명 · 지난 기록</small></div>' + cp.chips;
@@ -5631,23 +5640,27 @@ sure($('#vbX'), function () {
 });
 
 /* 검사 항목 설명 */
-function openLab(id) {
+function labShort(t) { t = String(t || '').replace(/<[^>]+>/g, ''); var a = t.split(/(?<=[.요])\s/)[0]; return a.length > 60 ? a.slice(0, 58) + '…' : a; }   // 설명 첫 문장
+function labU(u) { u = String(u || '').trim(); return u.replace(/\/dl$/i, '/dL').replace(/^mg\/dL$/i, 'mg/dL').replace(/^g\/dL$/i, 'g/dL').replace(/^ml\/min/i, 'mL/min'); }   // 2026-12-05 실장님: mg/dl · mg/dL 섞임 → 하나로
+function labH(h) { h = String(h || '').trim(); return h === '병원' ? '' : h; }   // 병원 이름 없이 '병원'만 적힌 기록은 비움
+function openLab(id) {   // 2026-12-05 실장님: 항목마다 다르던 구성 → 모든 항목 같은 순서(이름·값 → 설명 → 지난 결과 → 지난 기록)
   var l = (S.D.labs || []).filter(function (x) { return x.id === id; })[0]; if (!l) return;
-  var x = labInfo(l.item, l.val, l.ref), f = labFlag(l), s = labSeries(l.item), u = l.unit || (x ? x[2] : '');
+  var x = labInfo(l.item, l.val, l.ref), f = labFlag(l), s = labSeries(l.item), u = labU(l.unit || (x ? x[2] : ''));
+  var hp = labH(l.hosp);
   var h = '<div class="lbh"><small>' + esc(l.item) + '</small><h3>' + esc(x ? x[1] : l.item) + '</h3></div>' +
     '<div class="lbv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '">' + esc(l.val) + '</b>' + (isNaN(labNum(l.val)) ? '' : '<span>' + esc(u) + '</span>') + flagHtml(f) + '</div>' +
-    '<div class="lbr">참고치 ' + esc(l.ref || '-') + ' · ' + bShort(l.d) + ' ' + esc(l.hosp || '') + '</div>';
-  if (x) {
-    h += '<div class="lbd"><div class="sub2">어떤 검사예요?</div><p>' + x[4] + '</p>';
-    if (x[5]) h += '<div class="sub2">' + (f === 'H' || f === 'A' ? '' : '') + (/^(소변|요당|아질산|유로)/.test(x[1]) || !x[6] && /양성/.test(x[5]) ? '양성·높을 때' : '높을 때') + '</div><p>' + x[5] + '</p>';
-    if (x[6]) h += '<div class="sub2">' + (f === 'L' ? '' : '') + '낮을 때</div><p>' + x[6] + '</p>';
-    h += '</div>';
-  } else h += '<p class="mnote">이 항목은 아직 설명 사전에 없어요.</p>';
-  if (s.length > 1) {
-    var dp = s.reduce(function (a, q) { var p = String(labNum(q.val)).split('.')[1]; return Math.max(a, p ? p.length : 0); }, 0);
-    h += '<div class="sub2">지난 결과</div>' + bChart(s.map(function (q) { return { v: labNum(q.val), l: bShort(q.d) }; }), { n: l.item, u: u, dp: Math.min(dp, 3), c: '#e5484d' });
-  }
-  if (s.length) h += '<div class="sub2">지난 기록 · ' + s.length + '회</div><ul class="lbhist">' + s.slice().reverse().map(function (q) { var fq = labFlag(q); return '<li' + (q.id === l.id ? ' class="on"' : '') + '><span>' + bYmd(q.d) + '<small>' + W[P(q.d).getDay()] + ' · ' + esc(q.hosp || '') + '</small></span><b class="' + (fq === 'L' ? 'ml' : fq ? 'mh' : '') + '">' + esc(q.val) + ' <small>' + esc(q.unit || u) + '</small></b>' + flagHtml(fq) + '</li>'; }).join('') + '</ul>';   // 2026-12-05 실장님: 누르면 지난 기록 전부
+    '<div class="lbr">참고치 ' + esc(l.ref || '없음') + ' · ' + bShort(l.d) + (hp ? ' · ' + esc(hp) : '') + '</div>';
+  h += '<div class="lbd"><div class="sub2">어떤 검사예요?</div><p>' + (x ? x[4] : '설명을 준비 중인 항목이에요. 다음 진료 때 담당 의사에게 무엇을 보는 검사인지 물어보세요.') + '</p>';
+  if (x && x[5]) h += '<div class="sub2">' + (/^(소변|요당|아질산|유로)/.test(x[1]) || !x[6] && /양성/.test(x[5]) ? '양성·높을 때' : '높을 때') + '</div><p>' + x[5] + '</p>';
+  if (x && x[6]) h += '<div class="sub2">낮을 때</div><p>' + x[6] + '</p>';
+  h += '</div>';
+  var nums = s.filter(function (q) { return !isNaN(labNum(q.val)); });
+  h += '<div class="sub2">지난 결과</div>';
+  if (nums.length > 1) {
+    var dp = nums.reduce(function (a, q) { var p = String(labNum(q.val)).split('.')[1]; return Math.max(a, p ? p.length : 0); }, 0);
+    h += bChart(nums.map(function (q) { return { v: labNum(q.val), l: bShort(q.d) }; }), { n: l.item, u: u, dp: Math.min(dp, 3), c: '#e5484d' });
+  } else h += '<p class="mnote" style="margin-top:4px">' + (nums.length ? '검사가 한 번뿐이라 아직 그래프가 없어요.' : '숫자가 아닌 결과라 그래프 대신 아래 기록으로 보여드려요.') + '</p>';
+  h += '<div class="sub2">지난 기록 · ' + s.length + '회</div><ul class="lbhist">' + s.slice().reverse().map(function (q) { var fq = labFlag(q), qh = labH(q.hosp); return '<li><span>' + bYmd(q.d) + '<small>' + W[P(q.d).getDay()] + (qh ? ' · ' + esc(qh) : '') + '</small></span><b class="' + (fq === 'L' ? 'ml' : fq ? 'mh' : '') + '">' + esc(q.val) + (isNaN(labNum(q.val)) ? '' : ' <small>' + esc(labU(q.unit || u)) + '</small>') + '</b>' + (fq ? flagHtml(fq) : '<i class="lbok"></i>') + '</li>'; }).join('') + '</ul>';
   h += '<p class="mnote">일반적인 설명이에요. 결과 해석과 치료는 담당 의사와 상의해 주세요.</p>';
   $('#lbB').innerHTML = h; openBs('#lb');
 }
