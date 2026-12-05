@@ -23,8 +23,10 @@
   window.STUDY = 1; window.CR = 1;
   var me = new URL('./', location.href).href; window.CR_BASE = me;
   var base = new URL('../plysh/', location.href).href;
-  fetch(base + 'index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) {
-    h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_BASE=' + JSON.stringify(me) + '<\/script><script src="' + me + 'dark.js?v=' + Date.now() + '"><\/script>')
+  // 2026-12-05 실장님 '들어올 때마다 느리다': 매번 300KB를 새로 받던 것 → 같은 주소 + no-cache(바뀐 게 없으면 304로 바로 캐시 사용). 안쪽 화면 버전은 ver.txt
+  var vq = fetch(me + 'ver.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) { return String(v).trim(); }).catch(function () { return ''; });
+  Promise.all([fetch(base + 'index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }), vq]).then(function (a) { var h = a[0], cv = a[1] || String(Math.floor(Date.now() / 6e5));
+    h = h.replace('<head>', '<head><base href="' + base + '"><script>window.STUDY=1;window.CR=1;window.CR_VER=' + JSON.stringify(cv) + ';window.CR_BASE=' + JSON.stringify(me) + '<\/script><script src="' + me + 'dark.js?v=' + cv + '"><\/script>')
       .replace('<title>PLYSH</title>', '<title>코발트룸</title>')
       .replace('name="apple-mobile-web-app-title" content="PLYSH"', 'name="apple-mobile-web-app-title" content="코발트룸"')
       .replace('href="manifest.webmanifest"', 'href="' + me + 'manifest.webmanifest"')
