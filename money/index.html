@@ -417,6 +417,11 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 
 /* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
 @media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
+.fxtap { cursor:pointer; } .fxtap:active { opacity:.6; }
+.mbg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; height:150px; align-items:end; margin-top:10px; }
+.mbg > div { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; min-width:0; }
+.mbg i { display:block; width:70%; max-width:26px; border-radius:5px 5px 2px 2px; background:var(--exp, #e5484d); opacity:.75; } .mbg .cur i { opacity:1; }
+.mbg em { font-style:normal; font-size:10px; color:var(--sub); white-space:nowrap; } .mbg small { font-size:10.5px; color:var(--mute); }
 </style>
 </head>
 <body>
@@ -765,6 +770,9 @@ function bindTaps() {
     var sc = JSON.parse(b.closest('[data-sc]').dataset.sc);
     openList({ title: sc.name + ' ' + b.dataset.ty, sub: sc.sub, y: sc.y, m: sc.m, type: b.dataset.ty });
   }; });
+  $$('[data-fx]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 고정지출 줄 누르면 올해 그 곳에 낸 돈 (월별 + 내역)
+    openList({ title: b.dataset.fx, sub: S.y + '년 ' + b.dataset.fx, y: S.y, m: 0, type: '지출', field: 'svc', val: b.dataset.fx, mbar: 1 });
+  }; });
   $$('[data-sc] li.tap').forEach(function (b) { b.onclick = function () {
     var sc = JSON.parse(b.closest('[data-sc]').dataset.sc);
     openList({ title: b.dataset.v, sub: sc.sub + ' 지출', y: sc.y, m: sc.m, type: '지출', field: b.dataset.f, val: b.dataset.v });
@@ -834,8 +842,8 @@ function fixedCard(mr, me, prev) {   // 2026-12-05 실장님: 이번 달은 아�
     + '<div class="fxg">' + ks.map(function (k) {
       var x = G[k], gv = x.v + x.pv;
       return '<div class="fxr"><div class="fxh"><span>' + k + '<em>' + Math.round(gv / all * 100) + '%</em></span><b>' + won(gv) + '</b></div><div class="trk fxk"><div class="fil" style="width:' + Math.max(x.v / Math.max(gv, 1) * 100, x.v > 0 ? 1 : 0) + '%"></div></div>'
-        + '<ul>' + svcGroup(x.it).map(function (y) { return '<li><span>' + esc(y.k) + (y.n > 1 ? '<small>' + y.n + '건</small>' : '') + '</span><span>' + fmt(y.v) + '</span></li>'; }).join('')
-        + (function () { var o = {}, L = []; x.pd.forEach(function (y) { if (!o[y.k]) { o[y.k] = { k: y.k, v: 0, n: 0, d: y.d }; L.push(o[y.k]); } o[y.k].v += y.v; o[y.k].n++; o[y.k].d = Math.min(o[y.k].d, y.d); }); return L; })().sort(function (a, b) { return a.d - b.d; }).map(function (y) { return '<li class="due"><span>' + esc(y.k) + '<small>' + (y.n > 1 ? y.n + '건 · ' : '') + S.m + '/' + y.d + '쯤 예정</small></span><span>' + fmt(y.v) + '</span></li>'; }).join('') + '</ul></div>';
+        + '<ul>' + svcGroup(x.it).map(function (y) { return '<li class="fxtap" data-fx="' + esc(y.k) + '"><span>' + esc(y.k) + (y.n > 1 ? '<small>' + y.n + '건</small>' : '') + '</span><span>' + fmt(y.v) + '</span></li>'; }).join('')
+        + (function () { var o = {}, L = []; x.pd.forEach(function (y) { if (!o[y.k]) { o[y.k] = { k: y.k, v: 0, n: 0, d: y.d }; L.push(o[y.k]); } o[y.k].v += y.v; o[y.k].n++; o[y.k].d = Math.min(o[y.k].d, y.d); }); return L; })().sort(function (a, b) { return a.d - b.d; }).map(function (y) { return '<li class="due fxtap" data-fx="' + esc(y.k) + '"><span>' + esc(y.k) + '<small>' + (y.n > 1 ? y.n + '건 · ' : '') + S.m + '/' + y.d + '쯤 예정</small></span><span>' + fmt(y.v) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div></div>';
   return h;
 }
@@ -1189,6 +1197,12 @@ function renderList() {
     var head = o.filter
       ? '<div class="card sum2"><small>' + esc(fPeriod(F)) + ' · ' + rows.length + '건</small><div class="big"><div><small>지출</small><b class="exp">' + won(t.e) + '</b></div><div><small>수입</small><b class="inc">' + won(t.i) + '</b></div></div></div>'
       : '<div class="card big1"><small>' + esc(o.sub) + ' · ' + rows.length + '건</small><b class="' + (inc ? 'inc' : 'exp') + '">' + won(inc ? t.i : t.e) + '</b></div>';
+    if (o.mbar && !o.filter) {   // 월별 막대: 이번 달까지 매달 얼마 냈는지
+      var lastM = o.y === now.getFullYear() ? now.getMonth() + 1 : 12, MB = [], mx = 1, pd = 0, cnt = 0;
+      for (var mi = 1; mi <= lastM; mi++) { var mv = rows.filter(function (r) { return r.m === mi; }).reduce(function (a, r) { return a + sv(r); }, 0); MB.push(mv); mx = Math.max(mx, mv); if (mv > 0) { pd += mv; cnt++; } }
+      head += '<div class="card mbx"><div class="ct">달마다 낸 돈<small>' + cnt + '개월 · 평균 ' + fmt(cnt ? Math.round(pd / cnt) : 0) + '원</small></div><div class="mbg">' + MB.map(function (v, i) { return '<div class="' + (i + 1 === lastM && o.y === now.getFullYear() ? 'cur' : '') + '"><em>' + (v ? (v >= 10000 ? Math.round(v / 1000) / 10 + '만' : fmt(v)) : '') + '</em><i style="height:' + (v ? Math.max(6, v / mx * 100) : 2) + '%"></i><small>' + (i + 1) + '월</small></div>'; }).join('') + '</div>'
+        + (o.y === now.getFullYear() && !MB[lastM - 1] ? '<div class="note">이번 달은 아직 안 나갔어요</div>' : '') + '</div>';
+    }
     $('#main').innerHTML = '<div class="nav2"><button class="back" id="lsB">' + esc(o.title) + '</button></div>' + (o.filter ? '' : ds.map(errCard).join('')) + head
       + '<div class="lh"><div class="t"></div>' + (o.filter ? sortBar(['new', 'old', 'amt', 'low'], F.sort) : sortBar()) + '</div>'
       + (rows.length ? itemsHtml(rows, o.filter ? F.sort : null) : '<div class="empty">내역이 없어요</div>');
