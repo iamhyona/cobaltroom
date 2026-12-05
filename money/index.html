@@ -418,6 +418,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 /* 2026-12-05 실장님: 모듈 딱딱 맞게 — 같은 줄 높이 맞춤, 혼자 남는 카드는 한 줄 전체 */
 @media (min-width:900px) { .emb main, .anag { align-items:stretch !important; } .emb main > .card, .anag > .card { margin-bottom:12px; } .emb main > .gfill, .anag > .gfill { grid-column:1 / -1 !important; } }
 .fxtap { cursor:pointer; } .fxtap:active { opacity:.6; }
+.dth { font-size:20px; font-weight:800; margin:2px 0 12px; } #dt .card { margin-bottom:10px; }
 .mbs { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:10px; } .mbs div { display:flex; flex-direction:column; gap:2px; } .mbs small { font-size:12px; color:var(--mute); } .mbs b { font-size:16px; font-weight:800; }
 .mbg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; height:150px; align-items:end; margin-top:10px; }
 .mbg > div { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; min-width:0; }
@@ -493,6 +494,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
   <div class="fl">새 항목으로 바꾸기</div><div class="frow"><div class="f"><input id="dlN" placeholder="새 항목 이름"></div></div>
   <div class="acts"><button class="del" id="dlKeep" style="flex:0 0 120px !important;background:var(--chip);color:var(--sub)">그대로 두기</button><button class="save" id="dlOk">바꾸고 삭제</button></div>
 </div>
+<div class="bs" id="dt"><div id="dtB"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -769,17 +771,17 @@ function sumCard(t, label, sc, extra) {
 function bindTaps() {
   $$('[data-sc] .tap[data-ty]').forEach(function (b) { b.onclick = function () {
     var sc = JSON.parse(b.closest('[data-sc]').dataset.sc);
-    openList({ title: sc.name + ' ' + b.dataset.ty, sub: sc.sub, y: sc.y, m: sc.m, type: b.dataset.ty });
+    openList({ title: sc.name + ' ' + b.dataset.ty, sub: sc.sub, y: sc.y, m: sc.m, type: b.dataset.ty, sheet: 1 });
   }; });
   $$('[data-fxg]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 관리비 같은 분류를 누르면 최근 12개월 달마다
-    openList({ title: b.dataset.fxg, sub: '최근 12개월 ' + b.dataset.fxg, y: S.y, m: 0, type: '지출', field: 'fxg', val: b.dataset.fxg, mbar: 1 });
+    openList({ title: b.dataset.fxg, sub: '최근 12개월 ' + b.dataset.fxg, y: S.y, m: 0, type: '지출', field: 'fxg', val: b.dataset.fxg, mbar: 1, sheet: 1 });
   }; });
   $$('[data-fx]').forEach(function (b) { b.onclick = function () {   // 2026-12-05 실장님: 고정지출 줄 누르면 올해 그 곳에 낸 돈 (월별 + 내역)
-    openList({ title: b.dataset.fx, sub: '최근 12개월 ' + b.dataset.fx, y: S.y, m: 0, type: '지출', field: 'svc', val: b.dataset.fx, mbar: 1 });
+    openList({ title: b.dataset.fx, sub: '최근 12개월 ' + b.dataset.fx, y: S.y, m: 0, type: '지출', field: 'svc', val: b.dataset.fx, mbar: 1, sheet: 1 });
   }; });
   $$('[data-sc] li.tap').forEach(function (b) { b.onclick = function () {
     var sc = JSON.parse(b.closest('[data-sc]').dataset.sc);
-    openList({ title: b.dataset.v, sub: sc.sub + ' 지출', y: sc.y, m: sc.m, type: '지출', field: b.dataset.f, val: b.dataset.v });
+    openList({ title: b.dataset.v, sub: sc.sub + ' 지출', y: sc.y, m: sc.m, type: '지출', field: b.dataset.f, val: b.dataset.v, sheet: 1 });
   }; });
 }
 function bindMore() { $$('[data-more]').forEach(function (b) { b.onclick = function () { S.open[b.dataset.more] = !S.open[b.dataset.more]; render(); }; }); }
@@ -1176,7 +1178,9 @@ function renderAna() {
 }
 
 /* ───── 내역 목록 (합계·카테고리 눌렀을 때) ───── */
-function openList(o) { o.from = S.view === 'list' && S.ls ? S.ls.from : S.view; S.ls = o; go('list'); }
+function openList(o) {   // 2026-12-05 실장님: 값 누르면 화면 이동 말고 아래에서 올라오는 창으로 (o.sheet)
+  if (o.sheet) { S.dtO = o; $('#dtB').innerHTML = '<div class="empty">불러오는 중…</div>'; openBs('#dt'); return renderList(o); }
+  o.from = S.view === 'list' && S.ls ? S.ls.from : S.view; S.ls = o; go('list'); }
 function lsMatch(o, r) {
   if (o.m && r.m !== o.m) return false;
   if (o.type === '수입' && r.type !== '수입') return false;
@@ -1184,8 +1188,8 @@ function lsMatch(o, r) {
   if (o.field && (o.field === 'kind' ? kindOf(r) : o.field === 'svc' ? svcName(r) : o.field === 'fxg' ? fixGrp(r) : (r[o.field] || '미분류')) !== o.val) return false;
   return true;
 }
-function renderList() {
-  var o = S.ls; if (!o) return go('dash');
+function renderList(oo) {
+  var o = oo || S.ls; if (!o) return go('dash');
   var F = S.flt;
   var p = o.filter ? Promise.all(fYears(F).map(function (y) { return getYear(y); }))
     : o.y === 'all'
@@ -1194,7 +1198,7 @@ function renderList() {
     : o.mbar ? Promise.all([getYear(o.y), getYear(o.y - 1).catch(function () { return { rows: [] }; })])
     : getYear(o.y).then(function (d) { return [d]; });
   p.then(function (ds) {
-    if (S.view !== 'list' || S.ls !== o) return;
+    if (o.sheet ? S.dtO !== o : (S.view !== 'list' || S.ls !== o)) return;
     var rows = [];
     if (o.filter) rows = fRows(F, ds);
     else ds.forEach(function (d) { rows = rows.concat(d.rows.filter(function (r) { return lsMatch(o, r); })); });
@@ -1213,6 +1217,7 @@ function renderList() {
         + '<div class="mbg">' + MB.map(function (x, i) { return '<div class="' + (i === 11 ? 'cur' : '') + '"><em>' + (x.v ? (x.v >= 10000 ? Math.round(x.v / 1000) / 10 + '만' : fmt(x.v)) : '') + '</em><i style="height:' + (x.v ? Math.max(6, x.v / mx * 100) : 2) + '%"></i><small>' + (x.m === 1 || i === 0 ? String(x.y).slice(2) + '.' : '') + x.m + '월</small></div>'; }).join('') + '</div>'
         + (!MB[11].v ? '<div class="note">이번 달은 아직 안 나갔어요</div>' : '') + '</div>';
     }
+    if (o.sheet) { $('#dtB').innerHTML = '<h3 class="dth">' + esc(o.title) + '</h3>' + head + (rows.length ? itemsHtml(rows, null) : '<div class="empty">내역이 없어요</div>'); bindItems(); return; }
     $('#main').innerHTML = '<div class="nav2"><button class="back" id="lsB">' + esc(o.title) + '</button></div>' + (o.filter ? '' : ds.map(errCard).join('')) + head
       + '<div class="lh"><div class="t"></div>' + (o.filter ? sortBar(['new', 'old', 'amt', 'low'], F.sort) : sortBar()) + '</div>'
       + (rows.length ? itemsHtml(rows, o.filter ? F.sort : null) : '<div class="empty">내역이 없어요</div>');
