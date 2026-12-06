@@ -5686,14 +5686,14 @@ function rxSlots(r) {   // 아침·점심·저녁·자기전 / 주 1회 / 필요
   var t = String((r.how || '') + ' ' + (r.dose || '')), on = { 아침: /아침|조식|기상/.test(t), 점심: /점심|중식/.test(t), 저녁: /저녁|석식/.test(t), 자기전: /취침|자기\s*전|잠들기/.test(t) };
   var n = (t.match(/1일\s*(\d)회/) || [])[1]; if (!on.아침 && !on.점심 && !on.저녁 && !on.자기전) { if (n === '1') on.아침 = true; else if (n === '2') { on.아침 = on.저녁 = true; } else if (n === '3') { on.아침 = on.점심 = on.저녁 = true; } }
   if (/1\/week|주\s*1회|매주/.test(t)) return ['주 1회'];
-  if (/필요시|필요할\s*때/.test(t)) return ['필요할 때'];
+  if (/필요시|필요할\s*때|않을\s*때|불면\s*시/.test(t)) return ['필요할 때'];
   var L = ['아침', '점심', '저녁', '자기전'].filter(function (k) { return on[k]; }); return L.length ? L : ['시간 미정'];
 }
 function rxTimes(r) {
   var t = String((r.how || '') + ' ' + (r.dose || '')), on = { 아침: /아침|조식|기상/.test(t), 점심: /점심|중식/.test(t), 저녁: /저녁|석식/.test(t), 자기전: /취침|자기\s*전|잠들기/.test(t) };
   var n = (t.match(/1일\s*(\d)회/) || [])[1]; if (!on.아침 && !on.점심 && !on.저녁 && !on.자기전) { if (n === '1') on.아침 = true; else if (n === '2') { on.아침 = on.저녁 = true; } else if (n === '3') { on.아침 = on.점심 = on.저녁 = true; } }
   if (/1\/week|주\s*1회|매주/.test(t)) return '<div class="rxt"><span class="on">주 1회</span></div>';
-  if (/필요시|필요할\s*때/.test(t)) return '<div class="rxt"><span class="on">필요할 때</span></div>';
+  if (/필요시|필요할\s*때|않을\s*때|불면\s*시/.test(t)) return '<div class="rxt"><span class="on">필요할 때</span></div>';
   return '<div class="rxt">' + ['아침', '점심', '저녁', '자기전'].map(function (k) { return '<span' + (on[k] ? ' class="on"' : '') + '>' + k + '</span>'; }).join('') + '</div>';
 }
 function rxLeftBar(r) {
@@ -5713,7 +5713,7 @@ function rxRow(r) {   // 2026-12-05 실장님: 행간 좁고 날짜가 글자와
 // 2026-12-06 실장님 '하나의 동일한 레이아웃으로 통일': 복용약(시간별·진료과별·모양·설명·예전 약)·상비약·처방전 모두 같은 묶음 카드 + 같은 약 줄
 function rxIt(r, op) { op = op || {}; var o = RXI[r.name] || {};
   return '<button type="button" class="rxit" data-rxi="' + r.id + '">' + pillSvg(r.name, o.look) + '<span class="rxib"><span class="rxi1">' + rxNameHtml(String(r.name || '약').replace(/^\((급|비|본인부담[^)]*)\)\s*/, '')) + (op.meta ? '<em class="rxim' + (op.soon ? ' soon' : '') + '">' + op.meta + '</em>' : '') + '</span>'
-    + (op.sub ? '<small class="rxis">' + esc(op.sub) + '</small>' : '') + (op.chips === false ? '' : rxTimes(r)) + (op.desc ? '<span class="rxid' + (op.dm ? ' mute' : '') + '">' + esc(op.desc) + '</span>' : '') + '</span></button>'; }
+    + (op.sub ? '<small class="rxis">' + esc(op.sub) + '</small>' : '') + (op.chips ? rxTimes(r) : '') + (op.desc ? '<span class="rxid' + (op.dm ? ' mute' : '') + '">' + esc(op.desc) + '</span>' : '') + '</span></button>'; }
 function rxGp(title, small, body, ic, col) { return '<div class="card rxgp"' + (col ? ' style="--c:' + col + '"' : '') + '><div class="rxgh">' + (ic ? '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span>' : '') + '<b>' + title + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</div>' + body + '</div>'; }
 function rxLeftTxt(r) { if (!r.end) return null; var l = Math.round((P(String(r.end).slice(0, 10)) - P(TODAY)) / 864e5); return { t: l <= 0 ? '오늘까지' : l + '일 남음', s: l <= 7 }; }
 function rxHowTxt(r) { var unitK = String(r.dose || '').replace(/^\.(\d)/, '0.$1').replace(/^([\d.]+)\s*T$/i, '$1정').replace(/^([\d.]+)\s*C$/i, '$1캡슐').replace(/^([\d.]+)\s*syr$/i, '$1주사');
@@ -5747,7 +5747,7 @@ function mdRx() {
   var vw = S.rxVw || 'time';
   if (S.rxTab !== 'now') h += '<div class="sec" style="margin-top:4px">지금 먹는 약</div>';
   h += '<div class="rxvw"><span class="rxvl">보기</span><button type="button" data-rxvw="time" class="' + (vw === 'time' ? 'on' : '') + '">먹는 시간별</button><button type="button" data-rxvw="dept" class="' + (vw === 'dept' ? 'on' : '') + '">진료과별</button><button type="button" data-rxvw="card" class="' + (vw === 'card' ? 'on' : '') + '">약 모양·설명</button></div>';
-  var cur = function (r, desc) { var lf = rxLeftTxt(r), o = I[r.name] || {}, u = desc ? rxUse(r.name, o) : ''; return rxIt(r, { meta: lf && lf.t, soon: lf && lf.s, sub: [r.dept, r.dose].filter(Boolean).join(' · '), desc: desc ? (u || (o.err || (rxInfoAll.fail || {})[r.name] ? '약 정보를 못 가져왔어요 · 눌러서 보기' : '약 정보를 정리하는 중이에요')) : '', dm: desc && !u }); };
+  var cur = function (r, desc) { var lf = rxLeftTxt(r), o = I[r.name] || {}, u = desc ? rxUse(r.name, o) : ''; return rxIt(r, { meta: lf && lf.t, soon: lf && lf.s, sub: [vw === 'dept' ? '' : r.dept, r.dose, vw === 'time' ? '' : rxSlots(r).join(' · ')].filter(Boolean).join(' · '), desc: desc ? (u || (o.err || (rxInfoAll.fail || {})[r.name] ? '약 정보를 못 가져왔어요 · 눌러서 보기' : '약 정보를 정리하는 중이에요')) : '', dm: desc && !u }); };
   if (!on.length) h += '<div class="card empty">지금 먹는 약이 없어요</div>';
   else if (vw === 'time') {
     var SL = [['아침', '#ffb547', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'], ['점심', '#ff8a3d', '<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>'], ['저녁', '#8b7cf6', '<path d="M3 17h18M6 13a6 6 0 0 1 12 0"/><path d="M12 4v3"/>'], ['자기전', '#5b8def', '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'], ['주 1회', '#2fb67c', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'], ['필요할 때', '#8b95a1', '<path d="M12 8v4M12 16h.01"/><circle cx="12" cy="12" r="9"/>'], ['시간 미정', '#8b95a1', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
@@ -5775,7 +5775,7 @@ function rxLog(L) {
   var cl = {}; try { cl = JSON.parse(localStorage.getItem('memo:rxlO') || '{}') || {}; } catch (e) {}   // 2026-12-06 실장님 '정신과 처방전은 왜 없어': 다 펼쳐져 아래에 묻힘 → 처음엔 접고(펼친 것만 기억), 머리줄에 마지막 처방일
   var h = order.map(function (k) { var g = D[k], op = !!cl[k];
     return '<div class="card ltcat rxlg' + (op ? ' open' : '') + '"><button type="button" class="ltch" data-rxlg="' + esc(k) + '"><span class="ltn">' + esc(k.replace('정신건강의학과', '정신과')) + '</span><small>' + esc(String(g.hosp).replace(/병원$/, '')) + ' · ' + g.dl.length + '번</small><em class="rxlast">마지막 ' + bYmd(g.dl[0]) + '</em><svg class="ic ltcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ltgrid rxlb">' +
-      g.dl.map(function (d) { var rs = g.days[d]; return '<div class="rxld"><div class="rxldh"><b>' + bYmd(d) + '</b><small>' + rs.length + '가지</small></div>' + rs.map(function (r) { return rxIt(r, { meta: rxOn(r) ? '먹는 중' : '~' + bShort(r.end), sub: rxHowTxt(r) }); }).join('') + '</div>'; }).join('') + '</div></div>'; }).join('');
+      g.dl.map(function (d) { var rs = g.days[d]; return '<div class="rxld"><div class="rxldh"><b>' + bYmd(d) + '</b><small>' + rs.length + '가지</small></div>' + rs.map(function (r) { return (function () { var lf = rxOn(r) ? rxLeftTxt(r) : null; return rxIt(r, { meta: rxOn(r) ? (lf ? lf.t : '먹는 중') : bShort(r.end) + ' 끝', soon: lf && lf.s, sub: rxHowTxt(r) }); })(); }).join('') + '</div>'; }).join('') + '</div></div>'; }).join('');
   $('#main').innerHTML = h;
   $$('[data-rx]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rx); }; });
   $$('[data-rxi]').forEach(function (b) { b.onclick = function () { openRxInfo(b.dataset.rxi); }; });
