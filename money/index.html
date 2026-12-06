@@ -445,6 +445,16 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
   .emb main > .mxs > .sec, .emb main > .mxs > .nav2, .emb main > .mxs > .ml, .emb main > .mxs > .anag, .emb main > .mxs > .ld, .emb main > .mxs > .empty, .emb main > .mxs > .fxc, .emb main > .mxs > .smg, .emb main > .mxs > .w2, .emb main > .mxs > .gfill, .emb main > .mxs > .nh, .emb main > .mxs > .err { grid-column:1 / -1 !important; }
   .emb main > .mxs > .card { margin-bottom:12px; }
 }
+
+/* 2026-12-06 실장님 'PC 3단': 섹션 6칸 격자, 카드 기본 2칸, 도넛·막대 그래프 3칸, 고정지출·요약 한 줄 */
+@media (min-width:760px) {
+  .emb main > .mxs { grid-template-columns:repeat(6, minmax(0, 1fr)) !important; }
+  .emb main > .mxs > .card { grid-column:span 2; }
+  .emb main > .mxs > .card.dnc, .emb main > .mxs > .card:has(.mbar), .emb main > .mxs > .card:has(.cmb), .emb main > .mxs > .card:has(.anl), .emb main > .mxs > .card:has(.hmg), .emb main > .mxs > .card:has(.tmap) { grid-column:span 3; }
+  .emb main > .mxs > .fxc, .emb main > .mxs > .smg, .emb main > .mxs > .w2, .emb main > .mxs > .anag, .emb main > .mxs > .card:has(.cal), .emb main > .mxs > .card:has(table) { grid-column:1 / -1 !important; }
+  .fxc .fxg { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+  .anag { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+}
 </style>
 </head>
 <body>
@@ -1910,17 +1920,15 @@ function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { retu
 <script>
 /* 2026-12-05 실장님: PC 2단 그리드에서 모듈 사이 빈 공간 없게 — 같은 줄 카드 높이 맞춤(stretch) + 짝 없이 혼자 남는 반폭 카드는 한 줄 전체로 */
 (function () {
-  function fix(box) {
-    if (!box || innerWidth < 900) return;
-    var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
-    var W = box.clientWidth, run = [];
-    var flush = function () { if (run.length % 2 === 1) run[run.length - 1]._gw = true; run = []; };
+  function fix(box) {   // 2026-12-06 실장님 'PC 3단': 줄마다 칸 수를 세어 남는 칸은 그 줄 마지막 카드가 채움 (빈칸·혼자 남는 카드 없음)
+    if (!box) return; var cs = getComputedStyle(box);
     var items = [].filter.call(box.children, function (el) { return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && getComputedStyle(el).display !== 'none'; });
-    var halves = items.map(function (el) { return el.classList.contains('gfill') || el.getBoundingClientRect().width < W * 0.7; });   // gfill = 원래 반폭 (재기 전에 지우면 줄었다 늘었다 함)
-    var want = [];
-    items.forEach(function (el, i) { if (halves[i]) run.push(el); else flush(); });
+    items.forEach(function (el) { if (el.classList.contains('gfill')) el.classList.remove('gfill'); if (el.dataset.gsp == null) { el.style.gridColumn = ''; var c2 = getComputedStyle(el), g = c2.gridColumnStart, e = c2.gridColumnEnd; el.dataset.gsp = /span/.test(g) ? g.replace(/\D/g, '') : (e === '-1' ? '99' : '1'); } });
+    if (innerWidth < 760 || cs.display !== 'grid') { items.forEach(function (el) { el.style.gridColumn = ''; }); return; }
+    var cols = cs.gridTemplateColumns.split(' ').length, s = 0, row = [];
+    var flush = function () { if (row.length && s < cols) row[row.length - 1]._sp += cols - s; row.forEach(function (el) { el.style.gridColumn = 'span ' + el._sp; }); row = []; s = 0; };
+    items.forEach(function (el) { var n = Math.min(cols, +el.dataset.gsp || 1); if (n >= cols) { flush(); el.style.gridColumn = '1 / -1'; return; } if (s + n > cols) flush(); el._sp = n; row.push(el); s += n; });
     flush();
-    items.forEach(function (el) { var g = el.classList.contains('gfill'), w2 = !!el._gw; if (g !== w2) el.classList.toggle('gfill', w2); el._gw = false; });
   }
   var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag, .emb main > .mxs'), fix); }); };
   var mo = new MutationObserver(all);

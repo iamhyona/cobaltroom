@@ -718,9 +718,10 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
 
 /* 2026-11-29 PC 넓은 화면(코발트룸 안, 1000px 이상): 카드 2단 · 머리글·기간·사진 묶음은 한 줄 전체 · 식단 사진 6칸. 모바일은 그대로 */
 @media (min-width:760px) {
-  .emb main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:16px; align-items:start; padding-left:28px; padding-right:28px; }
+  .emb main { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); column-gap:14px; align-items:start; padding-left:28px; padding-right:28px; }
   .emb main > * { grid-column:1 / -1; min-width:0; }
-  .emb main > .card:not(.empty):not(.mmin) { grid-column:auto; }
+  .emb main > .card:not(.empty):not(.mmin) { grid-column:span 2; }
+  .emb main > .card:has(.bch), .emb main > .card:has(.dnw), .emb main > .card:has(.acbars) { grid-column:span 3; }
   .emb main > .card:has(.cal), .emb main > .card:has(.ycal), .emb main > .card:has(table) { grid-column:1 / -1; }
   .emb .pgn { margin-left:0; margin-right:0; border-radius:16px; }
   .emb .pgn.c3, .emb .pg { grid-template-columns:repeat(6, 1fr); }
@@ -988,6 +989,15 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
   .lsum > .lsgS { grid-column:2; grid-row:2 / span 3; border-top:0; margin-top:14px; padding-top:0; }
 }
 @media (min-width:760px) { .tgrid { grid-template-columns:repeat(3, minmax(0,1fr)) !important; } .tgrid > .tfull { grid-column:1 / -1; } }
+
+/* 2026-12-06 실장님 'PC 2단도 넓다 → 3단': 6칸 격자, 카드 기본 2칸(3단), 큰 그래프 3칸(반), 달력·표·종합 소견·처방전 한 줄 */
+@media (min-width:760px) {
+  .emb main > .card.lsum, .emb main > .card.rxlg, .emb main > .card.sumc, .emb main > .card:has(.bc4), .emb main > .card:has(.cal), .emb main > .card:has(.ycal), .emb main > .card:has(table) { grid-column:1 / -1 !important; }
+  .hubg { column-count:3 !important; }
+  .rxld { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+  .rxld > .rxit:nth-of-type(-n+3) { border-top:0 !important; }
+  .actg { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+}
 </style>
 </head>
 <body>
@@ -3860,7 +3870,7 @@ function openBk(k, id) {
 // 꺾은선 그래프: pts = [{v, l}] (오래된 → 최근)
 function bChart(pts, x) {
   if (!pts.length) return '<div class="empty" style="padding:22px 0">이 기간에는 기록이 없어요</div>';
-  var cw0 = document.documentElement.clientWidth || 360, W = Math.round(Math.max(320, (cw0 >= 760 ? (cw0 - 72) / 2 : cw0 - 32) - 40)), H = 168, L = 14, R = 14, T = 24, B = 24, n = pts.length, c = bcol(x);   // 2026-11-29 실장님: PC에서 그래프가 확대돼 글자·선이 커지던 것 → 실제 폭으로 그려 1:1
+  var cw0 = document.documentElement.clientWidth || 360, W = Math.round(Math.max(320, (cw0 >= 760 ? (cw0 - 84) / 2 : cw0 - 32) - 40)), H = 168, L = 14, R = 14, T = 24, B = 24, n = pts.length, c = bcol(x);   // 2026-11-29 실장님: PC에서 그래프가 확대돼 글자·선이 커지던 것 → 실제 폭으로 그려 1:1
   var vs = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
   var pd = (mx - mn) * .3 || Math.max(Math.abs(mx) * .03, .5); mn -= pd; mx += pd;
   var px = function (i) { return n > 1 ? L + (W - L - R) * i / (n - 1) : W / 2; };
@@ -6203,17 +6213,15 @@ if (S.pin) {
 <script>
 /* 2026-12-05 실장님: PC 2단 그리드에서 모듈 사이 빈 공간 없게 — 같은 줄 카드 높이 맞춤(stretch) + 짝 없이 혼자 남는 반폭 카드는 한 줄 전체로 */
 (function () {
-  function fix(box) {
-    if (!box || innerWidth < 900) return;
-    var cs = getComputedStyle(box); if (cs.display !== 'grid') return;
-    var W = box.clientWidth, run = [];
-    var flush = function () { if (run.length % 2 === 1) run[run.length - 1]._gw = true; run = []; };
+  function fix(box) {   // 2026-12-06 실장님 'PC 3단': 줄마다 칸 수를 세어 남는 칸은 그 줄 마지막 카드가 채움 (빈칸·혼자 남는 카드 없음)
+    if (!box) return; var cs = getComputedStyle(box);
     var items = [].filter.call(box.children, function (el) { return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && getComputedStyle(el).display !== 'none'; });
-    var halves = items.map(function (el) { return el.classList.contains('gfill') || el.getBoundingClientRect().width < W * 0.7; });   // gfill = 원래 반폭 (재기 전에 지우면 줄었다 늘었다 함)
-    var want = [];
-    items.forEach(function (el, i) { if (halves[i]) run.push(el); else flush(); });
+    items.forEach(function (el) { if (el.classList.contains('gfill')) el.classList.remove('gfill'); if (el.dataset.gsp == null) { el.style.gridColumn = ''; var c2 = getComputedStyle(el), g = c2.gridColumnStart, e = c2.gridColumnEnd; el.dataset.gsp = /span/.test(g) ? g.replace(/\D/g, '') : (e === '-1' ? '99' : '1'); } });
+    if (innerWidth < 760 || cs.display !== 'grid') { items.forEach(function (el) { el.style.gridColumn = ''; }); return; }
+    var cols = cs.gridTemplateColumns.split(' ').length, s = 0, row = [];
+    var flush = function () { if (row.length && s < cols) row[row.length - 1]._sp += cols - s; row.forEach(function (el) { el.style.gridColumn = 'span ' + el._sp; }); row = []; s = 0; };
+    items.forEach(function (el) { var n = Math.min(cols, +el.dataset.gsp || 1); if (n >= cols) { flush(); el.style.gridColumn = '1 / -1'; return; } if (s + n > cols) flush(); el._sp = n; row.push(el); s += n; });
     flush();
-    items.forEach(function (el) { var g = el.classList.contains('gfill'), w2 = !!el._gw; if (g !== w2) el.classList.toggle('gfill', w2); el._gw = false; });
   }
   var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
   var mo = new MutationObserver(all);
