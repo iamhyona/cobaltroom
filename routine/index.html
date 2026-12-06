@@ -967,6 +967,7 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(n+3){border-top:1px solid var(--line);padding-top:14px}
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(-n+2){padding-bottom:12px}
 }
+.lsum{padding:18px 18px 16px !important}.lsh{display:flex;align-items:center;gap:8px}.lsh b{font-size:17px;font-weight:800}.lsh small{font-size:13px;color:var(--mute)}.lsr{margin-left:auto;height:30px;border:0;border-radius:15px;background:var(--bg);color:var(--sub);font:inherit;font-size:12.5px;font-weight:700;padding:0 12px;cursor:pointer}.lsw{font-size:14px;color:var(--mute);margin-top:12px;line-height:1.5}.lsw .lsr{margin-left:4px}.lst{font-size:19px;font-weight:800;margin-top:14px;line-height:1.35}.lso{font-size:14.5px;line-height:1.65;color:var(--sub);margin:8px 0 0}.lss{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.lsst{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}.lsg{display:flex;gap:12px;padding:7px 0;font-size:14px;line-height:1.55}.lsg b{flex:none;width:86px;font-weight:700}.lsg span{color:var(--sub)}.lsi{padding:10px 0}.lsi + .lsi{border-top:1px solid var(--line)}.lsin{display:flex;align-items:center;gap:6px;margin-bottom:6px}.lsin b{font-size:15px;font-weight:800}.lsin small{font-size:12px;color:var(--mute)}.lsin em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;background:#c9ced6;color:#191f28}.lsin em.h{background:#ffa62b;color:#15181d}.lsin em.l{background:#74c0fc;color:#15181d}.lsi p{display:flex;gap:10px;margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--sub)}.lsi p span{flex:none;width:30px;font-weight:700;color:var(--mute)}.lsa{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--sub)}.lsa li+li{margin-top:4px}.lsf{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -5518,6 +5519,34 @@ document.addEventListener('click', function (e) {   // 2026-12-05 검사 분류 
   if (on) { delete o[k]; var g = box.querySelector('.ltgrid'); if (g && !g.children.length && window.__ltC && window.__ltC[k]) { g.innerHTML = window.__ltC[k].map(window.__ltTile).join(''); try { gfillRun && gfillRun(); } catch (x) {} } } else o[k] = 1;
   box.classList.toggle('open', on); try { localStorage.setItem('memo:ltClose', JSON.stringify(o)); } catch (x) {}
 });
+
+// 2026-12-06 실장님 '의사 선생님처럼 종합 소견': 가장 최근 검사일 결과 전체 → 기록 서버 appLabSum(AI, 의학 근거·사실만, 진단 아님) → 종합 · 분류별 · 항목별(의미·변화·관리) · 진료 때 물어볼 것
+function labSumGet(d) { try { return JSON.parse(localStorage.getItem('memo:labsum:' + d) || 'null'); } catch (e) { return null; } }
+function labSumHtml(d) {
+  var o = labSumGet(d), st = labSumLoad.st || {};
+  var head = '<div class="lsh"><b>종합 소견</b><small>' + bShort(d) + ' 검사</small>' + (o ? '<button type="button" class="lsr" id="lsRe">다시 분석</button>' : '') + '</div>';
+  if (!o) return '<div class="card lsum">' + head + '<div class="lsw">' + (st[d] === 'err' ? '소견을 만들지 못했어요 · <button type="button" class="lsr" id="lsRe">다시 시도</button>' : '검사 결과 전체를 읽고 소견을 정리하는 중이에요 (20초쯤 걸려요)') + '</div></div>';
+  var sec = function (t, b) { return b ? '<div class="lss"><div class="lsst">' + t + '</div>' + b + '</div>' : ''; };
+  return '<div class="card lsum">' + head + (o.title ? '<div class="lst">' + esc(o.title) + '</div>' : '') + (o.overall ? '<p class="lso">' + esc(o.overall) + '</p>' : '')
+    + sec('분류별 소견', (o.groups || []).map(function (g) { return '<div class="lsg"><b>' + esc(g.cat) + '</b><span>' + esc(g.text) + '</span></div>'; }).join(''))
+    + sec('참고치 밖 항목', (o.items || []).map(function (x) { var hi = /높/.test(x.state), lo = /낮/.test(x.state);
+        return '<div class="lsi"><div class="lsin"><b>' + esc(labKo(x.name) || x.name) + '</b><small>' + esc(labKo(x.name) ? x.name : '') + '</small><em class="' + (hi ? 'h' : lo ? 'l' : '') + '" data-nodark>' + esc(x.state || '') + '</em></div>'
+          + (x.meaning ? '<p><span>의미</span>' + esc(x.meaning) + '</p>' : '') + (x.trend ? '<p><span>변화</span>' + esc(x.trend) + '</p>' : '') + (x.manage ? '<p><span>관리</span>' + esc(x.manage) + '</p>' : '') + '</div>'; }).join(''))
+    + sec('다음 진료 때 물어볼 것', (o.ask || []).length ? '<ul class="lsa">' + o.ask.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '')
+    + '<div class="lsf">검사 수치와 일반 의학 지식으로 정리한 참고용이에요. 진단과 치료는 주치의 판단을 따라 주세요.</div></div>';
+}
+function labSumLoad(d, LS, force) {
+  var st = labSumLoad.st = labSumLoad.st || {};
+  var bind = function () { var b = $('#lsRe'); if (b) b.onclick = function () { st[d] = ''; try { localStorage.removeItem('memo:labsum:' + d); } catch (e) {} $('#lsumBox').innerHTML = labSumHtml(d); labSumLoad(d, LS, true); }; };
+  bind(); if (!d || (!force && labSumGet(d)) || st[d] === 'busy') return;
+  var items = LS.filter(function (o) { return o.last && o.last.d === d; }).map(function (o) { var l = o.last, cat = (LAB_CATS.filter(function (c) { return c[0] === labCat(o.n); })[0] || [])[1] || '';
+    return { name: o.n, ko: labKo(o.n), cat: cat, val: l.val, unit: l.unit || '', ref: l.ref || LAB_DEFREF[l.item] || '', flag: labFlag(l) || '', prev: o.q.slice(-4, -1).map(function (x) { return { d: String(x.d).slice(0, 10), val: x.val }; }) }; });
+  if (!items.length) return;
+  var meds = rxUniq((S.D.rx || []).filter(rxOn)).map(function (r) { return rxShort(r.name) + (r.dept ? ' (' + r.dept + ')' : ''); });
+  st[d] = 'busy';
+  call('appLabSum', S.pin, d, { date: d, items: items, meds: meds }, !!force).then(function (o) { st[d] = 'ok'; try { localStorage.setItem('memo:labsum:' + d, JSON.stringify(o)); } catch (e) {} var b = $('#lsumBox'); if (b) { b.innerHTML = labSumHtml(d); bind(); } })
+    .catch(function () { st[d] = 'err'; var b = $('#lsumBox'); if (b) { b.innerHTML = labSumHtml(d); bind(); } });
+}
 function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(타일)으로, 누르면 설명 + 지난 기록 전부
   var its = labItems();
   if (!its.length) { $('#main').innerHTML = '<div class="card empty">혈액검사 결과를 넣으면<br>항목별로 변화를 볼 수 있어요</div>'; return; }
@@ -5559,6 +5588,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var lbt = S.lbTab === 'alg' ? 'alg' : 'blood';
   h += '<div class="rxtab"><button data-lbt="blood" class="' + (lbt === 'blood' ? 'on' : '') + '">혈액 · 소변 검사</button><button data-lbt="alg" class="' + (lbt === 'alg' ? 'on' : '') + '">알러지 검사</button></div><div style="height:12px"></div>';
   if (lbt === 'alg') { $('#main').innerHTML = h + algCard(''); bindMd(); $$('[data-lbt]').forEach(function (b) { b.onclick = function () { S.lbTab = b.dataset.lbt; mdWeek(); }; }); return; }
+  h += '<div id="lsumBox">' + labSumHtml(ld) + '</div>';   // 2026-12-06 실장님: 그날 검사 전체 종합 소견을 맨 위에
   h += '<div class="ltdd">' + cp.chips + '</div>';   // 2026-12-06 실장님: 드롭다운은 맨 위 따로, 분류마다 카드 상자
   var LTC = {}; window.__ltTile = tile; window.__ltC = LTC;
   LAB_CATS.filter(function (c) { return c[0] !== 'all' && c[0] !== 'bad'; }).forEach(function (c) {
@@ -5571,7 +5601,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
   var vsA = vList(), ysA = {}; vsA.forEach(function (v) { (ysA[v.d.slice(0, 4)] = ysA[v.d.slice(0, 4)] || []).push(v); });
   // 알러지 검사는 위 '알러지 검사' 단추로
   // 2026-12-05 실장님: 검사일 · 병원 기록 카드 뺌 (병원 일정에 이미 있음)   // 2026-12-05 실장님 '스크롤 너무 많다': 연도별 카드 나열 → 카드 하나 + 연도별·과별 고르기
-  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', '');
+  $('#main').innerHTML = h; bindMd(); bindCat('mlc3', ''); labSumLoad(ld, LS, false);
   $$('[data-lbt]').forEach(function (b) { b.onclick = function () { S.lbTab = b.dataset.lbt; mdWeek(); }; });
 }
 function vlDraw() {
