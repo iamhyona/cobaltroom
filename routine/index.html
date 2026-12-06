@@ -972,10 +972,12 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 /* 2026-12-06 실장님 'PC에서는 단을 나눠야지 · 단이 하나로 된 것들 검토': PC는 목록·카드를 2단으로 */
 .tso .tsl{display:flex;gap:8px;font-size:13px;line-height:1.55;color:var(--sub);margin-top:4px;text-align:left}.tso .tsl em{flex:none;width:28px;font-style:normal;font-weight:700;color:var(--mute)}
 @media (min-width:760px) {
-  .rxgp, .rxld { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:36px; }
-  .rxgp > .rxgh, .rxld > .rxldh { grid-column:1 / -1; }
-  .rxgp > .rxit, .rxld > .rxit { border-top:1px solid var(--line) !important; }
-  .rxgp > .rxit:nth-of-type(-n+2), .rxld > .rxit:nth-of-type(-n+2) { border-top:0 !important; }
+  .rxld { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:36px; }
+  .rxld > .rxldh { grid-column:1 / -1; }
+  .rxld > .rxit { border-top:1px solid var(--line) !important; }
+  .rxld > .rxit:nth-of-type(-n+2) { border-top:0 !important; }
+  .rxi1 .rxnm { white-space:normal !important; }
+  .emb main > .card.rxlg { grid-column:1 / -1 !important; }
   .hubc.wide { grid-column:auto !important; }
   .hubg { display:block !important; column-count:2; column-gap:12px; }   /* 카드 길이가 달라도 빈칸 없이 위로 채움 */
   .hubg > .hubc { break-inside:avoid; display:inline-block; width:100%; margin:0 0 12px !important; }
