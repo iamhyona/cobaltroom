@@ -437,7 +437,14 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(n+3){border-top:1px solid var(--line);padding-top:14px}
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(-n+2){padding-bottom:12px}
 }
-@media (min-width:900px) { .smg { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:0 14px; align-items:stretch; } .smg > .card { grid-column:span 5; margin-bottom:12px; } .smg > .card.smh { grid-column:span 7; grid-row:span 2; display:flex; flex-direction:column; justify-content:center; } .smg > .card:only-child, .smg > .card.smh:nth-last-child(2) ~ .card { grid-row:auto; } }
+@media (min-width:560px) { .smg { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:0 14px; align-items:stretch; } .smg > .card { grid-column:span 5; margin-bottom:12px; } .smg > .card.smh { grid-column:span 7; grid-row:span 2; display:flex; flex-direction:column; justify-content:center; } .smg > .card:only-child, .smg > .card.smh:nth-last-child(2) ~ .card { grid-row:auto; } }
+
+/* 2026-12-06 실장님 'PC 버전은 하나도 안 고려했네': 한 화면에 섹션이 묶인 뒤(mxs) 카드가 한 단으로만 쌓이던 것 → 섹션 안에서 2단 */
+@media (min-width:560px) {
+  .emb main > .mxs { grid-column:1 / -1; display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:12px; align-items:stretch; }
+  .emb main > .mxs > .sec, .emb main > .mxs > .nav2, .emb main > .mxs > .ml, .emb main > .mxs > .anag, .emb main > .mxs > .ld, .emb main > .mxs > .empty, .emb main > .mxs > .fxc, .emb main > .mxs > .smg, .emb main > .mxs > .w2, .emb main > .mxs > .gfill, .emb main > .mxs > .nh, .emb main > .mxs > .err { grid-column:1 / -1 !important; }
+  .emb main > .mxs > .card { margin-bottom:12px; }
+}
 </style>
 </head>
 <body>
@@ -1915,7 +1922,7 @@ function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { retu
     flush();
     items.forEach(function (el) { var g = el.classList.contains('gfill'), w2 = !!el._gw; if (g !== w2) el.classList.toggle('gfill', w2); el._gw = false; });
   }
-  var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag'), fix); }); };
+  var q = 0, all = function () { if (q) return; q = requestAnimationFrame(function () { q = 0; [].forEach.call(document.querySelectorAll('.emb main, .anag, .emb main > .mxs'), fix); }); };
   var mo = new MutationObserver(all);
   var start = function () { var m = document.querySelector('main'); if (m) mo.observe(m, { childList: true, subtree: false }); all(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
