@@ -721,8 +721,8 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
   .emb main { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); column-gap:14px; align-items:start; padding-left:28px; padding-right:28px; }
   .emb main > * { grid-column:1 / -1; min-width:0; }
   .emb main > .card:not(.empty):not(.mmin) { grid-column:span 2; }
-  .emb main > .card:has(.bch), .emb main > .card:has(.dnw), .emb main > .card:has(.acbars) { grid-column:span 3; }
-  .emb main > .card:has(.cal), .emb main > .card:has(.ycal), .emb main > .card:has(table) { grid-column:1 / -1; }
+  .emb main > .card:has(.bch), .emb main > .card:has(.dnw), .emb main > .card:has(.acbars), .emb main > .card:has(table) { grid-column:span 3; }
+  .emb main > .card:has(.cal), .emb main > .card:has(.ycal) { grid-column:1 / -1; }
   .emb .pgn { margin-left:0; margin-right:0; border-radius:16px; }
   .emb .pgn.c3, .emb .pg { grid-template-columns:repeat(6, 1fr); }
 }
@@ -992,12 +992,13 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 
 /* 2026-12-06 실장님 'PC 2단도 넓다 → 3단': 6칸 격자, 카드 기본 2칸(3단), 큰 그래프 3칸(반), 달력·표·종합 소견·처방전 한 줄 */
 @media (min-width:760px) {
-  .emb main > .card.lsum, .emb main > .card.rxlg, .emb main > .card.sumc, .emb main > .card:has(.bc4), .emb main > .card:has(.cal), .emb main > .card:has(.ycal), .emb main > .card:has(table) { grid-column:1 / -1 !important; }
+  .emb main > .card.lsum, .emb main > .card.rxlg, .emb main > .card.sumc, .emb main > .card:has(.bc4), .emb main > .card:has(.cal), .emb main > .card:has(.ycal) { grid-column:1 / -1 !important; }
   .hubg { column-count:3 !important; }
   .rxld { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
   .rxld > .rxit:nth-of-type(-n+3) { border-top:0 !important; }
   .actg { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
 }
+.rxpsy{white-space:nowrap;flex:none}.rxnm{word-break:keep-all}
 </style>
 </head>
 <body>
