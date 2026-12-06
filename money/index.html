@@ -173,7 +173,9 @@ main { max-width:560px; margin:0 auto; padding:14px 16px calc(110px + env(safe-a
 .bs { overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; }
 html { overflow-x:hidden; } body { overflow-x:clip; max-width:100%; }
 html.lock { overflow:hidden; }
-.bs.open { transform:none; visibility:visible; } .dimbg.open { opacity:1; pointer-events:auto; }
+.bs.open { transform:translate3d(0,0,0); visibility:visible; }
+/* 2026-12-06 실장님 '왜이래': 아이폰에서 입력 창을 스크롤하면 카테고리 칩이 안 따라오고 다른 칸 위에 겹침 → 창 자체를 한 장으로 묶어 같이 움직이게 */
+.bs { contain:layout paint; isolation:isolate; -webkit-overflow-scrolling:auto !important; } .bs .chips { position:relative; z-index:0; } .dimbg.open { opacity:1; pointer-events:auto; }
 .bs h3 { margin:0 0 16px; font-size:20px; }
 /* 시트 위쪽: 손잡이 + 닫기 (아래로 쓸어내려도 닫힘) */
 .bsh { position:sticky; top:-22px; z-index:2; height:46px; margin:-22px -20px 4px; background:#fff; display:flex; justify-content:flex-end; align-items:center; padding:0 14px; touch-action:none; }
