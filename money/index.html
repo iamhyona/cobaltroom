@@ -437,6 +437,7 @@ nav button { height:40px; padding-top:0; padding-bottom:0; }
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(n+3){border-top:1px solid var(--line);padding-top:14px}
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(-n+2){padding-bottom:12px}
 }
+@media (min-width:900px) { .smg { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:0 14px; align-items:stretch; } .smg > .card { grid-column:span 5; margin-bottom:12px; } .smg > .card.smh { grid-column:span 7; grid-row:span 2; display:flex; flex-direction:column; justify-content:center; } .smg > .card:only-child, .smg > .card.smh:nth-last-child(2) ~ .card { grid-row:auto; } }
 </style>
 </head>
 <body>
@@ -953,11 +954,13 @@ function renderSum(d) {
   var top = sumBy(mr, function (r) { return r.cat; }).slice(0, 3), tmax = top.length ? top[0].v : 1;
   var ratio = mt.i > 0 ? Math.min(100, Math.round(mt.e / mt.i * 100)) : (mt.e > 0 ? 100 : 0);
   var h = navHead(S.y + '년 ' + S.m + '월', 'sm') + errCard(d);
+  h += '<div class="smg">';   // 2026-12-06 실장님 PC '단을 나눠야지': 남은 돈(왼쪽 크게) | 오늘·이번 주·하루 평균 + 많이 쓴 곳(오른쪽)
   h += '<div class="card smh"><small>' + S.m + '월 남은 돈</small><b class="' + (net < 0 ? 'exp' : 'inc') + '">' + (net < 0 ? '-' : '') + fmt(Math.abs(net)) + '<span class="won">원</span></b>'
     + '<div class="smbar"><i style="width:' + ratio + '%"></i></div><div class="smbl"><span>지출 ' + ratio + '%</span><span>수입 대비</span></div>'
     + '<div class="sm2"><div><small>수입</small><b class="inc">' + fmt(mt.i) + '</b></div><div><small>지출</small><b class="exp">' + fmt(mt.e) + '</b></div></div></div>';
   h += '<div class="card"><div class="sm3">' + (cur ? '<div><small>오늘</small><b>' + fmt(tdE) + '</b></div><div><small>이번 주</small><b>' + fmt(wkE) + '</b></div>' : '') + '<div><small>하루 평균</small><b>' + fmt(avg) + '</b></div></div></div>';
   if (top.length) h += '<div class="card"><div class="ct">많이 쓴 곳<small>' + S.m + '월</small></div><ul class="smt">' + top.map(function (x, i) { return '<li class="tap" data-f="cat" data-v="' + esc(x.k) + '"><span class="r">' + (i + 1) + '</span><span class="n">' + esc(x.k) + '</span><span class="v">' + fmt(x.v) + '<span class="won">원</span></span><span class="tb"><i style="width:' + (x.v / tmax * 100).toFixed(1) + '%"></i></span></li>'; }).join('') + '</ul></div>';
+  h += '</div>';
   $(MXT('sum')).innerHTML = h; bindMonthNav('sm'); try { bindTaps(); } catch (e) {}
 }
 function renderDash(d) {

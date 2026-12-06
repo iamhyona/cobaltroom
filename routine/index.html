@@ -968,6 +968,22 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
 .mini:has(> :nth-child(4)):not(:has(> :nth-child(5)))>div:nth-child(-n+2){padding-bottom:12px}
 }
 .lsum{padding:18px 18px 16px !important}.lsh{display:flex;align-items:center;gap:8px}.lsh b{font-size:17px;font-weight:800}.lsh small{font-size:13px;color:var(--mute)}.lsr{margin-left:auto;height:30px;border:0;border-radius:15px;background:var(--bg);color:var(--sub);font:inherit;font-size:12.5px;font-weight:700;padding:0 12px;cursor:pointer}.lsw{font-size:14px;color:var(--mute);margin-top:12px;line-height:1.5}.lsw .lsr{margin-left:4px}.lst{font-size:19px;font-weight:800;margin-top:14px;line-height:1.35}.lso{font-size:14.5px;line-height:1.65;color:var(--sub);margin:8px 0 0}.lss{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.lsst{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}.lsg{display:flex;gap:12px;padding:7px 0;font-size:14px;line-height:1.55}.lsg b{flex:none;width:86px;font-weight:700}.lsg span{color:var(--sub)}.lsi{padding:10px 0}.lsi + .lsi{border-top:1px solid var(--line)}.lsin{display:flex;align-items:center;gap:6px;margin-bottom:6px}.lsin b{font-size:15px;font-weight:800}.lsin small{font-size:12px;color:var(--mute)}.lsin em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;background:#c9ced6;color:#191f28}.lsin em.h{background:#ffa62b;color:#15181d}.lsin em.l{background:#74c0fc;color:#15181d}.lsi p{display:flex;gap:10px;margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--sub)}.lsi p span{flex:none;width:30px;font-weight:700;color:var(--mute)}.lsa{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--sub)}.lsa li+li{margin-top:4px}.lsf{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.5}
+
+/* 2026-12-06 실장님 'PC에서는 단을 나눠야지 · 단이 하나로 된 것들 검토': PC는 목록·카드를 2단으로 */
+.tso .tsl{display:flex;gap:8px;font-size:13px;line-height:1.55;color:var(--sub);margin-top:4px;text-align:left}.tso .tsl em{flex:none;width:28px;font-style:normal;font-weight:700;color:var(--mute)}
+@media (min-width:1000px) {
+  .rxgp, .rxld { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:36px; }
+  .rxgp > .rxgh, .rxld > .rxldh { grid-column:1 / -1; }
+  .rxgp > .rxit, .rxld > .rxit { border-top:1px solid var(--line) !important; }
+  .rxgp > .rxit:nth-of-type(-n+2), .rxld > .rxit:nth-of-type(-n+2) { border-top:0 !important; }
+  .hubc.wide { grid-column:auto !important; }
+  .hubg { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  .lsum { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:40px; align-items:start; }
+  .lsum > .lsh, .lsum > .lsf { grid-column:1 / -1; }
+  .lsum > .lst, .lsum > .lso, .lsum > .lsaS { grid-column:1; }
+  .lsum > .lsgS { grid-column:2; grid-row:2 / span 3; border-top:0; margin-top:14px; padding-top:0; }
+}
+@media (min-width:900px) { .tgrid { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } .tgrid > .tfull { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
@@ -4474,7 +4490,8 @@ function wHr(l) { var s = 0, w = 0; l.forEach(function (r) { if (r.hr) { var k =
 // 운동 추세 차트 (애플 피트니스처럼 항목별 카드: 큰 숫자 + 막대 + 눈금) — 2026.10.05
 function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 function trendBars(vals, lbls, color, fmt, cur) {
-  var W = 170, H = 84, T = 6, B = 16, RW = 30, n = vals.length, mx = niceMax(Math.max.apply(null, vals.concat([0]))), cw = (W - RW) / n, bw = Math.max(3, Math.min(22, cw * 0.62));
+  var cw0 = document.documentElement.clientWidth || 360, W = Math.max(170, Math.round((cw0 - 48) / (cw0 >= 900 ? 4 : 2) - 34)), H = 84, T = 6, B = 16, RW = 30, n = vals.length,   // 2026-12-06 실장님 PC '왜 이렇게 크니': 그래프를 실제 칸 폭으로 그려 글자·막대 1:1
+   mx = niceMax(Math.max.apply(null, vals.concat([0]))), cw = (W - RW) / n, bw = Math.max(3, Math.min(22, cw * 0.62));
   var y = function (v) { return T + (H - T - B) * (1 - v / mx); }, g = '';
   [mx, mx / 2, 0].forEach(function (v) { g += '<line x1="0" x2="' + (W - RW) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" stroke-opacity=".1"' + (v ? ' stroke-dasharray="3 3"' : '') + '/><text x="' + (W - RW + 6) + '" y="' + (y(v) + 4) + '" class="tbx">' + fmt(v) + '</text>'; });
   vals.forEach(function (v, i) {
@@ -5526,13 +5543,10 @@ function labSumHtml(d) {
   var o = labSumGet(d), st = labSumLoad.st || {};
   var head = '<div class="lsh"><b>종합 소견</b><small>' + bShort(d) + ' 검사</small>' + (o ? '<button type="button" class="lsr" id="lsRe">다시 분석</button>' : '') + '</div>';
   if (!o) return '<div class="card lsum">' + head + '<div class="lsw">' + (st[d] === 'err' ? '소견을 만들지 못했어요 · <button type="button" class="lsr" id="lsRe">다시 시도</button>' : '검사 결과 전체를 읽고 소견을 정리하는 중이에요 (20초쯤 걸려요)') + '</div></div>';
-  var sec = function (t, b) { return b ? '<div class="lss"><div class="lsst">' + t + '</div>' + b + '</div>' : ''; };
+  var sec = function (t, b, c) { return b ? '<div class="lss ' + (c || '') + '"><div class="lsst">' + t + '</div>' + b + '</div>' : ''; };
   return '<div class="card lsum">' + head + (o.title ? '<div class="lst">' + esc(o.title) + '</div>' : '') + (o.overall ? '<p class="lso">' + esc(o.overall) + '</p>' : '')
-    + sec('분류별 소견', (o.groups || []).map(function (g) { return '<div class="lsg"><b>' + esc(g.cat) + '</b><span>' + esc(g.text) + '</span></div>'; }).join(''))
-    + sec('참고치 밖 항목', (o.items || []).map(function (x) { var hi = /높/.test(x.state), lo = /낮/.test(x.state);
-        return '<div class="lsi"><div class="lsin"><b>' + esc(labKo(x.name) || x.name) + '</b><small>' + esc(labKo(x.name) ? x.name : '') + '</small><em class="' + (hi ? 'h' : lo ? 'l' : '') + '" data-nodark>' + esc(x.state || '') + '</em></div>'
-          + (x.meaning ? '<p><span>의미</span>' + esc(x.meaning) + '</p>' : '') + (x.trend ? '<p><span>변화</span>' + esc(x.trend) + '</p>' : '') + (x.manage ? '<p><span>관리</span>' + esc(x.manage) + '</p>' : '') + '</div>'; }).join(''))
-    + sec('다음 진료 때 물어볼 것', (o.ask || []).length ? '<ul class="lsa">' + o.ask.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '')
+    + sec('분류별 소견', (o.groups || []).map(function (g) { return '<div class="lsg"><b>' + esc(g.cat) + '</b><span>' + esc(g.text) + '</span></div>'; }).join(''), 'lsgS')
+    + sec('다음 진료 때 물어볼 것', (o.ask || []).length ? '<ul class="lsa">' + o.ask.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '', 'lsaS')
     + '<div class="lsf">검사 수치와 일반 의학 지식으로 정리한 참고용이에요. 진단과 치료는 주치의 판단을 따라 주세요.</div></div>';
 }
 function labSumLoad(d, LS, force) {
@@ -5544,7 +5558,7 @@ function labSumLoad(d, LS, force) {
   if (!items.length) return;
   var meds = rxUniq((S.D.rx || []).filter(rxOn)).map(function (r) { return rxShort(r.name) + (r.dept ? ' (' + r.dept + ')' : ''); });
   st[d] = 'busy';
-  call('appLabSum', S.pin, d, { date: d, items: items, meds: meds }, !!force).then(function (o) { st[d] = 'ok'; try { localStorage.setItem('memo:labsum:' + d, JSON.stringify(o)); } catch (e) {} var b = $('#lsumBox'); if (b) { b.innerHTML = labSumHtml(d); bind(); } })
+  call('appLabSum', S.pin, d, { date: d, items: items, meds: meds }, !!force).then(function (o) { st[d] = 'ok'; try { localStorage.setItem('memo:labsum:' + d, JSON.stringify(o)); } catch (e) {} if ($('#lsumBox')) mdWeek(); })
     .catch(function () { st[d] = 'err'; var b = $('#lsumBox'); if (b) { b.innerHTML = labSumHtml(d); bind(); } });
 }
 function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(타일)으로, 누르면 설명 + 지난 기록 전부
@@ -5581,6 +5595,7 @@ function mdWeek() {   // 2026-12-05 실장님: 검사기록 — 분류별 칸(�
     return '<button type="button" class="ltile' + (f ? ' bad' : '') + '" data-lid="' + esc(l.id) + '"><span class="tdd">' + bShort(l.d) + (o.q.length === 1 ? ' · 처음' : '') + '</span><span class="tn"><b>' + esc(x ? x[1] : o.n) + '</b><small>' + esc(o.n) + '</small></span>' +
       '<span class="tv"><b class="' + (f === 'L' ? 'ml' : f ? 'mh' : '') + '"' + (gc ? ' style="color:' + gc + '"' : '') + '>' + esc(l.val) + '</b><small>' + esc(labU(u)) + '</small>' + (gc ? flagHtml(f).replace(' data-nodark style="color:#15181d"', ' data-nodark style="background:' + gc + ';color:#15181d"') : flagHtml(f)) + '</span>' +
       (x && (x[4] || x[5] || x[6]) ? '<span class="tex">' + (x[4] ? '<span class="tdsc">' + esc(labShort(x[4])) + '</span>' : '') + hl(x, f, l) + '</span>' : '') +   // 2026-12-05 실장님: 정보를 덩어리로 나눠 구분 — 설명 상자
+      (function () { var sm = labSumGet(l.d), it = sm && (sm.items || []).filter(function (z) { return z.name === o.n; })[0]; return it ? '<span class="tsec tso"><span class="tst">소견</span>' + (it.meaning ? '<span class="tsl"><em>의미</em>' + esc(it.meaning) + '</span>' : '') + (it.trend ? '<span class="tsl"><em>변화</em>' + esc(it.trend) + '</span>' : '') + (it.manage ? '<span class="tsl"><em>관리</em>' + esc(it.manage) + '</span>' : '') + '</span>' : ''; })() +
       (bar0 ? '<span class="tsec"><span class="tst">지금 위치<em>참고치 ' + esc(l.ref || LAB_DEFREF[l.item] || '-') + '</em></span><span class="tb">' + bar0 + '</span></span>' : '') +
       (o.q.length > 1 ? '<span class="tsec tf"><span class="tst">최근 결과<em>' + o.q.length + '회' + (dv != null && !isNaN(dv) && dv !== 0 ? ' · 지난번보다 ' + (dv > 0 ? '+' : '') + (Math.round(dv * 100) / 100) : '') + '</em></span><span class="tr2">' + (labQual(l) ? qh(o.q) : spk(o.q, !!f, l.ref || (LAB_DEFREF[l.item] || ''))) + '</span>' + '</span>' : '') +
       '</button>'; };
