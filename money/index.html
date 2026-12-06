@@ -1923,7 +1923,7 @@ function bkOk(k) { var l = String(k || '').split(',').filter(function (x) { retu
   function fix(box) {   // 2026-12-06 실장님 'PC 3단': 줄마다 칸 수를 세어 남는 칸은 그 줄 마지막 카드가 채움 (빈칸·혼자 남는 카드 없음)
     if (!box) return; var cs = getComputedStyle(box);
     var items = [].filter.call(box.children, function (el) { return el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE' && getComputedStyle(el).display !== 'none'; });
-    items.forEach(function (el) { if (el.classList.contains('gfill')) el.classList.remove('gfill'); if (el.dataset.gsp == null) { el.style.gridColumn = ''; var c2 = getComputedStyle(el), g = c2.gridColumnStart, e = c2.gridColumnEnd; el.dataset.gsp = /span/.test(g) ? g.replace(/\D/g, '') : (e === '-1' ? '99' : '1'); } });
+    items.forEach(function (el) { if (el.classList.contains('gfill')) el.classList.remove('gfill'); { el.style.gridColumn = ''; var c2 = getComputedStyle(el), g = c2.gridColumnStart, e = c2.gridColumnEnd; el.dataset.gsp = /span/.test(g) ? g.replace(/\D/g, '') : (e === '-1' ? '99' : '1'); } });
     if (innerWidth < 760 || cs.display !== 'grid') { items.forEach(function (el) { el.style.gridColumn = ''; }); return; }
     var cols = cs.gridTemplateColumns.split(' ').length, s = 0, row = [];
     var flush = function () { if (row.length && s < cols) row[row.length - 1]._sp += cols - s; row.forEach(function (el) { el.style.gridColumn = 'span ' + el._sp; }); row = []; s = 0; };
