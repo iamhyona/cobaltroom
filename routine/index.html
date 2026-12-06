@@ -721,7 +721,7 @@ html.emb, html.emb body { max-width:100%; overflow-x:hidden; }
   .emb main { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); column-gap:14px; align-items:start; padding-left:28px; padding-right:28px; }
   .emb main > * { grid-column:1 / -1; min-width:0; }
   .emb main > .card:not(.empty):not(.mmin) { grid-column:span 2; }
-  .emb main > .card:has(.bch), .emb main > .card:has(.dnw), .emb main > .card:has(.acbars), .emb main > .card:has(table) { grid-column:span 3; }
+  .emb main > .card:not(.empty):not(.mmin):has(.bch), .emb main > .card:not(.empty):not(.mmin):has(.dnw), .emb main > .card:not(.empty):not(.mmin):has(.acbars), .emb main > .card:not(.empty):not(.mmin):has(table) { grid-column:span 3; }
   .emb main > .card:has(.cal), .emb main > .card:has(.ycal) { grid-column:1 / -1; }
   .emb .pgn { margin-left:0; margin-right:0; border-radius:16px; }
   .emb .pgn.c3, .emb .pg { grid-template-columns:repeat(6, 1fr); }
