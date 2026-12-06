@@ -977,7 +977,9 @@ html.hubm .mini { grid-template-columns:repeat(4, minmax(0,1fr)) !important; } @
   .rxgp > .rxit, .rxld > .rxit { border-top:1px solid var(--line) !important; }
   .rxgp > .rxit:nth-of-type(-n+2), .rxld > .rxit:nth-of-type(-n+2) { border-top:0 !important; }
   .hubc.wide { grid-column:auto !important; }
-  .hubg { grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  .hubg { display:block !important; column-count:2; column-gap:12px; }   /* 카드 길이가 달라도 빈칸 없이 위로 채움 */
+  .hubg > .hubc { break-inside:avoid; display:inline-block; width:100%; margin:0 0 12px !important; }
+  .hubc.wide .hubl { display:block !important; width:100% !important; margin-right:0 !important; }
   .lsum { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:40px; align-items:start; }
   .lsum > .lsh, .lsum > .lsf { grid-column:1 / -1; }
   .lsum > .lst, .lsum > .lso, .lsum > .lsaS { grid-column:1; }
